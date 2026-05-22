@@ -41,7 +41,7 @@ def analyze_review_task(self, review_id: int):
     # 늦은 import — 앱 로딩 순서/순환 의존 방지
     from interactions.models import Review
 
-    from .services import analyze_review
+    from .services import analyze_review, update_agent_ribbon
 
     try:
         review = Review.objects.get(pk=review_id)
@@ -61,4 +61,19 @@ def analyze_review_task(self, review_id: int):
         "[Celery] Review #%s 분석 완료: %s (score=%.2f)",
         review_id, result.label, result.score,
     )
+
+    # SentimentResult 저장 직후 해당 중개사의 AgentRibbon 캐시 즉시 갱신
+    # (사용자 요청: 리뷰 1건 들어오면 바로 리스트에 반영)
+    # 리본 갱신 실패해도 분석 자체는 성공 처리 — task 결과 안 깨짐
+    try:
+        ribbon = update_agent_ribbon(review.agent)
+        if ribbon:
+            logger.info(
+                "[Ribbon] Agent #%s 리본 갱신: level=%s score=%.1f (리뷰 %s건 기반)",
+                review.agent_id, ribbon.level, ribbon.score, ribbon.review_count,
+            )
+    except Exception as e:
+        # 리본 갱신 실패는 로그만 남기고 무시 — sentiment 분석 결과는 이미 저장됨
+        logger.exception("[Ribbon] Agent #%s 리본 갱신 실패: %s", review.agent_id, e)
+
     return result.id
