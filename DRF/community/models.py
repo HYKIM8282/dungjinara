@@ -15,10 +15,24 @@ class Post(models.Model):
     향후 확장: 댓글 모델 추가, 공유링크 필드 추가 검토 중
     """
 
+    # ─────────────────────────────────────────────────────────
+    # 카테고리 — "안전한 집 구하기" 비유적 5종 (2026-05-22 추가)
+    # ─────────────────────────────────────────────────────────
+    # 역할: 사용자가 글 작성 시 고르는 분류. 사람이 아닌 "경험·문서·동네"가 대상.
+    # 영향: serializers.py / admin.py / templates/community/ 에서 함께 노출됨
+    # 주의: 기존 3종(latest/hot/region)은 데이터 보존 위해 살려둠. 추후 정리 예정.
+    # ─────────────────────────────────────────────────────────
     CATEGORY_CHOICES = [
-        ("latest", "최신글"),
-        ("hot",    "인기글"),
-        ("region", "관심동네"),
+        # 새 비유적 카테고리 5종 (메인)
+        ("first_home_story",   "🌱 첫집 일기"),
+        ("is_this_normal",     "❓ 이게 정상인가요?"),
+        ("check_with_me",      "📋 계약서 같이 봐요"),
+        ("neighborhood_story", "📍 우리 동네 이야기"),
+        ("gov_news",           "📢 나라소식"),
+        # 레거시 (기존 데이터 보존용 — 새 글에서는 가능하면 위 5종 사용)
+        ("latest", "최신글 (이전)"),
+        ("hot",    "인기글 (이전)"),
+        ("region", "관심동네 (이전)"),
     ]
 
     title    = models.CharField(max_length=80,  verbose_name="제목")
@@ -26,7 +40,7 @@ class Post(models.Model):
     category = models.CharField(
         max_length=20,
         choices=CATEGORY_CHOICES,
-        default="latest",
+        default="first_home_story",   # 새 글은 새 카테고리 기본
         verbose_name="카테고리",
     )
     author = models.ForeignKey(
