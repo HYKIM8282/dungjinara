@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Review, Image
+from .models import Review, Image, Ribbon
 
 
 class ImageSerializer(serializers.ModelSerializer):
@@ -74,3 +74,41 @@ class ReviewSerializer(serializers.ModelSerializer):
         ]
         # ✅ author, agent 는 자동 처리 (직접 입력 불필요)
         read_only_fields = ['author', 'agent', 'created_at', 'updated_at']
+
+
+# ─────────────────────────────────────────────────────────
+# RibbonSerializer: 글 상세/목록에 리본 표시할 때 사용
+# ─────────────────────────────────────────────────────────
+# 역할: Post 응답에 포함되는 리본 정보를 직렬화
+# 영향: community/serializers.py 의 PostSerializer.ribbons 필드에서 nested 사용
+# 주의: 응답 전용 (read_only). 리본 생성은 Admin 또는 추후 Celery 태스크에서.
+# ─────────────────────────────────────────────────────────
+class RibbonSerializer(serializers.ModelSerializer):
+    """글 응답에 포함되는 리본 — 단계 + 색상 CSS 클래스 같이 내려준다."""
+
+    ribbon_label = serializers.CharField(source='get_ribbon_type_display', read_only=True)
+    color_class  = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = Ribbon
+        fields = [
+            'id',
+            'ribbon_type',    # 'level_1' ~ 'level_5'
+            'ribbon_label',   # 'level_1 (하얀)' 등 화면 표시명
+            'color_class',    # CSS 클래스명 (board.html 에서 색상 적용)
+            'is_manual',
+            'model_name',
+            'reason',
+            'created_at',
+        ]
+
+    def get_color_class(self, obj):
+        # CSS 클래스 매핑 — board.css 에서 .ribbon-1 ~ .ribbon-5 정의 (단계별 색상)
+        mapping = {
+            'level_1': 'ribbon-1',
+            'level_2': 'ribbon-2',
+            'level_3': 'ribbon-3',
+            'level_4': 'ribbon-4',
+            'level_5': 'ribbon-5',
+        }
+        return mapping.get(obj.ribbon_type, 'ribbon-1')

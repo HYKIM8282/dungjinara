@@ -1,63 +1,68 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}후기 작성 — {{ agent.bsnm_cmpnm }}{% endblock %}
 
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/interactions/review_form.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="container py-4" style="max-width: 560px;">
+<div class="ix-page">
 
-  <div class="d-flex align-items-center gap-2 mb-3">
-    <a href="{% url 'brokers:broker1_detail' agent.pk %}"
-       class="btn btn-sm btn-outline-secondary">← 상세로</a>
-    <h4 class="fw-bold mb-0">후기 작성</h4>
+  <div class="ix-page__head reveal">
+    <a href="{% url 'brokers:broker1_detail' agent.pk %}" class="ix-back">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      상세로
+    </a>
+    <h1 class="ix-page__title">후기 작성</h1>
   </div>
 
-  <div class="alert alert-light border mb-4">
-    <span class="text-muted small">작성 대상</span>
-    <p class="fw-bold mb-0 fs-6">{{ agent.bsnm_cmpnm }}</p>
+  <div class="ix-target reveal reveal-delay-1">
+    <div class="ix-target__label">— WRITE REVIEW FOR</div>
+    <p class="ix-target__name">{{ agent.bsnm_cmpnm }}</p>
   </div>
 
-  <div class="card shadow-sm">
-    <div class="card-body">
-      <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
+  <div class="ix-card reveal reveal-delay-2">
+    <form method="post" enctype="multipart/form-data" class="ix-form">
+      {% csrf_token %}
 
-        <div class="mb-4">
-          <label class="form-label fw-semibold">별점 선택</label>
-          <div class="d-flex gap-3 flex-wrap">
-            {{ form.score }}
-          </div>
-          {% if form.score.errors %}
-            <div class="text-danger small mt-1">{{ form.score.errors }}</div>
-          {% endif %}
+      <div class="ix-field">
+        <label class="ix-label">별점 선택</label>
+        <div class="ix-stars">
+          {{ form.score }}
         </div>
+        {% if form.score.errors %}
+          <div class="ix-err">{{ form.score.errors }}</div>
+        {% endif %}
+      </div>
 
-        <div class="mb-4">
-          <label class="form-label fw-semibold">후기 내용</label>
-          {{ form.content }}
-          {% if form.content.errors %}
-            <div class="text-danger small mt-1">{{ form.content.errors }}</div>
-          {% endif %}
-        </div>
+      <div class="ix-field">
+        <label class="ix-label">후기 내용</label>
+        {{ form.content }}
+        {% if form.content.errors %}
+          <div class="ix-err">{{ form.content.errors }}</div>
+        {% endif %}
+      </div>
 
-        <div class="mb-4">
-          <label class="form-label fw-semibold">사진 첨부 <span class="text-muted small">(선택)</span></label>
-          {{ form.image }}
-          {% if form.image.errors %}
-            <div class="text-danger small mt-1">{{ form.image.errors }}</div>
-          {% endif %}
-        </div>
+      <div class="ix-field">
+        <label class="ix-label">사진 첨부 <span class="ix-label__hint">(선택)</span></label>
+        {{ form.image }}
+        {% if form.image.errors %}
+          <div class="ix-err">{{ form.image.errors }}</div>
+        {% endif %}
+      </div>
 
-        <div class="d-grid gap-2">
-          <button type="submit" class="btn btn-dark py-3 fw-semibold">
-            후기 등록
-          </button>
-          <a href="{% url 'brokers:broker1_detail' agent.pk %}"
-             class="btn btn-outline-secondary">
-            취소
-          </a>
-        </div>
-      </form>
-    </div>
+      <div class="ix-actions">
+        <button type="submit" class="ix-btn ix-btn--primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          후기 등록하기
+        </button>
+        <a href="{% url 'brokers:broker1_detail' agent.pk %}" class="ix-btn ix-btn--ghost">
+          취소
+        </a>
+      </div>
+    </form>
   </div>
 
 </div>

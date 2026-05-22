@@ -275,6 +275,22 @@ class BrokerListView(LoginRequiredMixin, View):
 
         page_obj = Paginator(qs, self.paginate_by).get_page(request.GET.get("page"))
 
+        # ─────────────────────────────────────────────────────────
+        # 리본 attach: 현재 페이지의 broker 들에만 ribbon 캐시를 붙임.
+        # 이유: OneToOne 역방향(broker.ribbon)은 ribbon 없을 때
+        #       RelatedObjectDoesNotExist 가 떠 템플릿에서 안전하게 못 씀.
+        #       → dict 로 미리 만들어 broker.ribbon_cache 로 명시적 attach.
+        # 영향: templates/brokers/broker1_list.html 에서 broker.ribbon_cache 사용.
+        # ─────────────────────────────────────────────────────────
+        from interactions.models import AgentRibbon
+        agent_ids = [b.pk for b in page_obj.object_list]
+        ribbons   = {
+            r.agent_id: r
+            for r in AgentRibbon.objects.filter(agent_id__in=agent_ids)
+        }
+        for broker in page_obj.object_list:
+            broker.ribbon_cache = ribbons.get(broker.pk)  # 없으면 None
+
         # 그룹 A: DB에 좌표 있음 → 즉시 마커
         map_agents = list(
             qs.filter(lat__isnull=False, lng__isnull=False).values(

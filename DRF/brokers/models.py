@@ -1,5 +1,6 @@
 from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
+from django.utils import timezone
 
 
 class RealEstateAgent(models.Model):
@@ -36,6 +37,33 @@ class RealEstateAgent(models.Model):
 
     def __str__(self):
         return f"{self.bsnm_cmpnm} / {self.brkr_nm}"
+
+    @property
+    def years_in_business(self):
+        # 등록일(regist_de)부터 오늘까지의 영업 햇수 (소수점 1자리)
+        # 등록일이 없거나 미래 날짜면 None 반환
+        if not self.regist_de:
+            return None
+        today = timezone.localdate()
+        days = (today - self.regist_de).days
+        if days < 0:
+            return None
+        return round(days / 365.25, 1)
+
+    @property
+    def coverage_alert(self):
+        # 공제(보증) 만료 임박/경과 판정.
+        # status: "normal" | "warning"(30일 이내) | "expired"
+        # days: warning일 땐 남은 일수, expired일 땐 경과 일수
+        if not self.estbs_end_de:
+            return None
+        today = timezone.localdate()
+        days_left = (self.estbs_end_de - today).days
+        if days_left < 0:
+            return {"status": "expired", "days": abs(days_left)}
+        if days_left <= 30:
+            return {"status": "warning", "days": days_left}
+        return {"status": "normal", "days": days_left}
 
 
 class EBBrokerInfo(models.Model):

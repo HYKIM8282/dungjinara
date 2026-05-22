@@ -31,12 +31,15 @@
     </div>
   </header>
 
-  {# 카테고리 탭 — 클릭 시 해당 카테고리 글만 필터링 #}
+  {# 카테고리 탭 — 안전한 집 구하기 비유적 5종 (2026-05-22) #}
+  {# 클릭 시 해당 카테고리 글만 필터링. 기존 3종(latest/hot/region)은 데이터 보존용이라 탭 노출 X — "전체"에서 자동 표시됨 #}
   <nav class="board-tabs" id="boardTabs" role="tablist" aria-label="카테고리">
-    <button type="button" class="board-tab is-active" data-cat="" role="tab" aria-selected="true">전체</button>
-    <button type="button" class="board-tab" data-cat="latest" role="tab" aria-selected="false">최신글</button>
-    <button type="button" class="board-tab" data-cat="hot"    role="tab" aria-selected="false">인기글</button>
-    <button type="button" class="board-tab" data-cat="region" role="tab" aria-selected="false">관심동네</button>
+    <button type="button" class="board-tab is-active" data-cat=""                   role="tab" aria-selected="true">전체</button>
+    <button type="button" class="board-tab"          data-cat="first_home_story"    role="tab" aria-selected="false">🌱 첫집 일기</button>
+    <button type="button" class="board-tab"          data-cat="is_this_normal"      role="tab" aria-selected="false">❓ 이게 정상인가요?</button>
+    <button type="button" class="board-tab"          data-cat="check_with_me"       role="tab" aria-selected="false">📋 계약서 같이 봐요</button>
+    <button type="button" class="board-tab"          data-cat="neighborhood_story"  role="tab" aria-selected="false">📍 우리 동네 이야기</button>
+    <button type="button" class="board-tab"          data-cat="gov_news"            role="tab" aria-selected="false">📢 나라소식</button>
   </nav>
 
   {# 게시판 표 #}
@@ -94,9 +97,11 @@
         <div class="board-field">
           <label>카테고리</label>
           <select id="bfCategory">
-            <option value="latest">최신글</option>
-            <option value="hot">인기글</option>
-            <option value="region">관심동네</option>
+            <option value="first_home_story">🌱 첫집 일기</option>
+            <option value="is_this_normal">❓ 이게 정상인가요?</option>
+            <option value="check_with_me">📋 계약서 같이 봐요</option>
+            <option value="neighborhood_story">📍 우리 동네 이야기</option>
+            <option value="gov_news">📢 나라소식</option>
           </select>
         </div>
         <div class="board-field">

@@ -1,0 +1,382 @@
+/* ================================================================
+   review_form.css — 후기 작성/수정 + 인라인 후기 섹션
+   클래식 네이비 + 베이지 + 골드
+   ================================================================ */
+
+.ix-page {
+  max-width: 620px;
+  margin: 40px auto 80px;
+  padding: 0 20px;
+}
+
+/* ── 페이지 헤더 ── */
+.ix-page__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #DCD6CB;
+  position: relative;
+}
+.ix-page__head::after {
+  content: "";
+  position: absolute;
+  bottom: -1px; left: 0;
+  width: 60px;
+  height: 2.5px;
+  background: linear-gradient(90deg, #C9A961, transparent);
+}
+
+.ix-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A2A44;
+  background: #FDFBF6;
+  border: 1.5px solid #DCD6CB;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+}
+.ix-back:hover {
+  background: #1A2A44;
+  color: #C9A961;
+  border-color: #1A2A44;
+  text-decoration: none;
+}
+
+.ix-page__title {
+  font-family: "Nanum Myeongjo", Georgia, serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: #1A2A44;
+  margin: 0;
+  letter-spacing: -.5px;
+}
+
+/* ── 대상 안내 박스 ── */
+.ix-target {
+  background: linear-gradient(135deg, #1A2A44 0%, #243B5E 100%);
+  color: #FAF6EF;
+  padding: 22px 26px;
+  border-radius: 6px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(26, 42, 68, .14);
+}
+.ix-target::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #C9A961, transparent);
+}
+.ix-target__label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #C9A961;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.ix-target__name {
+  font-family: "Nanum Myeongjo", serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #FAF6EF;
+  margin: 0;
+  letter-spacing: -.3px;
+}
+
+/* ── 카드 ── */
+.ix-card {
+  background: #FDFBF6;
+  border: 1px solid #DCD6CB;
+  border-top: 3px solid #C9A961;
+  border-radius: 6px;
+  padding: 32px 30px;
+  box-shadow: 0 6px 22px rgba(26, 42, 68, .08);
+}
+
+/* ── 폼 필드 ── */
+.ix-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.ix-field {
+  display: flex;
+  flex-direction: column;
+}
+.ix-label {
+  font-family: "Nanum Myeongjo", serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A2A44;
+  margin-bottom: 10px;
+  letter-spacing: -.2px;
+}
+.ix-label .ix-label__hint {
+  margin-left: 6px;
+  font-family: "Pretendard", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #999999;
+}
+
+/* 별점 컨테이너 (Django form.score 가 라디오 그룹 렌더) */
+.ix-stars {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: rgba(201, 169, 97, .06);
+  border-radius: 4px;
+  border-left: 3px solid #C9A961;
+}
+.ix-stars label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: "Nanum Myeongjo", serif;
+  font-weight: 700;
+  color: #1A2A44;
+  cursor: pointer;
+  font-size: 15px;
+}
+.ix-stars input[type="radio"] {
+  accent-color: #C9A961;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+/* 텍스트입력 / 텍스트영역 */
+.ix-input,
+.ix-textarea,
+.ix-card textarea,
+.ix-card input[type="text"],
+.ix-card input[type="file"] {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-family: "Pretendard", sans-serif;
+  color: #1A2A44;
+  background: #FFFFFF;
+  border: 1.5px solid #DCD6CB;
+  border-radius: 4px;
+  transition: all .25s cubic-bezier(.4,0,.2,1);
+  box-sizing: border-box;
+}
+.ix-card textarea { min-height: 140px; resize: vertical; }
+.ix-card input[type="file"] {
+  padding: 9px 12px;
+  background: #FAF6EF;
+  cursor: pointer;
+}
+.ix-card input:focus,
+.ix-card textarea:focus {
+  outline: none;
+  border-color: #C9A961;
+  background: #FAF6EF;
+  box-shadow: 0 0 0 4px rgba(201, 169, 97, .15);
+}
+
+.ix-err {
+  font-size: 12.5px;
+  color: #8B3A3A;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: rgba(139, 58, 58, .08);
+  border-left: 3px solid #8B3A3A;
+  border-radius: 0 3px 3px 0;
+}
+
+/* ── 현재 이미지 미리보기 (수정 페이지) ── */
+.ix-current-img {
+  margin-bottom: 12px;
+  display: inline-block;
+  padding: 8px;
+  background: #FAF6EF;
+  border: 1.5px solid #DCD6CB;
+  border-radius: 4px;
+}
+.ix-current-img img {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 3px;
+  display: block;
+}
+.ix-current-img__label {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #B8924A;
+  font-weight: 600;
+  letter-spacing: -.2px;
+}
+
+/* ── 액션 버튼 ── */
+.ix-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ix-btn {
+  height: 50px;
+  padding: 0 24px;
+  font-family: "Nanum Myeongjo", serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all .35s cubic-bezier(.4,0,.2,1);
+  text-decoration: none;
+}
+.ix-btn--primary {
+  background: #1A2A44;
+  color: #C9A961;
+  border-color: #1A2A44;
+}
+.ix-btn--primary:hover {
+  background: #C9A961;
+  color: #1A2A44;
+  border-color: #C9A961;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(201, 169, 97, .35);
+}
+.ix-btn--ghost {
+  background: transparent;
+  color: #1A2A44;
+  border-color: #DCD6CB;
+}
+.ix-btn--ghost:hover {
+  background: #1A2A44;
+  color: #C9A961;
+  border-color: #1A2A44;
+  text-decoration: none;
+}
+
+/* ── 인라인 리뷰 섹션 (review_section.html) ── */
+.ix-section {
+  margin-top: 32px;
+}
+.ix-section__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid #DCD6CB;
+  position: relative;
+}
+.ix-section__head::after {
+  content: "";
+  position: absolute;
+  bottom: -1.5px; left: 0;
+  width: 60px;
+  height: 2.5px;
+  background: linear-gradient(90deg, #C9A961, transparent);
+}
+.ix-section__title {
+  font-family: "Nanum Myeongjo", serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #1A2A44;
+  margin: 0;
+  letter-spacing: -.3px;
+}
+.ix-section__avg {
+  margin-left: auto;
+  font-size: 13px;
+  color: #595959;
+  background: rgba(201, 169, 97, .12);
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 169, 97, .3);
+}
+.ix-section__avg strong { color: #B8924A; font-weight: 800; }
+
+.ix-rv-list { display: flex; flex-direction: column; gap: 12px; }
+
+.ix-rv {
+  background: #FDFBF6;
+  border: 1px solid #DCD6CB;
+  border-left: 3px solid #C9A961;
+  border-radius: 4px;
+  padding: 16px 20px;
+  transition: all .25s ease;
+}
+.ix-rv:hover {
+  border-left-color: #B8924A;
+  box-shadow: 0 4px 14px rgba(26, 42, 68, .08);
+}
+.ix-rv__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.ix-rv__author {
+  font-family: "Nanum Myeongjo", serif;
+  font-weight: 800;
+  color: #1A2A44;
+  font-size: 14.5px;
+}
+.ix-rv__stars { color: #C9A961; font-size: 13px; letter-spacing: 1px; }
+.ix-rv__score { color: #B8924A; font-size: 12.5px; font-weight: 700; }
+.ix-rv__date { margin-left: auto; color: #999999; font-size: 12.5px; }
+.ix-rv__content { color: #404040; line-height: 1.7; margin: 0; font-size: 14.5px; }
+.ix-rv__del {
+  margin-top: 10px;
+  text-align: right;
+}
+.ix-rv__del button {
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  color: #8B3A3A;
+  border: 1.5px solid rgba(139, 58, 58, .35);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all .25s ease;
+}
+.ix-rv__del button:hover {
+  background: #8B3A3A;
+  color: #FAF6EF;
+  border-color: #8B3A3A;
+}
+
+.ix-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999999;
+  font-size: 14px;
+  background: rgba(201, 169, 97, .04);
+  border-radius: 4px;
+  border: 1px dashed #DCD6CB;
+}
+
+@media (max-width: 520px) {
+  .ix-page { padding: 0 16px; margin: 24px auto 60px; }
+  .ix-page__head { flex-wrap: wrap; }
+  .ix-page__title { font-size: 22px; }
+  .ix-card { padding: 24px 20px; }
+  .ix-target { padding: 18px 20px; }
+}

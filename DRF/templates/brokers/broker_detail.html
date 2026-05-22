@@ -135,12 +135,35 @@
           <div class="val">{{ agent.regist_de|default:"-" }}</div>
         </div>
         <div class="info-item">
+          <div class="lbl">영업연수</div>
+          <div class="val">
+            {% if agent.years_in_business is not None %}
+              🏢 {{ agent.years_in_business }}년차
+            {% else %}
+              -
+            {% endif %}
+          </div>
+        </div>
+        <div class="info-item">
           <div class="lbl">영업 시작일</div>
           <div class="val">{{ agent.estbs_begin_de|default:"-" }}</div>
         </div>
         <div class="info-item">
           <div class="lbl">영업 종료일</div>
-          <div class="val">{{ agent.estbs_end_de|default:"-" }}</div>
+          <div class="val">
+            {{ agent.estbs_end_de|default:"-" }}
+            {% if agent.coverage_alert %}
+              {% if agent.coverage_alert.status == "expired" %}
+                <span style="display:inline-block;margin-left:6px;padding:2px 8px;background:#fee;color:#c00;border-radius:10px;font-size:12px;font-weight:bold;">
+                  ⚠️ 공제 만료 ({{ agent.coverage_alert.days }}일 경과)
+                </span>
+              {% elif agent.coverage_alert.status == "warning" %}
+                <span style="display:inline-block;margin-left:6px;padding:2px 8px;background:#fff4e0;color:#d97706;border-radius:10px;font-size:12px;font-weight:bold;">
+                  ⚠️ 공제 만료 임박 ({{ agent.coverage_alert.days }}일 남음)
+                </span>
+              {% endif %}
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>

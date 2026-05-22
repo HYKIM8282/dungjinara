@@ -226,8 +226,8 @@
 .progress-text { display: block; font-size: .68rem; color: var(--s400); margin-top: 2px; text-align: right; }
 
 .upload-feedback { font-size: .71rem; min-height: 1rem; width: 100%; text-align: center; border-radius: 6px; padding: 0; transition: all .2s; }
-.upload-feedback.is-error   { color: var(--red);   background: var(--red-pale);   padding: .28rem .5rem; border: 1px solid #FECACA; }
-.upload-feedback.is-success { color: var(--green); background: var(--green-pale); padding: .28rem .5rem; border: 1px solid #6EE7B7; }
+.upload-feedback.is-error   { color: var(--red);   background: var(--red-pale);   padding: .28rem .5rem; border: 1px solid #EBD4D4; }
+.upload-feedback.is-success { color: var(--green); background: var(--green-pale); padding: .28rem .5rem; border: 1px solid #B8D4BD; }
 
 
 /* ── 5. 우측 정보 영역 ──────────────────── */

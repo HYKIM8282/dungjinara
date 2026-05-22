@@ -1,92 +1,118 @@
 /* ================================================================
    base.css — 전역 디자인 토큰 & 공통 컴포넌트
-   테마: 신뢰 커뮤니티 블루칼라 모던
+   테마: 클래식 네이비 + 베이지 + 골드 (40-60대 타겟, 격조 있는 부동산)
+   레퍼런스: SM 오디션 사이트의 큰 명조체 타이포그래피 + 부드러운 인터랙션
    ================================================================ */
 
 @import url('accounts/login.css');
 @import url('accounts/signup.css');
 
 :root {
-  /* ── Navy (주 색상) ── */
-  --navy-950: #060F1F;
-  --navy-900: #0D1F3C;
-  --navy-800: #152B52;
-  --navy-700: #1A3A6E;
-  --navy-500: #2563EB;
-  --navy-400: #3B82F6;
-  --navy-300: #60A5FA;
-  --navy-200: #93C5FD;
-  --navy-100: #DBEAFE;
-  --navy-50:  #EFF6FF;
+  /* ── Navy (주 색상, 헤더/푸터/강조 배경) ── */
+  --navy-950: #0B1628;
+  --navy-900: #1A2A44;  /* 메인 딥네이비 */
+  --navy-800: #243B5E;
+  --navy-700: #2E4A75;
+  --navy-500: #3A5A8C;
+  --navy-400: #5B7BAB;
+  --navy-300: #8AA3C6;
+  --navy-200: #B8C8DE;
+  --navy-100: #DCE4EF;
+  --navy-50:  #EEF2F8;
 
-  /* ── Amber (포인트) ── */
-  --amber:      #D97706;
-  --amber-lt:   #F59E0B;
-  --amber-pale: #FEF3C7;
+  /* ── Gold / Amber (포인트, 액션, 강조 라인) ── */
+  --amber:      #B8924A;  /* 진한 골드 */
+  --amber-lt:   #C9A961;  /* 메인 골드 */
+  --amber-pale: #EBE3CF;
+  --gold:       #C9A961;
+  --gold-deep:  #8B6F37;
+
+  /* ── Beige / Ivory (배경, 카드) ── */
+  --beige:      #F5EFE6;  /* 메인 베이지 */
+  --beige-deep: #EAE0D0;
+  --ivory:      #FAF6EF;  /* 페이지 배경 */
+  --cream:      #FAF4E8;
+  --paper:      #FDFBF6;  /* 카드 배경 */
+  --brown:      #8B7355;  /* 명조 구분선 */
+  --brown-soft: #B8A582;
 
   /* ── Semantic ── */
-  --green:      #059669;
-  --green-pale: #D1FAE5;
-  --red:        #DC2626;
-  --red-pale:   #FEE2E2;
+  --green:      #4A7C59;
+  --green-pale: #DCE8DD;
+  --red:        #8B3A3A;
+  --red-pale:   #EBD4D4;
 
-  /* ── Slate (중립) ── */
-  --slate-900: #0F172A;
-  --slate-800: #1E293B;
-  --slate-700: #334155;
-  --slate-600: #475569;
-  --slate-500: #64748B;
-  --slate-400: #94A3B8;
-  --slate-300: #CBD5E1;
-  --slate-200: #E2E8F0;
-  --slate-100: #F1F5F9;
-  --slate-50:  #F8FAFC;
+  /* ── Slate (중립 텍스트) ── */
+  --slate-900: #1F1F1F;
+  --slate-800: #2C2C2C;
+  --slate-700: #404040;
+  --slate-600: #595959;
+  --slate-500: #757575;
+  --slate-400: #999999;
+  --slate-300: #BFBFBF;
+  --slate-200: #DCD6CB;  /* 베이지 톤의 보더 */
+  --slate-100: #ECE5D6;
+  --slate-50:  #F5EFE6;
   --white:     #FFFFFF;
 
   /* ── Semantic Aliases ── */
   --text-primary:   var(--slate-900);
-  --text-secondary: var(--slate-600);
-  --text-muted:     var(--slate-400);
+  --text-secondary: var(--slate-700);
+  --text-muted:     var(--slate-500);
   --border:         var(--slate-200);
-  --bg-page:        #F0F4FA;
-  --bg-white:       var(--white);
+  --bg-page:        var(--ivory);
+  --bg-white:       var(--paper);
 
   /* ── Typography ── */
-  --ff-sans:  "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
-  --ff-serif: "Nanum Myeongjo", Georgia, serif;
+  --ff-sans:    "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --ff-serif:   "Nanum Myeongjo", Georgia, serif;
+  --ff-display: "Nanum Myeongjo", Georgia, serif;  /* 큰 헤딩용 명조 */
 
-  /* ── Border Radius ── */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* ── Border Radius (너무 둥글지 않게, 클래식 느낌) ── */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
 
-  /* ── Shadows ── */
-  --shadow-xs:   0 1px 3px  rgba(15, 23, 42, .05);
-  --shadow-card: 0 2px 12px rgba(15, 23, 42, .08);
-  --shadow-hover:0 6px 24px rgba(15, 23, 42, .13);
+  /* ── Shadows (차분하게) ── */
+  --shadow-xs:    0 1px 2px  rgba(26, 42, 68, .06);
+  --shadow-card:  0 4px 18px rgba(26, 42, 68, .08);
+  --shadow-hover: 0 10px 30px rgba(26, 42, 68, .14);
+  --shadow-deep:  0 18px 50px rgba(26, 42, 68, .22);
 
   /* ── Transition ── */
-  --transition: .18s ease;
+  --transition:      .25s cubic-bezier(.4, 0, .2, 1);
+  --transition-slow: .55s cubic-bezier(.4, 0, .2, 1);
 }
 
 
 /* ── body ─────────────────────────────── */
+html { scroll-behavior: smooth; }
+
 body {
   background: var(--bg-page);
   font-family: var(--ff-sans);
   color: var(--text-primary);
   margin: 0;
   -webkit-font-smoothing: antialiased;
-  line-height: 1.6;
+  line-height: 1.65;
+  font-size: 16.5px;  /* 40-60대 가독성 위해 약간 크게 */
+}
+
+/* SM 오디션 사이트 스타일의 큰 명조체 디스플레이 */
+.display-serif {
+  font-family: var(--ff-display);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.15;
 }
 
 
 /* ── Page Wrap ────────────────────────── */
 .page-wrap {
-  max-width: 960px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 32px 20px 80px;
+  padding: 40px 24px 96px;
 }
 
 
@@ -94,55 +120,165 @@ body {
 .back-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: 8px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--slate-700);
-  background: var(--white);
+  color: var(--navy-900);
+  background: var(--paper);
   border: 1.5px solid var(--slate-200);
   border-radius: var(--radius-sm);
-  padding: 7px 16px;
+  padding: 9px 18px;
   text-decoration: none;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
   transition: var(--transition);
   box-shadow: var(--shadow-xs);
+  letter-spacing: -.2px;
 }
 .back-btn:hover {
   background: var(--navy-900);
   border-color: var(--navy-900);
-  color: var(--white);
+  color: var(--gold);
   text-decoration: none;
   box-shadow: var(--shadow-card);
+  transform: translateY(-1px);
 }
 
 
 /* ── Section Card ─────────────────────── */
 .section-card {
-  background: var(--white);
+  background: var(--paper);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   overflow: hidden;
+  transition: var(--transition);
+}
+.section-card:hover {
+  box-shadow: var(--shadow-hover);
 }
 .section-card .card-hd {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 14px 22px;
-  background: var(--slate-50);
-  border-bottom: 1px solid var(--slate-200);
-  font-size: 13px;
+  gap: 10px;
+  padding: 16px 24px;
+  background: linear-gradient(180deg, var(--beige) 0%, var(--cream) 100%);
+  border-bottom: 1.5px solid var(--gold);
+  font-family: var(--ff-serif);
+  font-size: 15px;
   font-weight: 700;
   color: var(--navy-900);
-  letter-spacing: -.2px;
+  letter-spacing: -.3px;
 }
 .section-card .card-hd .count {
   margin-left: auto;
-  font-size: 12px;
+  font-family: var(--ff-sans);
+  font-size: 13px;
   font-weight: 600;
-  color: var(--slate-400);
+  color: var(--gold-deep);
 }
 .section-card .card-bd {
-  padding: 22px;
+  padding: 24px;
 }
+
+
+/* ── Gold Accent Line (구분 장식) ───────── */
+.gold-divider {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--gold) 20%, var(--gold) 80%, transparent 100%);
+  margin: 24px 0;
+  border: 0;
+}
+.gold-tick::before {
+  content: "";
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  background: var(--gold);
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
+
+/* ── 공통 버튼 ─────────────────────────── */
+.btn-primary-c,
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ff-sans);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 11px 22px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--gold);
+  background: var(--gold);
+  color: var(--navy-900);
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: -.2px;
+  text-decoration: none;
+}
+.btn-gold:hover {
+  background: var(--navy-900);
+  color: var(--gold);
+  border-color: var(--navy-900);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--navy-900);
+  background: transparent;
+  color: var(--navy-900);
+  cursor: pointer;
+  transition: var(--transition);
+  letter-spacing: -.2px;
+  text-decoration: none;
+}
+.btn-ghost:hover {
+  background: var(--navy-900);
+  color: var(--gold);
+}
+
+
+/* ── 스크롤 트리거 reveal 클래스 (JS와 연동) ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s cubic-bezier(.4, 0, .2, 1),
+              transform .8s cubic-bezier(.4, 0, .2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+
+
+/* ── 셀렉션 컬러 ───────────────────────── */
+::selection {
+  background: var(--gold);
+  color: var(--navy-900);
+}
+
+
+/* ── 스크롤바 (Webkit) ────────────────── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--beige); }
+::-webkit-scrollbar-thumb {
+  background: var(--brown-soft);
+  border-radius: 5px;
+  border: 2px solid var(--beige);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--brown); }
