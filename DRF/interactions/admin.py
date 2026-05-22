@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Review, Image
+from .models import Review, Image, Ribbon, AgentRibbon
 
 
 @admin.register(Review)
@@ -51,3 +51,57 @@ class ImageAdmin(admin.ModelAdmin):
     search_fields = ['caption', 'object_id']
     readonly_fields = ['uploaded_at']
     ordering      = ['-uploaded_at']
+
+
+# ─────────────────────────────────────────────────────────
+# RibbonAdmin: 운영자가 글에 리본을 수동 부여 (AI 자동 부여 전 검증용)
+# ─────────────────────────────────────────────────────────
+# 역할: 2단계-A 단위에서 수동으로 리본을 붙여보고 board.html 표시 동작 확인
+# 주의: ⚠ User 에는 부여 불가 — Ribbon.clean() 에서 ValidationError 발생
+# ─────────────────────────────────────────────────────────
+@admin.register(Ribbon)
+class RibbonAdmin(admin.ModelAdmin):
+    list_display = [
+        'id', 'ribbon_type', 'content_type', 'object_id',
+        'is_manual', 'model_name', 'created_at',
+    ]
+    list_filter   = ['ribbon_type', 'is_manual', 'content_type', 'created_at']
+    search_fields = ['object_id', 'reason', 'model_name']
+    readonly_fields = ['created_at']
+    ordering      = ['-created_at']
+
+    fieldsets = (
+        ("어디에 붙일지 (GFK)", {
+            "fields": ("content_type", "object_id"),
+            "description": "예: community | post + id=3 → 3번 글에 리본 부여",
+        }),
+        ("어떤 리본", {
+            "fields": ("ribbon_type", "is_manual"),
+            "description": "수동 부여 시 is_manual=True 체크",
+        }),
+        ("AI 메타 (자동 부여 시만)", {
+            "fields": ("score", "confidence", "model_name", "model_version", "reason"),
+            "classes": ("collapse",),
+        }),
+        ("자동 집계", {
+            "fields": ("created_at",),
+            "classes": ("collapse",),
+        }),
+    )
+
+
+# ─────────────────────────────────────────────────────────
+# AgentRibbonAdmin: 중개사 단위 3단계 리본 캐시 확인
+# ─────────────────────────────────────────────────────────
+# 역할: 자동 갱신된 리본 결과(점수/패널티/리뷰수)를 운영자가 한눈에 검토
+# 주의: 사용자 직접 수정보다는 sentiment 분석 결과로 자동 갱신되는 게 정상 흐름
+# ─────────────────────────────────────────────────────────
+@admin.register(AgentRibbon)
+class AgentRibbonAdmin(admin.ModelAdmin):
+    list_display = [
+        'agent', 'level', 'score', 'penalty', 'review_count', 'updated_at',
+    ]
+    list_filter   = ['level', 'updated_at']
+    search_fields = ['agent__bsnm_cmpnm', 'agent__brno']
+    readonly_fields = ['updated_at']
+    ordering      = ['-score']

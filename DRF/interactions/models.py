@@ -121,3 +121,169 @@ class Image(Attachable):
                 is_primary=True,
             ).exclude(pk=self.pk).update(is_primary=False)
         super().save(*args, **kwargs)
+
+
+# ─────────────────────────────────────────────────────────
+# Ribbon: 글·경험·문서에 붙는 5단계 색상 리본 (2026-05-22 신규)
+# ─────────────────────────────────────────────────────────
+# 역할: AI 또는 운영자가 글에 "가치 등급"을 표시. 단계가 올라갈수록(1→5)
+#       하얀색에서 짙은 파랑색으로 점점 진해진다.
+# 영향: community/serializers.py (PostSerializer.ribbons 필드) /
+#       templates/community/board.html (글 목록에 리본 표시)
+# 주의: ⚠ User(사람) 객체에 절대 부여 금지 — clean() 에서 차단됨.
+#       법적 안전(명예훼손/평가 X) 보장하는 핵심 장치.
+# DRY: Attachable 상속으로 GFK 인프라(content_type/object_id/index) 자동.
+# ─────────────────────────────────────────────────────────
+class Ribbon(Attachable):
+    """글에 붙는 5단계 색상 리본 — 사람한테 절대 X."""
+
+    # 1단계(하얀색) → 5단계(짙은 파랑색)로 점점 진해짐
+    RIBBON_CHOICES = [
+        ("level_1", "🎀 1단계 (하얀)"),
+        ("level_2", "🎀 2단계 (연파랑)"),
+        ("level_3", "🎀 3단계 (중파랑)"),
+        ("level_4", "🎀 4단계 (진파랑)"),
+        ("level_5", "🎀 5단계 (짙은파랑)"),
+    ]
+
+    ribbon_type = models.CharField(
+        max_length=20,
+        choices=RIBBON_CHOICES,
+        verbose_name="리본 단계",
+    )
+
+    # AI 판정 메타 (수동 부여 시엔 비워둠)
+    score         = models.FloatField(null=True, blank=True, verbose_name="점수(0~1)")
+    confidence    = models.FloatField(null=True, blank=True, verbose_name="AI 신뢰도")
+    model_name    = models.CharField(max_length=50, blank=True, verbose_name="AI 모델명")
+    model_version = models.CharField(max_length=20, blank=True, verbose_name="AI 모델 버전")
+    reason        = models.TextField(blank=True, verbose_name="부여 사유")
+
+    # 메타
+    is_manual  = models.BooleanField(default=False, verbose_name="운영자 수동 부여")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="부여 시각")
+
+    class Meta(Attachable.Meta):
+        abstract = False
+        db_table = 'interactions_ribbon'
+        ordering = ['-created_at']
+        constraints = [
+            # 같은 글에 같은 (리본 단계 + 같은 모델)이 중복 부여되는 것을 방지
+            models.UniqueConstraint(
+                fields=['content_type', 'object_id', 'ribbon_type', 'model_name'],
+                name='unique_ribbon_per_target',
+            ),
+        ]
+        verbose_name        = '리본'
+        verbose_name_plural = '리본 목록'
+
+    def clean(self):
+        # ⚠ User에는 리본 절대 부여 금지 (법적 안전 — 사람 평가 X)
+        from django.contrib.auth import get_user_model
+        from django.core.exceptions import ValidationError
+
+        UserModel = get_user_model()
+        if self.content_type_id and self.content_type.model_class() is UserModel:
+            raise ValidationError({
+                "content_type": "리본은 사용자(User)에게 부여할 수 없습니다. "
+                                "글/경험/문서에만 부여 가능합니다."
+            })
+
+    def save(self, *args, **kwargs):
+        # 모든 저장 경로(Admin/API/shell)에서 clean() 검증 강제
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.get_ribbon_type_display()} → {self.content_type}({self.object_id})"
+
+
+# ─────────────────────────────────────────────────────────
+# AgentRibbon: 중개사(RealEstateAgent) 단위 3단계 리본 캐시 (2026-05-22 신규)
+# ─────────────────────────────────────────────────────────
+# 역할: 중개사에 대한 리뷰들의 AI 감정점수 평균을 0~100 으로 환산한 결과를
+#       3단계(빨강/녹색/블루) 리본으로 표시하기 위한 캐시 테이블.
+# 영향:
+#   - brokers/views.py BrokerListView → prefetch_related('ribbon') 으로 N+1 방지
+#   - templates/brokers/broker1_list.html → 표 맨 앞 컬럼에 이모지 표시
+#   - sentiment/tasks.py → Review 분석 완료 후 update_for_agent() 호출
+# 왜 별도 모델인가 (위 Ribbon 과 다른 이유):
+#   - 위 Ribbon: community.Post 등 글 1건에 GFK 로 붙는 5단계 (글 평가)
+#   - 아래 AgentRibbon: RealEstateAgent 1건에 1:1 로 붙는 3단계 캐시 (집계)
+#   - 공공데이터(V-WORLD NED API) 로 갱신되는 RealEstateAgent 본체에는 손대지 않음
+# ─────────────────────────────────────────────────────────
+class AgentRibbon(models.Model):
+    """중개사 1명당 1개의 리본 캐시 — 리뷰가 갱신될 때마다 재계산."""
+
+    # 리본 단계: 0=없음(0~60점), 1=블루(91~100), 2=녹색(81~90), 3=빨강(61~80)
+    # 1단계가 가장 높은 등급 (블루) — 사용자 요청 사양
+    LEVEL_NONE  = 0
+    LEVEL_BLUE  = 1   # 91~100점
+    LEVEL_GREEN = 2   # 81~90점
+    LEVEL_RED   = 3   # 61~80점
+
+    LEVEL_CHOICES = [
+        (LEVEL_NONE,  "리본 없음"),
+        (LEVEL_BLUE,  "🎀 1단계 (블루)"),
+        (LEVEL_GREEN, "🎀 2단계 (녹색)"),
+        (LEVEL_RED,   "🎀 3단계 (빨강)"),
+    ]
+
+    # ✅ 어느 중개사의 리본인지 (1:1 — 중개사당 1개)
+    agent = models.OneToOneField(
+        RealEstateAgent,
+        on_delete=models.CASCADE,
+        related_name='ribbon',
+        verbose_name='중개사',
+    )
+
+    # ✅ 리본 단계 (0~3)
+    level = models.PositiveSmallIntegerField(
+        choices=LEVEL_CHOICES,
+        default=LEVEL_NONE,
+        verbose_name='리본 단계',
+    )
+
+    # ✅ 최종 점수 (0~100) — 디버깅/투명성용. 표시는 level 만 사용.
+    score = models.FloatField(
+        default=0.0,
+        verbose_name='최종 점수(0~100)',
+    )
+
+    # ✅ 부정글 패널티 차감량 (디버깅용)
+    penalty = models.FloatField(
+        default=0.0,
+        verbose_name='부정글 패널티',
+    )
+
+    # ✅ 분석된 리뷰 개수 (몇 건 기반인지)
+    review_count = models.PositiveIntegerField(
+        default=0,
+        verbose_name='기반 리뷰 수',
+    )
+
+    updated_at = models.DateTimeField(auto_now=True, verbose_name='갱신 시각')
+
+    class Meta:
+        db_table = 'interactions_agent_ribbon'
+        verbose_name        = '중개사 리본'
+        verbose_name_plural = '중개사 리본 목록'
+
+    def __str__(self):
+        return f"{self.agent.bsnm_cmpnm} → {self.get_level_display()} ({self.score:.1f}점)"
+
+    # 템플릿에서 바로 쓰는 이모지 + CSS 클래스 매핑 (DRY: 한 곳에서만 정의)
+    @property
+    def emoji(self) -> str:
+        """리본 이모지 — 단계 없으면 빈 문자열."""
+        return "🎀" if self.level != self.LEVEL_NONE else ""
+
+    @property
+    def color_class(self) -> str:
+        """board CSS 클래스명 — broker1_list.html 에서 색상 적용."""
+        mapping = {
+            self.LEVEL_BLUE:  "ribbon-blue",
+            self.LEVEL_GREEN: "ribbon-green",
+            self.LEVEL_RED:   "ribbon-red",
+        }
+        return mapping.get(self.level, "")

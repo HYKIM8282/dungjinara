@@ -1,71 +1,73 @@
-{# interactions/templates/interactions/review_section.html #}
+{# interactions/templates/interactions/review_section.html
+   broker_detail 등에서 include되는 인라인 후기 섹션
+   클래식 네이비 + 베이지 + 골드 디자인
+#}
+{% load static %}
 
-<div class="mt-4">
+<link rel="stylesheet" href="{% static 'css/interactions/review_form.css' %}">
 
-  {# ✅ 수정1: reviews.count → review_count (view context 변수명과 일치) #}
-  <h5 class="fw-bold mb-3">📝 리뷰 ({{ review_count }}개)</h5>
+<section class="ix-section">
 
-  {# ✅ 수정2: avg_score 변수 직접 사용 #}
-  {% if reviews %}
-  <p class="text-muted small mb-3">
-    ⭐ 평균 별점: <strong>{{ avg_score }}</strong>점
-  </p>
-  {% endif %}
-
-  {# 리뷰 작성 폼 (기존 유지) #}
-  <div class="card shadow-sm mb-4">
-    <div class="card-header fw-semibold">리뷰 작성</div>
-    <div class="card-body">
-      <form method="post" action="{% url 'interactions:review_create' agent.pk %}">
-        {% csrf_token %}
-        <div class="mb-2">
-          <label class="form-label small fw-semibold">별점</label>
-          {{ form.score }}
-        </div>
-        <div class="mb-2">
-          <label class="form-label small fw-semibold">내용</label>
-          {{ form.content }}
-        </div>
-        <div class="text-end">
-          <button type="submit" class="btn btn-primary btn-sm">등록</button>
-        </div>
-      </form>
-    </div>
+  <div class="ix-section__head">
+    <h2 class="ix-section__title">이용 후기</h2>
+    <span class="ix-section__avg">
+      총 <strong>{{ review_count }}</strong>건
+      {% if reviews %} · 평균 <strong>{{ avg_score }}</strong>점{% endif %}
+    </span>
   </div>
 
-  {# 리뷰 목록 (기존 유지) #}
-  {% for review in reviews %}
-  <div class="card shadow-sm mb-2">
-    <div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-1">
-        <span class="fw-semibold small">{{ review.author.username }}</span>
-        <span class="text-warning">
-          {% for i in "12345" %}
-            {% if forloop.counter <= review.score %}⭐{% endif %}
-          {% endfor %}
-          ({{ review.score }}점)
-        </span>
-        <span class="text-muted small">{{ review.created_at|date:"Y-m-d" }}</span>
+  {# ── 리뷰 작성 폼 ── #}
+  <div class="ix-card" style="margin-bottom: 22px;">
+    <form method="post" action="{% url 'interactions:review_create' agent.pk %}" class="ix-form">
+      {% csrf_token %}
+      <div class="ix-field">
+        <label class="ix-label">별점</label>
+        <div class="ix-stars">{{ form.score }}</div>
       </div>
-      <p class="mb-1 small">{{ review.content }}</p>
+      <div class="ix-field">
+        <label class="ix-label">내용</label>
+        {{ form.content }}
+      </div>
+      <div class="ix-actions">
+        <button type="submit" class="ix-btn ix-btn--primary">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          등록
+        </button>
+      </div>
+    </form>
+  </div>
 
-      {# ✅ 수정3: <a> 태그 → <form> POST로 변경 #}
+  {# ── 후기 목록 ── #}
+  <div class="ix-rv-list">
+    {% for review in reviews %}
+    <article class="ix-rv">
+      <div class="ix-rv__head">
+        <span class="ix-rv__author">{{ review.author.username }}</span>
+        <span class="ix-rv__stars">
+          {% for i in "12345" %}
+            {% if forloop.counter <= review.score %}★{% else %}☆{% endif %}
+          {% endfor %}
+        </span>
+        <span class="ix-rv__score">{{ review.score }}점</span>
+        <span class="ix-rv__date">{{ review.created_at|date:"Y.m.d" }}</span>
+      </div>
+      <p class="ix-rv__content">{{ review.content }}</p>
+
       {% if review.author == request.user %}
-      <div class="text-end">
+      <div class="ix-rv__del">
         <form method="post"
               action="{% url 'interactions:review_delete' review.pk %}"
               onsubmit="return confirm('삭제하시겠습니까?');"
-              class="d-inline">
+              style="display:inline;">
           {% csrf_token %}
-          <button type="submit" class="btn btn-outline-danger btn-sm">삭제</button>
+          <button type="submit">삭제</button>
         </form>
       </div>
       {% endif %}
-
-    </div>
+    </article>
+    {% empty %}
+    <div class="ix-empty">아직 등록된 후기가 없습니다.</div>
+    {% endfor %}
   </div>
-  {% empty %}
-  <p class="text-muted small text-center py-3">아직 리뷰가 없습니다.</p>
-  {% endfor %}
 
-</div>
+</section>

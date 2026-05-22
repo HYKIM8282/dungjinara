@@ -1,7 +1,9 @@
+from django.contrib.contenttypes.models import ContentType
 from django.utils.timesince import timesince
 from rest_framework import serializers
 
-from interactions.serializers import ImageSerializer
+from interactions.models import Ribbon
+from interactions.serializers import ImageSerializer, RibbonSerializer
 
 from .models import Post
 
@@ -14,6 +16,8 @@ class PostSerializer(serializers.ModelSerializer):
     time_ago         = serializers.SerializerMethodField()
     # 통합 이미지(GFK) — 글에 붙은 사진들 (다중 가능). 응답 전용.
     images           = ImageSerializer(many=True, read_only=True)
+    # ★ 리본(GFK) — 글에 붙은 5단계 색상 리본. 응답 전용 (생성은 Admin/AI 태스크에서).
+    ribbons          = serializers.SerializerMethodField()
 
     class Meta:
         model  = Post
@@ -32,6 +36,7 @@ class PostSerializer(serializers.ModelSerializer):
             "updated_at",
             "time_ago",
             "images",
+            "ribbons",
         ]
         read_only_fields = [
             "author",
@@ -50,6 +55,12 @@ class PostSerializer(serializers.ModelSerializer):
     def get_time_ago(self, obj):
         # 예) "1분", "3시간", "2일" 뒤에 "전" 부가
         return f"{timesince(obj.created_at).split(',')[0]} 전"
+
+    def get_ribbons(self, obj):
+        # 이 글에 붙은 리본들 (GFK 역방향 조회)
+        ct = ContentType.objects.get_for_model(Post)
+        qs = Ribbon.objects.filter(content_type=ct, object_id=obj.id)
+        return RibbonSerializer(qs, many=True, context=self.context).data
 
     def validate_title(self, value):
         v = (value or "").strip()

@@ -261,9 +261,14 @@
       const tr = document.createElement('tr');
       tr.className = 'board-row board-row--data';
       tr.dataset.id = p.id;
+      // 리본(5단계 색상) — 글에 붙은 리본을 제목 앞에 배지로 표시
+      const ribbonsHtml = (p.ribbons || []).map(r =>
+        `<span class="ribbon-badge ${r.color_class}" title="${escapeHtml(r.ribbon_label)}">🎀</span>`
+      ).join('');
+
       tr.innerHTML = `
         <td class="col-no">${startNo - i}</td>
-        <td class="col-title">${escapeHtml(p.title)}</td>
+        <td class="col-title">${ribbonsHtml}${escapeHtml(p.title)}</td>
         <td class="col-author">${escapeHtml(p.author_name)}</td>
         <td class="col-date">${fmtDate(p.created_at)}</td>
         <td class="col-view">${p.view_count}</td>
