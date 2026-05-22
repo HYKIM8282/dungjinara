@@ -1,61 +1,333 @@
 /* ================================================================
    brokers_base.css — Brokers 디자인 토큰 (base.html에서 로드됨)
    broker1_list / broker_detail / dashboard 공통 변수
+   클래식 네이비 + 베이지 + 골드 (40-60대 타겟)
    ================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
 @import url('broker_detail.css');
 
 :root {
-  /* Navy palette */
-  --n950: #060F1F;
-  --n900: #0D1F3C;
-  --n800: #152B52;
-  --n700: #1A3A6E;
-  --n300: #64A0C8;
-  --n100: #BDD0EA;
-  --n50:  #EDF2F9;
+  /* Navy palette (딥 클래식 네이비) */
+  --n950: #0B1628;
+  --n900: #1A2A44;
+  --n800: #243B5E;
+  --n700: #2E4A75;
+  --n300: #8AA3C6;
+  --n100: #DCE4EF;
+  --n50:  #EEF2F8;
 
-  /* Amber */
-  --amber:      #D97706;
-  --amber-lt:   #F59E0B;
-  --amber-pale: #FEF3C7;
+  /* Gold / Amber */
+  --amber:      #B8924A;
+  --amber-lt:   #C9A961;
+  --amber-pale: #EBE3CF;
 
-  /* Semantic */
-  --green:      #059669;
-  --green-pale: #D1FAE5;
-  --red:        #DC2626;
-  --red-pale:   #FEE2E2;
+  /* Semantic (차분한 톤) */
+  --green:      #4A7C59;
+  --green-pale: #DCE8DD;
+  --red:        #8B3A3A;
+  --red-pale:   #EBD4D4;
 
-  /* Slate */
-  --s600: #475569;
-  --s500: #64748B;
-  --s400: #94A3B8;
-  --s200: #E2E8F0;
-  --s100: #F8FAFC;
+  /* Slate (베이지 톤 중립) */
+  --s600: #595959;
+  --s500: #757575;
+  --s400: #999999;
+  --s200: #DCD6CB;
+  --s100: #F5EFE6;
 
   /* Typography */
   --ff-serif: "Nanum Myeongjo", Georgia, serif;
   --ff-sans:  "Pretendard", "Noto Sans KR", sans-serif;
 
-  /* Border radius */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 24px;
+  /* Border radius (너무 둥글지 않게) */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-xl: 14px;
 
   /* Shadows */
-  --sh-sm: 0 1px 4px  rgba(13, 31, 60, .06);
-  --sh-md: 0 4px 20px rgba(13, 31, 60, .09);
-  --sh-lg: 0 8px 40px rgba(13, 31, 60, .14);
+  --sh-sm: 0 1px 4px  rgba(26, 42, 68, .06);
+  --sh-md: 0 4px 20px rgba(26, 42, 68, .09);
+  --sh-lg: 0 12px 40px rgba(26, 42, 68, .16);
 
   /* Transition */
-  --tr: .18s ease;
+  --tr: .28s cubic-bezier(.4, 0, .2, 1);
 }
 
 body {
-  background: #F0F4FA;
+  background: #FAF6EF;  /* 아이보리 */
   font-family: var(--ff-sans);
   color: var(--n900);
   -webkit-font-smoothing: antialiased;
+  font-size: 16.5px;
+  line-height: 1.65;
 }
+
+/* ================================================================
+   brokers 공통 디자인 강화 — 명조체, 골드 라인, 클래식 톤
+   ================================================================ */
+
+/* 명조체 적용 헤딩들 */
+.al-hero__title,
+.db-hero__title,
+.db-map-card__title,
+.broker-name,
+.review-title,
+.al-search-panel__header,
+.section-card .card-hd {
+  font-family: var(--ff-serif) !important;
+  letter-spacing: -.02em;
+}
+
+/* 히어로 영역(broker1_list/dashboard) 골드 상단 라인 */
+.al-hero,
+.db-hero {
+  position: relative;
+  background: linear-gradient(135deg, #1A2A44 0%, #243B5E 100%) !important;
+  color: #F5EFE6 !important;
+}
+.al-hero::before,
+.db-hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #C9A961 30%, #C9A961 70%, transparent 100%);
+  z-index: 2;
+}
+
+/* hero 텍스트 컬러 보정 */
+.al-hero__title,
+.db-hero__title {
+  color: #FAF6EF !important;
+}
+.al-hero__title em,
+.db-hero__title em {
+  color: #C9A961 !important;
+  font-style: italic;
+}
+.al-hero__desc,
+.db-hero__desc {
+  color: rgba(245, 239, 230, .78) !important;
+}
+.al-hero__breadcrumb a {
+  color: rgba(245, 239, 230, .65) !important;
+}
+.al-hero__breadcrumb a:hover {
+  color: #C9A961 !important;
+}
+.al-hero__breadcrumb span {
+  color: #C9A961 !important;
+}
+
+/* 검색 패널 */
+.al-search-panel {
+  background: #FDFBF6 !important;
+  border: 1px solid #DCD6CB !important;
+  border-top: 2px solid #C9A961 !important;
+  border-radius: 6px !important;
+}
+.al-search-panel__header {
+  background: linear-gradient(180deg, #F5EFE6 0%, #FAF4E8 100%) !important;
+  border-bottom: 1px solid #DCD6CB !important;
+  color: #1A2A44 !important;
+}
+
+/* 검색 버튼 */
+.al-btn--search {
+  background: #1A2A44 !important;
+  color: #C9A961 !important;
+  border-color: #1A2A44 !important;
+}
+.al-btn--search:hover {
+  background: #C9A961 !important;
+  color: #1A2A44 !important;
+  border-color: #C9A961 !important;
+}
+
+/* 동 선택 버튼 활성 */
+.al-dong-btn.is-active {
+  background: #1A2A44 !important;
+  color: #C9A961 !important;
+  border-color: #1A2A44 !important;
+}
+
+/* 페이지네이션 활성 */
+.al-page-btn--active {
+  background: #C9A961 !important;
+  color: #1A2A44 !important;
+  border-color: #C9A961 !important;
+}
+.al-page-btn:hover:not(.al-page-btn--active) {
+  background: #1A2A44 !important;
+  color: #C9A961 !important;
+  border-color: #1A2A44 !important;
+}
+
+/* 테이블 헤더 */
+.al-table thead,
+.al-th {
+  background: linear-gradient(180deg, #1A2A44 0%, #243B5E 100%) !important;
+  color: #C9A961 !important;
+  border-bottom: 2px solid #C9A961 !important;
+  font-family: var(--ff-serif);
+}
+
+/* 영업상태 배지 */
+.al-status--open,
+.status-badge.open {
+  background: rgba(74, 124, 89, .14) !important;
+  color: #4A7C59 !important;
+  border: 1px solid rgba(74, 124, 89, .35) !important;
+}
+.al-status--closed,
+.status-badge.closed {
+  background: rgba(139, 58, 58, .12) !important;
+  color: #8B3A3A !important;
+  border: 1px solid rgba(139, 58, 58, .3) !important;
+}
+
+/* dashboard 통계 바 */
+.db-stats-bar {
+  background: #FDFBF6 !important;
+  border-top: 1px solid #DCD6CB !important;
+  border-bottom: 1px solid #DCD6CB !important;
+}
+.db-stat__num {
+  color: #1A2A44 !important;
+  font-family: var(--ff-serif);
+}
+.db-stat--accent .db-stat__num { color: #B8924A !important; }
+.db-stat--green .db-stat__num { color: #4A7C59 !important; }
+.db-stat__line {
+  background: #C9A961 !important;
+}
+
+/* 지도 카드 */
+.db-map-card {
+  background: #FDFBF6 !important;
+  border: 1px solid #DCD6CB !important;
+  border-top: 2px solid #C9A961 !important;
+}
+.db-map-card__title { color: #1A2A44 !important; }
+.db-map-card__eyebrow { color: #B8924A !important; }
+
+/* SVG 지도 컬러 */
+.district {
+  fill: #EAE0D0 !important;
+  stroke: #B8A582 !important;
+  stroke-width: 1.5 !important;
+  transition: fill .3s ease, transform .3s ease !important;
+  cursor: pointer;
+}
+.district:hover {
+  fill: #C9A961 !important;
+}
+.district.is-selected,
+.district.selected {
+  fill: #1A2A44 !important;
+  stroke: #C9A961 !important;
+}
+.river {
+  fill: #B8C8DE !important;
+  opacity: .65;
+}
+.label {
+  fill: #1A2A44 !important;
+  font-family: var(--ff-serif);
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* 동 패널 */
+.db-dong-panel,
+.al-dong-panel {
+  background: rgba(201, 169, 97, .08) !important;
+  border-top: 1px solid #DCD6CB !important;
+  border-left: 3px solid #C9A961 !important;
+}
+
+/* 평점 카드 */
+.rating-card {
+  background: #FDFBF6 !important;
+  border: 1px solid #DCD6CB !important;
+  border-top: 2px solid #C9A961 !important;
+}
+.rating-big {
+  color: #B8924A !important;
+  font-family: var(--ff-serif) !important;
+}
+.rating-stars { color: #C9A961 !important; }
+
+/* 후기 카드 */
+.review-card {
+  background: #FDFBF6 !important;
+  border: 1px solid #DCD6CB !important;
+  border-left: 3px solid #C9A961 !important;
+}
+.rv-author { color: #1A2A44 !important; font-weight: 700; font-family: var(--ff-serif); }
+.rv-stars { color: #C9A961 !important; }
+
+/* 후기 작성 버튼 */
+.btn-write-review {
+  background: #1A2A44 !important;
+  color: #C9A961 !important;
+  border: 1.5px solid #1A2A44 !important;
+}
+.btn-write-review:hover {
+  background: #C9A961 !important;
+  color: #1A2A44 !important;
+}
+
+/* AI 신뢰점수 카드 */
+.trust-score-card {
+  background: linear-gradient(135deg, #1A2A44 0%, #243B5E 100%) !important;
+  color: #FAF6EF !important;
+  border: 1px solid rgba(201, 169, 97, .3) !important;
+  border-radius: 6px !important;
+}
+.trust-score-card > div:first-child { color: rgba(245, 239, 230, .8) !important; }
+.trust-score-card > div:nth-child(2) { color: #C9A961 !important; font-family: var(--ff-serif) !important; }
+.trust-score-card > div:last-child { color: rgba(245, 239, 230, .6) !important; }
+
+/* 정보 그리드 */
+.info-item .lbl {
+  color: #B8924A !important;
+  font-family: var(--ff-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.info-item .val {
+  color: #1A2A44 !important;
+  font-weight: 600;
+}
+
+/* 리본 컬러 (AI 등급) */
+.al-ribbon { font-size: 17px !important; }
+
+/* 미리보기 바 */
+#preview-bar {
+  background: linear-gradient(135deg, #1A2A44 0%, #243B5E 100%) !important;
+  color: #FAF6EF !important;
+  border: 1px solid rgba(201, 169, 97, .3) !important;
+}
+#preview-bar .pb-name {
+  color: #C9A961 !important;
+  font-family: var(--ff-serif);
+}
+#preview-bar .pb-addr { color: rgba(245, 239, 230, .7) !important; }
+#preview-bar .pb-go {
+  background: #C9A961 !important;
+  color: #1A2A44 !important;
+}
+
+/* 스무스 트랜지션 */
+.al-tr, .review-card, .rating-card, .db-map-card {
+  transition: all .3s cubic-bezier(.4, 0, .2, 1) !important;
+}
+.al-tr:hover {
+  background: rgba(201, 169, 97, .06) !important;
+}
+

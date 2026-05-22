@@ -1,24 +1,35 @@
 /* ================================================================
    header.css — 메인 헤더 & 서브 네비게이션
+   클래식 네이비 + 골드 라인 + 명조체 브랜드
    ================================================================ */
 
 /* ── 1. 메인 헤더 ───────────────────────── */
 .main-header {
-  background: linear-gradient(90deg, #0D1F3C 0%, #1A3A6E 100%);
-  box-shadow: 0 2px 16px rgba(13, 31, 60, .45);
+  background: linear-gradient(180deg, #1A2A44 0%, #243B5E 100%);
+  box-shadow: 0 4px 24px rgba(11, 22, 40, .35);
   position: sticky;
   top: 0;
   z-index: 200;
+  border-bottom: 1px solid rgba(201, 169, 97, .25);
+}
+
+/* 골드 상단 라인 */
+.main-header::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, #C9A961 30%, #C9A961 70%, transparent 100%);
 }
 
 .main-header .mh-inner {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
-  height: 60px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 28px;
+  padding: 0 32px;
 }
 
 
@@ -26,38 +37,54 @@
 .main-header .mh-brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   text-decoration: none;
-  transition: opacity .2s ease;
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
 }
-.main-header .mh-brand:hover { opacity: .82; }
+.main-header .mh-brand:hover { transform: translateY(-1px); }
 
 .main-header .mh-brand__icon {
-  font-size: 22px;
+  font-size: 24px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid #C9A961;
+  border-radius: 50%;
+  background: rgba(201, 169, 97, .12);
+  transition: all .35s cubic-bezier(.4,0,.2,1);
+}
+.main-header .mh-brand:hover .mh-brand__icon {
+  background: #C9A961;
+  border-color: #C9A961;
+  transform: rotate(-6deg);
 }
 
 .main-header .mh-brand__text {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .main-header .mh-brand__name {
-  font-size: 16px;
+  font-family: "Nanum Myeongjo", Georgia, serif;
+  font-size: 19px;
   font-weight: 800;
   color: #FFFFFF;
   letter-spacing: -.5px;
   display: block;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
 .main-header .mh-brand__sub {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
-  color: rgba(255, 255, 255, .52);
+  color: #C9A961;
   display: block;
-  letter-spacing: .15px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
 }
 
 
@@ -65,72 +92,80 @@
 .main-header .mh-auth {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .main-header .mh-auth__user {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 13.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, .72);
+  color: rgba(255, 255, 255, .82);
   letter-spacing: -.2px;
+  padding-right: 6px;
 }
+.main-header .mh-auth__user svg { color: #C9A961; }
 
 .main-header .mh-auth__btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 16px;
-  border-radius: 7px;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 4px;
   text-decoration: none;
   cursor: pointer;
-  transition: all .18s ease;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
   letter-spacing: -.2px;
   font-family: inherit;
+  position: relative;
+  overflow: hidden;
 }
 
 .main-header .mh-auth__btn--login {
-  background: rgba(255, 255, 255, .1);
-  border: 1px solid rgba(255, 255, 255, .22);
-  color: #FFFFFF;
+  background: transparent;
+  border: 1.5px solid #C9A961;
+  color: #C9A961;
 }
 .main-header .mh-auth__btn--login:hover {
-  background: rgba(255, 255, 255, .2);
-  border-color: rgba(255, 255, 255, .42);
-  color: #FFFFFF;
+  background: #C9A961;
+  color: #1A2A44;
   text-decoration: none;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(201, 169, 97, .35);
 }
 
 .main-header .mh-auth__btn--logout {
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, .18);
-  color: rgba(255, 255, 255, .65);
+  background: rgba(255, 255, 255, .04);
+  border: 1.5px solid rgba(255, 255, 255, .2);
+  color: rgba(255, 255, 255, .8);
 }
 .main-header .mh-auth__btn--logout:hover {
-  background: rgba(220, 38, 38, .15);
-  border-color: rgba(220, 38, 38, .38);
-  color: #FCA5A5;
+  background: rgba(139, 58, 58, .25);
+  border-color: rgba(235, 212, 212, .5);
+  color: #EBD4D4;
   text-decoration: none;
 }
 
 
 /* ── 2. 서브 네비게이션 ─────────────────── */
 .sub-nav {
-  background: #152B52;
-  border-bottom: 2px solid rgba(255, 255, 255, .06);
+  background: #243B5E;
+  border-bottom: 1px solid rgba(201, 169, 97, .18);
+  position: sticky;
+  top: 72px;
+  z-index: 199;
 }
 
 .sub-nav .sn-inner {
-  max-width: 1100px;
+  max-width: 1200px;
   margin: 0 auto;
-  height: 42px;
+  height: 48px;
   display: flex;
   align-items: center;
-  padding: 0 28px;
+  padding: 0 32px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -138,41 +173,64 @@
 
 .sub-nav .sn-link {
   flex-shrink: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, .58);
+  font-family: "Nanum Myeongjo", Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, .68);
   text-decoration: none;
-  padding: 0 14px;
-  height: 42px;
+  padding: 0 18px;
+  height: 48px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   border-bottom: 2.5px solid transparent;
-  transition: color .18s ease, border-color .18s ease;
+  transition: color .3s ease, border-color .3s ease, background .3s ease;
   white-space: nowrap;
   letter-spacing: -.2px;
+  position: relative;
+}
+.sub-nav .sn-link::after {
+  content: "";
+  position: absolute;
+  left: 50%; bottom: 0;
+  width: 0;
+  height: 2.5px;
+  background: #C9A961;
+  transition: width .35s cubic-bezier(.4,0,.2,1), left .35s cubic-bezier(.4,0,.2,1);
 }
 .sub-nav .sn-link:hover {
   color: #FFFFFF;
-  border-bottom-color: rgba(255, 255, 255, .28);
+}
+.sub-nav .sn-link:hover::after {
+  width: 100%;
+  left: 0;
 }
 .sub-nav .sn-link.active {
-  color: #FFFFFF;
-  border-bottom-color: #F59E0B;
+  color: #C9A961;
+}
+.sub-nav .sn-link.active::after {
+  width: 100%;
+  left: 0;
 }
 
 .sub-nav .sn-sep {
   flex-shrink: 0;
   width: 1px;
-  height: 16px;
-  background: rgba(255, 255, 255, .12);
-  margin: 0 6px;
+  height: 18px;
+  background: rgba(201, 169, 97, .2);
+  margin: 0 4px;
 }
 
-.sub-nav .sn-link svg {
-  opacity: .75;
-}
+.sub-nav .sn-link svg { opacity: .7; transition: opacity .3s ease; }
 .sub-nav .sn-link:hover svg,
-.sub-nav .sn-link.active svg {
-  opacity: 1;
+.sub-nav .sn-link.active svg { opacity: 1; }
+
+
+@media (max-width: 720px) {
+  .main-header .mh-inner { height: 64px; padding: 0 20px; }
+  .sub-nav { top: 64px; }
+  .sub-nav .sn-inner { padding: 0 16px; height: 44px; }
+  .main-header .mh-brand__sub { display: none; }
+  .main-header .mh-brand__icon { width: 36px; height: 36px; font-size: 20px; }
+  .main-header .mh-brand__name { font-size: 17px; }
 }

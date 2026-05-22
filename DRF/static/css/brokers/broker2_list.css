@@ -1,64 +1,238 @@
 /* ================================================================
-   brokers_base.css (broker2_list.css) — Brokers 디자인 토큰
-   broker1_list / broker_detail / dashboard 공통 변수
+   broker2_list.css — 부동산 중개사 조회 (V-World)
+   brokers_base.css의 토큰을 사용하는 페이지 전용 스타일
    ================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap');
-
-
-/* ── 디자인 토큰 ─────────────────────────── */
-:root {
-  /* Navy palette */
-  --n950: #060F1F;
-  --n900: #0D1F3C;
-  --n800: #152B52;
-  --n700: #1A3A6E;
-  --n300: #64A0C8;
-  --n100: #BDD0EA;
-  --n50:  #EDF2F9;
-
-  /* Amber */
-  --amber:      #D97706;
-  --amber-lt:   #F59E0B;
-  --amber-pale: #FEF3C7;
-
-  /* Semantic */
-  --green:      #059669;
-  --green-pale: #D1FAE5;
-  --red:        #DC2626;
-  --red-pale:   #FEE2E2;
-
-  /* Slate */
-  --s600: #475569;
-  --s500: #64748B;
-  --s400: #94A3B8;
-  --s200: #E2E8F0;
-  --s100: #F8FAFC;
-  --white: #FFFFFF;
-
-  /* Typography */
-  --ff-serif: "Nanum Myeongjo", Georgia, serif;
-  --ff-sans:  "Pretendard", "Noto Sans KR", sans-serif;
-
-  /* Border radius */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 24px;
-
-  /* Shadows */
-  --sh-sm: 0 1px 4px  rgba(13, 31, 60, .06);
-  --sh-md: 0 4px 20px rgba(13, 31, 60, .09);
-  --sh-lg: 0 8px 40px rgba(13, 31, 60, .14);
-
-  /* Transition */
-  --tr: .18s ease;
+/* ── 페이지 헤더 ─────────────────────────── */
+.b2-hero {
+  background: linear-gradient(135deg, #1A2A44 0%, #243B5E 100%);
+  color: #F5EFE6;
+  padding: 60px 32px 50px;
+  margin: -1.5rem -12px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.b2-hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #C9A961 30%, #C9A961 70%, transparent 100%);
+}
+.b2-hero__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+.b2-hero__tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #C9A961;
+  letter-spacing: .25em;
+  margin-bottom: 14px;
+}
+.b2-hero__title {
+  font-family: "Nanum Myeongjo", Georgia, serif;
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 800;
+  color: #FAF6EF;
+  margin: 0 0 10px;
+  letter-spacing: -.02em;
+}
+.b2-hero__title em {
+  color: #C9A961;
+  font-style: italic;
+}
+.b2-hero__desc {
+  font-size: 15px;
+  color: rgba(245, 239, 230, .75);
+  margin: 0;
+  letter-spacing: -.2px;
 }
 
-/* body — brokers 섹션 공통 */
-body {
-  background: #F0F4FA;
-  font-family: var(--ff-sans);
-  color: var(--n900);
-  -webkit-font-smoothing: antialiased;
+/* ── 검색 카드 ──────────────────────────── */
+.b2-search-card {
+  background: #FDFBF6;
+  border: 1px solid #DCD6CB;
+  border-top: 2px solid #C9A961;
+  border-radius: 6px;
+  padding: 24px 28px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(26, 42, 68, .08);
+}
+.b2-search-card .form-label {
+  font-family: "Nanum Myeongjo", serif;
+  font-weight: 700;
+  color: #1A2A44;
+  font-size: 13.5px;
+  letter-spacing: -.3px;
+}
+.b2-search-card .form-control {
+  border: 1.5px solid #DCD6CB;
+  border-radius: 4px;
+  font-size: 14px;
+  background: #FFFFFF;
+  color: #2C2C2C;
+  padding: 9px 12px;
+  transition: border-color .25s ease;
+}
+.b2-search-card .form-control:focus {
+  border-color: #C9A961;
+  box-shadow: 0 0 0 3px rgba(201, 169, 97, .15);
+  outline: none;
+}
+
+.b2-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 22px;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-radius: 4px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all .25s ease;
+  text-decoration: none;
+  letter-spacing: -.2px;
+}
+.b2-btn--primary {
+  background: #1A2A44;
+  color: #C9A961;
+  border-color: #1A2A44;
+}
+.b2-btn--primary:hover {
+  background: #C9A961;
+  color: #1A2A44;
+  border-color: #C9A961;
+  transform: translateY(-1px);
+}
+.b2-btn--ghost {
+  background: transparent;
+  color: #1A2A44;
+  border-color: #1A2A44;
+}
+.b2-btn--ghost:hover {
+  background: #1A2A44;
+  color: #C9A961;
+}
+
+/* ── 결과 메타 ──────────────────────────── */
+.b2-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24px 0 14px;
+  padding: 12px 18px;
+  background: rgba(201, 169, 97, .08);
+  border-left: 3px solid #C9A961;
+  border-radius: 0 4px 4px 0;
+}
+.b2-meta__count {
+  font-family: "Nanum Myeongjo", serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A2A44;
+}
+.b2-meta__count strong { color: #B8924A; font-size: 17px; }
+.b2-meta__page {
+  font-size: 13px;
+  color: #595959;
+  letter-spacing: -.2px;
+}
+
+/* ── 테이블 ──────────────────────────── */
+.b2-table-wrap {
+  background: #FDFBF6;
+  border: 1px solid #DCD6CB;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(26, 42, 68, .08);
+}
+.b2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.b2-table thead {
+  background: linear-gradient(180deg, #1A2A44 0%, #243B5E 100%);
+}
+.b2-table thead th {
+  font-family: "Nanum Myeongjo", serif;
+  font-weight: 700;
+  color: #C9A961;
+  padding: 14px 12px;
+  font-size: 13px;
+  text-align: center;
+  letter-spacing: -.2px;
+  border-bottom: 2px solid #C9A961;
+  white-space: nowrap;
+}
+.b2-table tbody tr {
+  border-bottom: 1px solid #ECE5D6;
+  transition: background .2s ease;
+}
+.b2-table tbody tr:hover {
+  background: rgba(201, 169, 97, .06);
+}
+.b2-table tbody td {
+  padding: 14px 12px;
+  color: #2C2C2C;
+  text-align: center;
+  vertical-align: middle;
+}
+.b2-table tbody td.b2-name {
+  text-align: left;
+  font-weight: 700;
+  color: #1A2A44;
+  font-family: "Nanum Myeongjo", serif;
+}
+.b2-table tbody td.b2-empty {
+  padding: 60px 20px;
+  color: #999999;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ── 페이지네이션 ───────────────────────── */
+.b2-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 28px 0 16px;
+}
+.b2-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: "Nanum Myeongjo", serif;
+  color: #1A2A44;
+  background: #FDFBF6;
+  border: 1.5px solid #DCD6CB;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: all .25s ease;
+}
+.b2-page-btn:hover {
+  background: #1A2A44;
+  color: #C9A961;
+  border-color: #1A2A44;
+}
+.b2-page-btn.is-active {
+  background: #C9A961;
+  color: #1A2A44;
+  border-color: #C9A961;
+}
+
+@media (max-width: 720px) {
+  .b2-hero { padding: 40px 20px 32px; }
+  .b2-table-wrap { overflow-x: auto; }
+  .b2-table { min-width: 720px; }
 }

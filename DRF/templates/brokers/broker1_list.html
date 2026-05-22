@@ -201,6 +201,7 @@
     <table class="al-table">
       <thead>
         <tr>
+          <th class="al-th al-th--ribbon" title="AI 후기 분석 기반 등급">리본</th>
           <th class="al-th al-th--num">No.</th>
           <th class="al-th">등록번호</th>
           <th class="al-th al-th--name">상호명</th>
@@ -222,6 +223,15 @@
             data-sttus="{{ agent.sttus_se_code }}"
             onclick="handleClick(this)"
             ondblclick="handleDblClick(this)">
+          {# 리본 셀: AgentRibbon 캐시(views.py 에서 attach). 없거나 level=0 이면 빈 칸 #}
+          <td class="al-td al-td--ribbon">
+            {% if agent.ribbon_cache and agent.ribbon_cache.level %}
+              <span class="al-ribbon {{ agent.ribbon_cache.color_class }}"
+                    title="AI 후기 분석 점수 {{ agent.ribbon_cache.score }}점 / 리뷰 {{ agent.ribbon_cache.review_count }}건">
+                {{ agent.ribbon_cache.emoji }}
+              </span>
+            {% endif %}
+          </td>
           <td class="al-td al-td--num">{{ forloop.counter }}</td>
           <td class="al-td al-td--code">{{ agent.jurirno }}</td>
           <td class="al-td al-td--name">
@@ -242,7 +252,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="9" class="al-empty">
+          <td colspan="10" class="al-empty">
             <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <p>검색 결과가 없습니다.</p>
             <span>검색 조건을 변경해보세요.</span>
