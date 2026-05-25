@@ -1,0 +1,23 @@
+{
+    "folders": [
+        {
+            "name": "DRF (Django)",
+            "path": "DRF"
+        },
+        {
+            "name": "fastapi_ai",
+            "path": "fastapi_ai"
+        },
+        {
+            "name": "bootcamp_HY (root)",
+            "path": "."
+        }
+    ],
+    "settings": {
+        "python.terminal.activateEnvironment": true,
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/.pytest_cache": true
+        }
+    }
+}
