@@ -108,7 +108,7 @@ def analyze_text(
         # FastAPI 기존 스키마 호환을 위한 필드 (text 외엔 메타용 더미)
         "review_id": target_id,
         "text": text,
-        "star": 0,
+        "star": 3,  # FastAPI schema는 star 1~5 강제 → Post는 별점 X이므로 중립 3 더미
         "target_type": target_type,
     }
 

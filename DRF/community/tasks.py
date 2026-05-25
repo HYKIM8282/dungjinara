@@ -121,7 +121,7 @@ def analyze_post_task(self, post_id: int):
                 "ribbon_type":   ribbon_type,
                 "score":         score,
                 "confidence":    confidence,
-                "model_version": model_version,
+                "model_version": model_version[:20],  # Ribbon DB 스키마 max_length=20 호환 (마이그레이션 0008 미반영 추정 — sprint 후 정식 해결)
                 "reason":        label,
                 "is_manual":     False,
             },

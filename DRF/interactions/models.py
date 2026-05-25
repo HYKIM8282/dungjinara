@@ -155,8 +155,8 @@ class Ribbon(Attachable):
     # AI 판정 메타 (수동 부여 시엔 비워둠)
     score         = models.FloatField(null=True, blank=True, verbose_name="점수(0~1)")
     confidence    = models.FloatField(null=True, blank=True, verbose_name="AI 신뢰도")
-    model_name    = models.CharField(max_length=50, blank=True, verbose_name="AI 모델명")
-    model_version = models.CharField(max_length=20, blank=True, verbose_name="AI 모델 버전")
+    model_name    = models.CharField(max_length=100, blank=True, verbose_name="AI 모델명")
+    model_version = models.CharField(max_length=100, blank=True, verbose_name="AI 모델 버전")
     reason        = models.TextField(blank=True, verbose_name="부여 사유")
 
     # 메타
