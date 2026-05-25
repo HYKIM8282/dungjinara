@@ -1,6 +1,6 @@
 /**
  * logout.js
- * 경로: static/js/account/logout.js
+ * 경로: static/js/accounts/logout.js
  *
  * 헤더의 로그아웃 버튼이 호출하는 JWT 로그아웃 함수.
  * 로그인된 사용자가 있을 때만 header.html 에서 로드됨.
