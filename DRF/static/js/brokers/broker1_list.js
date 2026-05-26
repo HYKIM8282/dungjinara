@@ -194,6 +194,14 @@ function initMap() {
 
 
 // ─────────────────────────────────────
+// 리본 라벨 매핑 (단계 → 한글이름) — Phase B (2026-05-27)
+// 백엔드(brokers/views.py)가 map_agents 에 ribbon_level(1/2/3)을 내려주면
+// InfoWindow 에서 사람이 읽을 수 있는 이름으로 변환.
+// ─────────────────────────────────────
+var RIBBON_LABEL_BY_LEVEL = { 1: '으뜸 (top)', 2: '보석 (gem)', 3: '알찬 (rich)' };
+
+
+// ─────────────────────────────────────
 // 정보 윈도우 HTML 생성
 // ─────────────────────────────────────
 function makeInfoContent(agent) {
@@ -201,10 +209,24 @@ function makeInfoContent(agent) {
   var status = agent.sttus_se_code === "1"
     ? '<span style="color:#1A7C5E;font-weight:700;">● 영업중</span>'
     : '<span style="color:#94A3B8;">● 폐업</span>';
+
+  // 리본 정보 블록 — ribbon_level 있을 때만 추가 (Phase B)
+  var ribbonHtml = '';
+  if (agent.ribbon_level && agent.ribbon_svg_url) {
+    var ribbonName  = RIBBON_LABEL_BY_LEVEL[agent.ribbon_level] || '';
+    var scoreText   = (agent.ribbon_score != null) ? (' (' + agent.ribbon_score.toFixed(1) + '점)') : '';
+    ribbonHtml = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;'
+      + 'padding:6px 10px;background:#F5F7FB;border-radius:6px;">'
+      + '<img src="' + agent.ribbon_svg_url + '" alt="" style="width:18px;height:18px;">'
+      + '<span style="font-size:12px;color:#0B1D3A;font-weight:600;">'
+      + ribbonName + scoreText + '</span></div>';
+  }
+
   return '<div style="padding:14px 16px;font-family:Pretendard,Noto Sans KR,sans-serif;min-width:220px;">'
     + '<div style="font-size:14px;font-weight:700;color:#0B1D3A;margin-bottom:4px;">' + agent.bsnm_cmpnm + '</div>'
     + '<div style="font-size:12px;color:#7090B8;margin-bottom:6px;">' + (agent.rdnmadr || '주소 없음') + '</div>'
     + '<div style="font-size:12px;margin-bottom:10px;">' + status + '</div>'
+    + ribbonHtml
     + '<a href="' + url + '" style="display:block;text-align:center;background:#C9952A;color:#fff;'
     + 'border-radius:6px;padding:7px 0;font-size:13px;font-weight:700;text-decoration:none;">상세보기 →</a>'
     + '</div>';
@@ -212,12 +234,22 @@ function makeInfoContent(agent) {
 
 
 // ─────────────────────────────────────
-// 마커 생성
+// 마커 생성 — ribbon_svg_url 있으면 SVG 이미지 마커, 없으면 기본 핀 (Phase B)
 // ─────────────────────────────────────
 function createMarker(lat, lng, agent) {
   var position = new kakao.maps.LatLng(lat, lng);
-  var marker   = new kakao.maps.Marker({ map: mapInstance, position: position, title: agent.bsnm_cmpnm || "" });
-  var iw       = new kakao.maps.InfoWindow({ content: makeInfoContent(agent), removable: true });
+  var markerOpts = { map: mapInstance, position: position, title: agent.bsnm_cmpnm || "" };
+
+  // 리본 보유 broker → SVG 마커 이미지 (등급별로 등급 SVG 다름)
+  // 사이즈: 36x36 (지도에서 잘 보이도록 broker 리스트(22px)보다 크게)
+  if (agent.ribbon_svg_url) {
+    var imgSize   = new kakao.maps.Size(36, 36);
+    var imgOption = { offset: new kakao.maps.Point(18, 36) };  // 마커 끝점(아래 중앙) 위치 보정
+    markerOpts.image = new kakao.maps.MarkerImage(agent.ribbon_svg_url, imgSize, imgOption);
+  }
+
+  var marker = new kakao.maps.Marker(markerOpts);
+  var iw     = new kakao.maps.InfoWindow({ content: makeInfoContent(agent), removable: true });
   kakao.maps.event.addListener(marker, "click", function () {
     if (openInfoWindow) openInfoWindow.close();
     iw.open(mapInstance, marker);
