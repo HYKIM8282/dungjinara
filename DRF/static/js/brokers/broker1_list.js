@@ -278,6 +278,8 @@ function createMarker(lat, lng, agent) {
     // ───── 리본 보유 broker: CustomOverlay ─────
     var contentEl = document.createElement('div');
     contentEl.className = 'ribbon-marker pulse';   // CSS 애니메이션 클래스
+    // data-level: model level (1=top, 2=gem, 3=rich) — CSS 가 단계별 사이즈 적용
+    contentEl.dataset.level = String(agent.ribbon_level);
     contentEl.innerHTML =
       '<img src="' + agent.ribbon_svg_url + '" '
       + 'alt="' + (agent.bsnm_cmpnm || '') + '" '

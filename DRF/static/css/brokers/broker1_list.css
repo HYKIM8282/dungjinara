@@ -611,10 +611,17 @@
 }
 .ribbon-marker img {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 42px;          /* 기본 — gem 사이즈와 동일. data-level 없을 때 fallback */
+  height: 42px;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
 }
+/* 등급별 사이즈 (2026-05-27 조정) — 단계가 높을수록 마커 큼 */
+/*   model level 1=top(최상위)  → 46px (3단계, 큼)  */
+/*   model level 2=gem(중간)    → 42px (2단계, 중간) */
+/*   model level 3=rich(최하위) → 38px (1단계, 작음) */
+.ribbon-marker[data-level="1"] img { width: 46px; height: 46px; }
+.ribbon-marker[data-level="2"] img { width: 42px; height: 42px; }
+.ribbon-marker[data-level="3"] img { width: 38px; height: 38px; }
 .ribbon-marker.pulse img {
   animation: ribbon-sparkle 2s ease-in-out infinite;
 }
