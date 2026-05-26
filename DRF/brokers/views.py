@@ -291,12 +291,27 @@ class BrokerListView(LoginRequiredMixin, View):
         for broker in page_obj.object_list:
             broker.ribbon_cache = ribbons.get(broker.pk)  # 없으면 None
 
-        # 그룹 A: DB에 좌표 있음 → 즉시 마커
-        map_agents = list(
-            qs.filter(lat__isnull=False, lng__isnull=False).values(
-                "id", "bsnm_cmpnm", "rdnmadr", "ld_code_nm", "lat", "lng", "sttus_se_code",
-            )
-        )
+        # ─────────────────────────────────────────────────────────
+        # 지도 마커용 리본 dict — qs 전체 broker 의 ribbon 정보 (Phase B — 2026-05-27)
+        # 사용처: map_agents 안에 svg_url/ribbon_level/ribbon_score 박아 JS 로 내려보냄.
+        #         broker1_list.js 가 받아서 SVG MarkerImage 로 표시.
+        # 왜 별도 쿼리: 위 ribbons 는 현재 페이지(10개)만 대상이라 지도 마커엔 부족.
+        # ─────────────────────────────────────────────────────────
+        map_ribbons = {
+            r.agent_id: r
+            for r in AgentRibbon.objects.filter(agent__in=qs.filter(lat__isnull=False, lng__isnull=False))
+        }
+
+        # 그룹 A: DB에 좌표 있음 → 즉시 마커 (ribbon 정보 포함)
+        map_agents = []
+        for agent in qs.filter(lat__isnull=False, lng__isnull=False).values(
+            "id", "bsnm_cmpnm", "rdnmadr", "ld_code_nm", "lat", "lng", "sttus_se_code",
+        ):
+            ribbon = map_ribbons.get(agent["id"])
+            agent["ribbon_level"]  = ribbon.level if ribbon else 0
+            agent["ribbon_score"]  = ribbon.score if ribbon else None
+            agent["ribbon_svg_url"] = ribbon.svg_url if ribbon else ""
+            map_agents.append(agent)
         # 그룹 B: 좌표 없음 → JS 가 Kakao 지오코딩 후 마커 (최대 500건)
         map_agents_addr = list(
             qs.filter(lat__isnull=True)
