@@ -166,10 +166,10 @@ class EBBrokerViewSet(viewsets.ModelViewSet):
         created_count = updated_count = 0
         for item in all_items:
             _, created = EBBrokerInfo.objects.update_or_create(
-                jurirno=item.jurirno, ld_code=item.ld_code,
+                jurirno=item.jurirno, ld_code=item.ld_code, brkr_nm=item.brkr_nm,
                 defaults={
                     "ld_code_nm": item.ld_code_nm, "bsnm_cmpnm": item.bsnm_cmpnm,
-                    "brkr_nm": item.brkr_nm, "brkr_asort_code": item.brkr_asort_code,
+                    "brkr_asort_code": item.brkr_asort_code,
                     "brkr_asort_code_nm": item.brkr_asort_code_nm,
                     "crqfc_no": item.crqfc_no, "crqfc_acqdt": item.crqfc_acqdt,
                     "ofcps_se_code": item.ofcps_se_code,

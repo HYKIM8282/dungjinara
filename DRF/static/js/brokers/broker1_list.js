@@ -234,28 +234,78 @@ function makeInfoContent(agent) {
 
 
 // ─────────────────────────────────────
-// 마커 생성 — ribbon_svg_url 있으면 SVG 이미지 마커, 없으면 기본 핀 (Phase B)
+// 작은 점 마커 — 리본 없는 broker 용 (data URI SVG, 10x10 원)
+// 색: brand gold(#C9952A) 외곽 + 흰색 테두리 → 일반 broker 표시.
+// 외부 파일 안 만들고 인라인 data URI 라 네트워크 비용 0.
+// ─────────────────────────────────────
+var DOT_MARKER_SRC =
+  'data:image/svg+xml;utf8,'
+  + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+      + '<circle cx="5" cy="5" r="3.5" fill="#C9952A" stroke="white" stroke-width="1"/>'
+      + '</svg>'
+    );
+
+
+// ─────────────────────────────────────
+// InfoWindow 열기 헬퍼 — Marker / CustomOverlay 둘 다 지원
+// kakao.maps.InfoWindow.open(map, marker) 는 marker 인자가 Marker 만 받음.
+// CustomOverlay 는 안 되니까 setPosition + open(map) 패턴으로 통일.
+// 단점: Marker 위 자동 anchoring 없어짐 (좌표 위에 직접 떠서 살짝 겹침)
+// 장점: 두 마커 종류 코드 분기 없이 처리 → DRY
+// ─────────────────────────────────────
+function openIw(entry) {
+  if (openInfoWindow) openInfoWindow.close();
+  entry.iw.setPosition(entry.position);
+  entry.iw.open(mapInstance);
+  openInfoWindow = entry.iw;
+}
+
+
+// ─────────────────────────────────────
+// 마커 생성 (2026-05-27 이원화) — Phase B 후속
+//   1) 리본 보유 broker → kakao.maps.CustomOverlay (HTML+CSS 애니메이션)
+//                          큰 SVG(48x48) + 펄스 효과로 시선 집중
+//   2) 리본 없는 broker → kakao.maps.Marker + 작은 점(10x10)
+//                          지도 과밀 방지하면서 위치 정보는 유지
 // ─────────────────────────────────────
 function createMarker(lat, lng, agent) {
   var position = new kakao.maps.LatLng(lat, lng);
-  var markerOpts = { map: mapInstance, position: position, title: agent.bsnm_cmpnm || "" };
+  var iw       = new kakao.maps.InfoWindow({ content: makeInfoContent(agent), removable: true });
+  var entry;   // markerMap 에 저장될 통일 구조
 
-  // 리본 보유 broker → SVG 마커 이미지 (등급별로 등급 SVG 다름)
-  // 사이즈: 36x36 (지도에서 잘 보이도록 broker 리스트(22px)보다 크게)
   if (agent.ribbon_svg_url) {
-    var imgSize   = new kakao.maps.Size(36, 36);
-    var imgOption = { offset: new kakao.maps.Point(18, 36) };  // 마커 끝점(아래 중앙) 위치 보정
-    markerOpts.image = new kakao.maps.MarkerImage(agent.ribbon_svg_url, imgSize, imgOption);
+    // ───── 리본 보유 broker: CustomOverlay ─────
+    var contentEl = document.createElement('div');
+    contentEl.className = 'ribbon-marker pulse';   // CSS 애니메이션 클래스
+    // data-level: model level (1=top, 2=gem, 3=rich) — CSS 가 단계별 사이즈 적용
+    contentEl.dataset.level = String(agent.ribbon_level);
+    contentEl.innerHTML =
+      '<img src="' + agent.ribbon_svg_url + '" '
+      + 'alt="' + (agent.bsnm_cmpnm || '') + '" '
+      + 'title="' + (agent.bsnm_cmpnm || '') + '">';
+
+    var overlay = new kakao.maps.CustomOverlay({
+      map:       mapInstance,
+      position:  position,
+      content:   contentEl,
+      yAnchor:   0.5,    // 좌표 = overlay 중앙 (점이 아니라 SVG 가운데에 위치)
+      clickable: true,
+    });
+    entry = { agent: agent, marker: overlay, iw: iw, position: position };
+    contentEl.addEventListener('click', function () { openIw(entry); });
+  } else {
+    // ───── 리본 없는 broker: 작은 점 마커 ─────
+    var dotSize   = new kakao.maps.Size(10, 10);
+    var dotImage  = new kakao.maps.MarkerImage(DOT_MARKER_SRC, dotSize, { offset: new kakao.maps.Point(5, 5) });
+    var marker    = new kakao.maps.Marker({
+      map: mapInstance, position: position, image: dotImage, title: agent.bsnm_cmpnm || "",
+    });
+    entry = { agent: agent, marker: marker, iw: iw, position: position };
+    kakao.maps.event.addListener(marker, "click", function () { openIw(entry); });
   }
 
-  var marker = new kakao.maps.Marker(markerOpts);
-  var iw     = new kakao.maps.InfoWindow({ content: makeInfoContent(agent), removable: true });
-  kakao.maps.event.addListener(marker, "click", function () {
-    if (openInfoWindow) openInfoWindow.close();
-    iw.open(mapInstance, marker);
-    openInfoWindow = iw;
-  });
-  markerMap[String(agent.id)] = { agent: agent, marker: marker, iw: iw, position: position };
+  markerMap[String(agent.id)] = entry;
 }
 
 
@@ -286,11 +336,10 @@ function focusSingleMarker(agentId, addr, name, sttus) {
 
   if (markerMap[String(agentId)]) {
     var entry = markerMap[String(agentId)];
-    entry.marker.setMap(mapInstance);
+    entry.marker.setMap(mapInstance);   // Marker / CustomOverlay 둘 다 setMap 지원
     mapInstance.setCenter(entry.position);
     mapInstance.setLevel(3);
-    entry.iw.open(mapInstance, entry.marker);
-    openInfoWindow = entry.iw;
+    openIw(entry);                       // 헬퍼로 통일 (위 createMarker 와 동일 패턴)
     document.getElementById("pb-finding").style.display = "none";
     return;
   }
