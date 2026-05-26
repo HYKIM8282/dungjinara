@@ -174,37 +174,45 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
 
     # 1) 해당 중개사의 모든 Review ID 모으기
     review_ids = list(Review.objects.filter(agent=agent).values_list('id', flat=True))
-    if not review_ids:
-        return None
 
     # 2) 해당 Review 들의 최신 SentimentResult 만 필터링
     #    - 동일 Review 재분석 시 row 가 여러 개라 'ai' 우선 + 최신 1건만 채택
-    review_ct = ContentType.objects.get_for_model(Review)
-    results = (
-        SentimentResult.objects
-        .filter(target_type=review_ct, target_id__in=review_ids)
-        .exclude(label='error')               # 분석 실패는 집계에서 제외
-        .order_by('target_id', '-created_at') # Review별 최신순
-    )
-
-    # Review 1개당 최신 결과 1건만 (Python 측 dedupe — DB independent)
     latest_per_review = {}
-    for r in results:
-        if r.target_id not in latest_per_review:
-            latest_per_review[r.target_id] = r
+    if review_ids:
+        review_ct = ContentType.objects.get_for_model(Review)
+        results = (
+            SentimentResult.objects
+            .filter(target_type=review_ct, target_id__in=review_ids)
+            .exclude(label='error')               # 분석 실패는 집계에서 제외
+            .order_by('target_id', '-created_at') # Review별 최신순
+        )
+        # Review 1개당 최신 결과 1건만 (Python 측 dedupe — DB independent)
+        for r in results:
+            if r.target_id not in latest_per_review:
+                latest_per_review[r.target_id] = r
 
-    if not latest_per_review:
+    # 3) Review 평균 → 0~100 환산 (review 0건이면 review_part=0, mention 만으로 매김)
+    if latest_per_review:
+        scores        = [r.score for r in latest_per_review.values()]
+        avg_sentiment = sum(scores) / len(scores)
+        total         = len(scores)
+        review_part   = (avg_sentiment + 1) / 2 * 100   # -1~+1 → 0~100
+    else:
+        avg_sentiment = None
+        total         = 0
+        review_part   = 0.0
+
+    # 4) 글 호명 가산점 (C안 — stateless 동적 합산)
+    #    Ribbon(target=Post, reason='positive') 중 본문에 bsnm_cmpnm 포함된 글들의
+    #    Σ min(언급횟수, MAX_MENTIONS_PER_POST) × AGENT_SCORE_PER_MENTION
+    mention_bonus = _compute_mention_bonus(agent)
+
+    # 5) Review 도 0건 + 호명 가산도 0 → 캐시 갱신할 가치 없음 (None 반환)
+    if not latest_per_review and mention_bonus == 0.0:
         return None
 
-    # 3) 평균 sentiment 계산 (사용자 강조: "전체 후기 글의 평균")
-    #    부정 글 카운트는 디버깅·관찰용으로만 유지 (점수에는 반영 안 함)
-    scores = [r.score for r in latest_per_review.values()]
-    avg_sentiment = sum(scores) / len(scores)
-    total         = len(scores)
-    neg_count     = sum(1 for r in latest_per_review.values() if r.label == 'negative')
-
-    # 핵심 공식 — 순수 평균을 0~100 으로 선형 매핑
-    final = max(0.0, min(100.0, (avg_sentiment + 1) / 2 * 100))
+    # 핵심 공식 — Review 평균 + 호명 가산을 0~100 안에서 합산
+    final = max(0.0, min(100.0, review_part + mention_bonus))
 
     # 4) 점수 → 단계 매핑 (사용자 사양 그대로)
     if final >= 91:
@@ -229,6 +237,86 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
         },
     )
     return ribbon
+
+
+# ─────────────────────────────────────────────────────────
+# 글 호명 가산 (C안 — stateless 동적 합산, 2026-05-26 신규)
+# ─────────────────────────────────────────────────────────
+# 흐름:
+#   1) 커뮤니티 글이 sentiment=positive 로 분석됨
+#   2) community/tasks.py 가 find_mentioned_agents(post.content) 호출
+#   3) 매칭된 agent 각각에 대해 update_agent_ribbon(agent) 호출
+#   4) update_agent_ribbon 내부에서 _compute_mention_bonus(agent) 가
+#      모든 positive Post 본문을 다시 스캔해 호명 가산점을 즉석 계산
+# 왜 저장 안 하나 (stateless):
+#   - 호명 가산을 score 에 저장하면 update_agent_ribbon 이 review 평균으로
+#     덮어쓸 때마다 가산이 날아감 (구조적 충돌)
+#   - 별도 필드/테이블 도입은 마이그레이션 + 멱등성 관리 부담
+#   - "글 → 호명 카운트 × 0.25" 는 derived 값이라 항상 정답이 계산 가능
+# 비용:
+#   - 한 중개사 갱신 때마다 본문 풀스캔 (현 규모에선 무시 가능)
+#   - 글 수 1만 건 이상 되면 캐시 도입 (다음 스프린트)
+# ─────────────────────────────────────────────────────────
+def find_mentioned_agents(text: str):
+    """본문에 사업자상호(bsnm_cmpnm) 가 한 번 이상 등장하는 중개사 목록.
+
+    Args:
+        text: Post.content 본문
+
+    Returns:
+        QuerySet[RealEstateAgent] — 매칭된 중개사들 (정확한 카운트는 호출자가 별도로)
+    """
+    from brokers.models import RealEstateAgent
+
+    if not text:
+        return RealEstateAgent.objects.none()
+
+    # bsnm_cmpnm 가 빈 문자열인 중개사는 제외 — 빈 문자열은 모든 텍스트에 포함되어 오탐 폭주
+    candidates = RealEstateAgent.objects.exclude(bsnm_cmpnm='').only('id', 'bsnm_cmpnm')
+
+    matched_ids = [a.id for a in candidates if a.bsnm_cmpnm and a.bsnm_cmpnm in text]
+    return RealEstateAgent.objects.filter(id__in=matched_ids)
+
+
+def _compute_mention_bonus(agent) -> float:
+    """한 중개사의 누적 호명 가산점 (모든 positive Post 본문 풀스캔).
+
+    공식: Σ min(text.count(bsnm_cmpnm), MAX_MENTIONS_PER_POST) × AGENT_SCORE_PER_MENTION
+
+    Args:
+        agent: brokers.RealEstateAgent 인스턴스
+
+    Returns:
+        float — 0.0 이상의 가산 점수
+    """
+    from django.contrib.contenttypes.models import ContentType
+    from community.models import Post
+    from interactions.constants import AGENT_SCORE_PER_MENTION, MAX_MENTIONS_PER_POST
+    from interactions.models import Ribbon
+
+    name = (agent.bsnm_cmpnm or '').strip()
+    if not name:
+        return 0.0
+
+    # positive 판정된 Post 들의 PK 만 가져온다
+    # Ribbon.reason 필드에 FastAPI 응답 label('positive'/'negative'/...) 저장됨
+    post_ct = ContentType.objects.get_for_model(Post)
+    positive_post_ids = (
+        Ribbon.objects
+        .filter(content_type=post_ct, reason='positive')
+        .values_list('object_id', flat=True)
+        .distinct()
+    )
+    if not positive_post_ids:
+        return 0.0
+
+    # 본문 풀스캔 — 글당 호명 카운트 cap 후 합산
+    total_mentions = 0
+    for content in Post.objects.filter(id__in=positive_post_ids).values_list('content', flat=True):
+        if name in content:
+            total_mentions += min(content.count(name), MAX_MENTIONS_PER_POST)
+
+    return total_mentions * AGENT_SCORE_PER_MENTION
 
 
 def calc_trust_score(avg_sentiment: Optional[float]) -> Optional[float]:

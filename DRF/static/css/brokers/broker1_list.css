@@ -580,23 +580,22 @@
 .al-th--status { width: 78px !important; }
 
 /* ─────────────────────────────────────────────
- * 리본 컬럼 (AgentRibbon 3단계 — 2026-05-22)
- * - level 1=블루(91~100점), 2=녹색(81~90), 3=빨강(61~80)
+ * 리본 컬럼 (AgentRibbon 3단계 SVG — 2026-05-27 갱신)
+ * - level 1=top(91~100점), 2=gem(81~90), 3=rich(61~80)
  * - 0~60점은 ribbon_cache.level=0 이라 템플릿에서 빈 셀로 렌더됨
- * - 이모지(🎀)에 color 만 입히는 가장 가벼운 방식
+ * - 이모지 폐기 → SVG <img> 사용 (글용 Ribbon 과 동일 파일 재활용)
+ * - 색은 SVG 파일 자체에 내장 → 단계별 CSS 색 클래스 불필요
  * ───────────────────────────────────────────── */
 .al-th--ribbon { width: 44px !important; }
 .al-td--ribbon { width: 44px !important; text-align: center !important; padding: 0 !important; }
 .al-ribbon {
   display: inline-block !important;
-  font-size: 1.1rem !important;
-  line-height: 1 !important;
+  width: 22px !important;
+  height: 22px !important;
+  vertical-align: middle !important;
   cursor: help !important;
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)) !important;
 }
-.al-ribbon.ribbon-blue  { color: #2E4A75 !important; }   /* 1단계 — 최상위 */
-.al-ribbon.ribbon-green { color: #4A7C59 !important; }   /* 2단계 */
-.al-ribbon.ribbon-red   { color: #8B3A3A !important; }   /* 3단계 */
 
 .al-table tbody tr.al-tr {
   border-bottom: 1px solid var(--s200) !important;

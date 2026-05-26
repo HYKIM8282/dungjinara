@@ -115,22 +115,32 @@ class Image(Attachable):
 
 
 # ─────────────────────────────────────────────────────────
-# Ribbon: 글·경험·문서에 붙는 5단계 색상 리본 (2026-05-22 신규)
+# Ribbon: 글·중개사에 붙는 3단계 리본 (2026-05-22 신규, 2026-05-27 AgentRibbon 통합)
 # ─────────────────────────────────────────────────────────
-# 역할: AI 또는 운영자가 글에 "가치 등급"을 표시. 단계가 올라갈수록(1→5)
-#       하얀색에서 짙은 파랑색으로 점점 진해진다.
-# 영향: community/serializers.py (PostSerializer.ribbons 필드) /
-#       templates/community/board.html (글 목록에 리본 표시)
+# 역할: AI 또는 운영자가 글(Post) 또는 중개사(RealEstateAgent)에 "등급"을 표시.
+#       단계는 3개 — top(최상위) > gem(중간) > rich(최하위).
+# 영향:
+#   - community/serializers.py    → PostSerializer.ribbons (글 응답에 포함)
+#   - brokers/views.py            → BrokerListView 에서 prefetch (중개사 목록에 표시)
+#   - templates/brokers/...html   → 표 맨 앞 컬럼에 리본 표시
+#   - sentiment/services.py       → 리뷰 분석 후 중개사용 Ribbon 갱신
+#   - community/tasks.py          → 글 분석 후 글용 Ribbon 부여
+# 단일 출처: interactions/constants.py 의 RIBBON_LEVELS / AGENT_THRESHOLDS.
 # 주의: ⚠ User(사람) 객체에 절대 부여 금지 — clean() 에서 차단됨.
 #       법적 안전(명예훼손/평가 X) 보장하는 핵심 장치.
 # DRY: Attachable 상속으로 GFK 인프라(content_type/object_id/index) 자동.
 # ─────────────────────────────────────────────────────────
 class Ribbon(Attachable):
-    """글에 붙는 3단계 색상 리본 — 사람한테 절대 X.
+    """글(Post) 또는 중개사(RealEstateAgent)에 붙는 3단계 리본 — 사람한테 절대 X.
 
     단계 정의는 interactions/constants.py RIBBON_LEVELS 단일 출처.
     색 진할수록 높은 등급: top(짙은남색) > gem(라벤더) > rich(하늘).
     DB 저장값: 'top' / 'gem' / 'rich' (코드키).
+
+    글용 vs 중개사용 구분:
+    - 글용:      score 가 -1~+1 (sentiment), review_count/penalty 는 0 (사용 X)
+    - 중개사용:  score 가 0~100 (집계+패널티), review_count 와 penalty 채워짐
+    구분 기준: content_type 이 Post 면 글용, RealEstateAgent 면 중개사용.
     """
 
     # choices 는 constants.py 에서 import — 단계 추가/변경 시 그 파일 1곳만 수정
@@ -260,18 +270,29 @@ class AgentRibbon(models.Model):
     def __str__(self):
         return f"{self.agent.bsnm_cmpnm} → {self.get_level_display()} ({self.score:.1f}점)"
 
-    # 템플릿에서 바로 쓰는 이모지 + CSS 클래스 매핑 (DRY: 한 곳에서만 정의)
-    @property
-    def emoji(self) -> str:
-        """리본 이모지 — 단계 없으면 빈 문자열."""
-        return "🎀" if self.level != self.LEVEL_NONE else ""
+    # ─────────────────────────────────────────────────────
+    # 글용 Ribbon 과 동일한 SVG 시스템 사용 (2026-05-27 통합)
+    # AgentRibbon.level (1/2/3) → 글용 코드키 (top/gem/rich) 매핑.
+    # interactions/constants.py 의 RIBBON_SVG_PATH/RIBBON_SVG_FILENAMES 단일 출처 재활용.
+    # ─────────────────────────────────────────────────────
+    RIBBON_KEY_BY_LEVEL = {
+        LEVEL_BLUE:  "top",    # 91~100 → top (최상위, 짙은남색)
+        LEVEL_GREEN: "gem",    # 81~ 90 → gem (중간, 라벤더)
+        LEVEL_RED:   "rich",   # 61~ 80 → rich (최하위, 하늘)
+    }
 
     @property
-    def color_class(self) -> str:
-        """board CSS 클래스명 — broker1_list.html 에서 색상 적용."""
-        mapping = {
-            self.LEVEL_BLUE:  "ribbon-blue",
-            self.LEVEL_GREEN: "ribbon-green",
-            self.LEVEL_RED:   "ribbon-red",
-        }
-        return mapping.get(self.level, "")
+    def ribbon_key(self) -> str:
+        """level → 글용 Ribbon 과 동일한 코드키 ('top'/'gem'/'rich'). 없으면 빈 문자열."""
+        return self.RIBBON_KEY_BY_LEVEL.get(self.level, "")
+
+    @property
+    def svg_url(self) -> str:
+        """리본 SVG 파일 URL — 단계 없으면 빈 문자열.
+
+        템플릿에서 <img src="{{ agent.ribbon_cache.svg_url }}"> 형태로 사용.
+        SVG 파일 자체에 색이 들어있어서 별도 CSS 색상 클래스 불필요.
+        """
+        from interactions.constants import RIBBON_SVG_PATH, RIBBON_SVG_FILENAMES
+        filename = RIBBON_SVG_FILENAMES.get(self.ribbon_key)
+        return RIBBON_SVG_PATH + filename if filename else ""

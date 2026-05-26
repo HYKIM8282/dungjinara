@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Review, Image, Ribbon
+from .constants import RIBBON_SVG_PATH, RIBBON_SVG_FILENAMES
 
 
 class ImageSerializer(serializers.ModelSerializer):
@@ -69,38 +70,37 @@ class ReviewSerializer(serializers.ModelSerializer):
 
 
 # ─────────────────────────────────────────────────────────
-# RibbonSerializer: 글 상세/목록에 리본 표시할 때 사용
+# RibbonSerializer: 글 상세/목록에 리본 표시할 때 사용 (3단계 통합 — 2026-05-27)
 # ─────────────────────────────────────────────────────────
-# 역할: Post 응답에 포함되는 리본 정보를 직렬화
-# 영향: community/serializers.py 의 PostSerializer.ribbons 필드에서 nested 사용
-# 주의: 응답 전용 (read_only). 리본 생성은 Admin 또는 추후 Celery 태스크에서.
+# 역할: Post 응답에 포함되는 리본 정보를 직렬화 (단계 + SVG URL).
+# 영향: community/serializers.py 의 PostSerializer.ribbons 필드에서 nested 사용.
+# 주의: 응답 전용 (read_only). 리본 생성은 Admin 또는 Celery analyze_post_task 에서.
+# 변경 (2026-05-27): color_class 필드 폐기 → svg_url 도입.
+#   SVG 파일 자체에 색이 들어가있어서 CSS 클래스 매핑 불필요.
+#   board.js 가 svg_url 그대로 <img src> 에 박음.
 # ─────────────────────────────────────────────────────────
 class RibbonSerializer(serializers.ModelSerializer):
-    """글 응답에 포함되는 리본 — 단계 + 색상 CSS 클래스 같이 내려준다."""
+    """글 응답에 포함되는 리본 — 3단계 코드키 + 한글이름 + SVG URL."""
 
     ribbon_label = serializers.CharField(source='get_ribbon_type_display', read_only=True)
-    color_class  = serializers.SerializerMethodField()
+    svg_url      = serializers.SerializerMethodField()
 
     class Meta:
         model  = Ribbon
         fields = [
             'id',
-            'ribbon_type',    # 'level_1' ~ 'level_5'
-            'ribbon_label',   # 'level_1 (하얀)' 등 화면 표시명
-            'color_class',    # CSS 클래스명 (board.html 에서 색상 적용)
+            'ribbon_type',    # 'top' / 'gem' / 'rich'
+            'ribbon_label',   # '으뜸 리본' / '보석 리본' / '알찬 리본'
+            'svg_url',        # 예: '/static/img/interactions/ribbon/level3_top.svg'
             'is_manual',
             'model_name',
             'reason',
             'created_at',
         ]
 
-    def get_color_class(self, obj):
-        # CSS 클래스 매핑 — board.css 에서 .ribbon-1 ~ .ribbon-5 정의 (단계별 색상)
-        mapping = {
-            'level_1': 'ribbon-1',
-            'level_2': 'ribbon-2',
-            'level_3': 'ribbon-3',
-            'level_4': 'ribbon-4',
-            'level_5': 'ribbon-5',
-        }
-        return mapping.get(obj.ribbon_type, 'ribbon-1')
+    def get_svg_url(self, obj):
+        # constants.py 단일 출처로 SVG URL 조립.
+        # RIBBON_SVG_FILENAMES dict 로 ribbon_type → 파일명 매핑.
+        # 파일명 못 찾으면 (잘못된 ribbon_type 값) 빈 문자열 → 프론트가 안 그림.
+        filename = RIBBON_SVG_FILENAMES.get(obj.ribbon_type)
+        return RIBBON_SVG_PATH + filename if filename else ""
