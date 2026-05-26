@@ -1,35 +1,41 @@
 # ─────────────────────────────────────────────────────────
-# interactions 앱 단일 출처 — 리본 단계·이모지·임계값 (2026-05-26 신규)
+# interactions 앱 단일 출처 — 리본 단계·SVG·임계값 (2026-05-26 신규, 2026-05-27 갱신)
 # ─────────────────────────────────────────────────────────
-# 역할: 3단계 리본(으뜸/보석/알찬)의 코드키·한글이름·SVG파일명·기본 임계값을 한 곳에.
+# 역할: 3단계 리본(top/gem/rich)의 코드키·한글이름·SVG파일명·임계값(글용·중개사용)을 한 곳에.
 # 영향:
-#   - interactions/models.py     → Ribbon.RIBBON_CHOICES 가 여기를 import
-#   - community/tasks.py         → 점수→단계 매핑 함수가 여기 임계값 참조
-#   - static/js/community/board.js → SVG 파일명 규칙(top/gem/rich.svg) 일치
+#   - interactions/models.py       → Ribbon.RIBBON_CHOICES 가 여기를 import
+#   - community/tasks.py           → 글 점수→단계 매핑이 RIBBON_LEVELS 임계값 참조
+#   - sentiment/services.py        → 중개사 점수→단계 매핑이 AGENT_THRESHOLDS 참조
+#   - static/js/community/board.js → SVG 파일명/경로가 여기서 내려보내는 값 사용
 # 왜 별도 파일인가:
-#   - 같은 리본 정의를 모델/태스크/JS 3곳이 동시에 참조 → DRY 위반 위험
-#   - 단계 1개 추가/이모지 1개 교체에 3곳을 동시 수정해야 했음
+#   - 같은 리본 정의를 모델/태스크/JS 4곳이 참조 → DRY 위반 위험
+#   - 단계 1개 추가/이름 1개 교체에 4곳 동시 수정해야 했음
 #   - constants.py 단일 출처면 import 한 줄로 끝
 # 주의: 여기엔 "상수"만 둔다. 점수→단계 변환 같은 함수는 interactions/services.py 로.
 # ─────────────────────────────────────────────────────────
 
 
 # ─────────────────────────────────────────────────────────
-# 1) 리본 3단계 정의 (사용자 결정 2026-05-26)
+# 1) 리본 3단계 정의 (사용자 결정 2026-05-26, 통합 2026-05-27)
 # ─────────────────────────────────────────────────────────
-# 색이 진할수록 높은 등급:
-#   top  (짙은남색) > gem (라벤더) > rich (하늘)
-# 임계값 의미: sentiment score(0~1, positive 기준) 가 이 값 "이상"이면 해당 단계.
-#   예) score=0.85 → top 부여 (0.7 이상)
-#       score=0.5  → gem 부여 (0.4 이상, 0.7 미만)
-#       score=0.1  → rich 부여 (0.0 이상, 0.4 미만)
+# 등급 (코드키): top > gem > rich  (top 이 최상위)
+# 시각 매핑   : 색이 진할수록 높은 등급
+#   - top  → level3_top.svg  (짙은남색)  → 최상위
+#   - gem  → level2_gem.svg  (라벤더)    → 중간
+#   - rich → level1_rich.svg (하늘)       → 최하위
+# 파일명 prefix(level1/2/3)은 "색 진하기 순서(연→진)"라 등급(낮은→높은)과 동일.
+#
+# 글용 임계값 의미: sentiment score(0~1, positive 기준)가 이 값 "이상"이면 해당 단계.
+#   예) score=0.85 → top  (0.7 이상)
+#       score=0.50 → gem  (0.4 이상, 0.7 미만)
+#       score=0.10 → rich (0.0 이상, 0.4 미만)
 # 주의: negative 극성 카테고리(피해사례 등)는 score 의 절댓값으로 동일 매핑 적용.
 #       극성 판단은 community/constants.py SUB_POLARITY 에서.
 RIBBON_LEVELS = [
-    # (코드키, 한글이름,    SVG파일명,  기본 임계값[이상이면 이 단계])
-    ("top",  "으뜸 리본", "top.svg",  0.7),
-    ("gem",  "보석 리본", "gem.svg",  0.4),
-    ("rich", "알찬 리본", "rich.svg", 0.0),
+    # (코드키, 한글이름,   SVG파일명,           글용 임계값[이상이면 이 단계])
+    ("top",  "으뜸 리본", "level3_top.svg",  0.7),
+    ("gem",  "보석 리본", "level2_gem.svg",  0.4),
+    ("rich", "알찬 리본", "level1_rich.svg", 0.0),
 ]
 
 
@@ -42,9 +48,37 @@ RIBBON_CHOICES = [(key, label) for key, label, _, _ in RIBBON_LEVELS]
 
 
 # ─────────────────────────────────────────────────────────
-# 3) SVG 정적 경로 (board.js 에서 조립)
+# 3) SVG 파일명 매핑 (조립 공식 없이 직접 사용)
 # ─────────────────────────────────────────────────────────
-# 사용처: static/js/community/board.js
-#   `<img src="${RIBBON_SVG_PATH}${ribbon_type}.svg">` 형태로 조립.
-# 변경 시: Django STATIC_URL 및 static/img/ribbon/ 폴더 위치와 일치 필요.
-RIBBON_SVG_PATH = "/static/img/ribbon/"
+# 사용처: interactions/serializers.py RibbonSerializer 에서 svg_url 필드 만들 때
+#         또는 board.js 가 응답에 포함된 svg_filename 그대로 사용.
+# 형태  : {"top": "level3_top.svg", "gem": "level2_gem.svg", "rich": "level1_rich.svg"}
+# DRY   : RIBBON_LEVELS 한 곳에서 자동 추출.
+RIBBON_SVG_FILENAMES = {key: filename for key, _, filename, _ in RIBBON_LEVELS}
+
+
+# ─────────────────────────────────────────────────────────
+# 4) SVG 정적 경로
+# ─────────────────────────────────────────────────────────
+# 사용처: interactions/serializers.py 에서 svg_url = RIBBON_SVG_PATH + filename 조립.
+#         board.js 는 응답으로 받은 svg_url 그대로 <img src> 에 박음.
+# 변경 시: Django STATIC_URL 및 실제 파일 위치(static/img/interactions/ribbon/)와 일치 필요.
+RIBBON_SVG_PATH = "/static/img/interactions/ribbon/"
+
+
+# ─────────────────────────────────────────────────────────
+# 5) 중개사용 임계값 (AgentRibbon 통합 후 — 2026-05-27)
+# ─────────────────────────────────────────────────────────
+# 글용(RIBBON_LEVELS 4번 칼럼)은 -1~+1 sentiment score 척도.
+# 중개사용은 0~100 종합점수(리뷰 평균 - 패널티) 척도라 임계값이 다름.
+# 기존 AgentRibbon.LEVEL_BLUE/GREEN/RED 의 점수 구간을 그대로 옮김:
+#   - 91~100점 → top  (옛 LEVEL_BLUE)
+#   - 81~ 90점 → gem  (옛 LEVEL_GREEN)
+#   - 61~ 80점 → rich (옛 LEVEL_RED)
+#   - 60점 미만 → 리본 부여 안 함 (Ribbon row 자체 미생성)
+# 사용처: sentiment/services.py 의 score→ribbon_type 변환 로직.
+AGENT_THRESHOLDS = {
+    "top":  91,   # 91~100
+    "gem":  81,   # 81~ 90
+    "rich": 61,   # 61~ 80
+}                  # 60 미만 → 리본 없음 (Ribbon 미생성)
