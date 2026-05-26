@@ -5,28 +5,22 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import models
 
 from brokers.models import RealEstateAgent
+from interactions.constants import RIBBON_CHOICES   # 3단계 리본 단일 출처 (top/gem/rich)
 
 
 class Review(models.Model):
-    """중개사 리뷰 — 별점(1~5) + 텍스트 + 작성자.
+    """중개사 댓글(구 Review) — 짧은 텍스트(50자) + 작성자. (별점 폐기 — 2026-05-26)
 
-    역할: 사용자가 부동산 중개업소(RealEstateAgent)에 남기는 평가.
+    역할: 사용자가 부동산 중개업소(RealEstateAgent)에 남기는 짧은 의견/소통.
     영향:
     - brokers/RealEstateAgent 와 FK 연결 (agent_id)
     - brokers/views.py BrokerDetailView 에서 표시
     - brokers/serializers.py RealEstateAgentDetailSerializer 에 nested 포함
+    별점(score) 폐기 사유: project-ribbon-system 피벗 — 사람 직접 평가 X.
+    ⚠ 다음 포모도로에 클래스명 Review → Comment 로 rename 예정 (호출처 16곳 일괄).
     """
 
-    # 별점 선택지
-    SCORE_CHOICES = [
-        (1, '⭐ 1점'),
-        (2, '⭐⭐ 2점'),
-        (3, '⭐⭐⭐ 3점'),
-        (4, '⭐⭐⭐⭐ 4점'),
-        (5, '⭐⭐⭐⭐⭐ 5점'),
-    ]
-
-    # ✅ 어떤 중개업소에 대한 리뷰인지 (broker pk 연동)
+    # ✅ 어떤 중개업소에 대한 댓글인지 (broker pk 연동)
     agent    = models.ForeignKey(
         RealEstateAgent,
         on_delete=models.CASCADE,
@@ -40,11 +34,8 @@ class Review(models.Model):
         related_name='reviews'
     )
 
-    # ✅ 별점 (1~5)
-    score    = models.PositiveSmallIntegerField(choices=SCORE_CHOICES)
-
-    # ✅ 리뷰 내용
-    content  = models.TextField()
+    # ✅ 댓글 내용 (50자 제한 — community 패턴 차용)
+    content  = models.CharField(max_length=50)
 
     # ✅ 통합 이미지(GFK) 역방향 — review.images.all() 가능. 기존 단일 image 필드는 제거됨.
     images = GenericRelation('interactions.Image')
@@ -57,7 +48,7 @@ class Review(models.Model):
         ordering = ['-created_at']  # 최신순 정렬
 
     def __str__(self):
-        return f"[{self.score}점] {self.agent.bsnm_cmpnm} - {self.author.username}"
+        return f"{self.agent.bsnm_cmpnm} - {self.author.username}"
 
 
 class Attachable(models.Model):
@@ -135,19 +126,16 @@ class Image(Attachable):
 # DRY: Attachable 상속으로 GFK 인프라(content_type/object_id/index) 자동.
 # ─────────────────────────────────────────────────────────
 class Ribbon(Attachable):
-    """글에 붙는 5단계 색상 리본 — 사람한테 절대 X."""
+    """글에 붙는 3단계 색상 리본 — 사람한테 절대 X.
 
-    # 1단계(하얀색) → 5단계(짙은 파랑색)로 점점 진해짐
-    RIBBON_CHOICES = [
-        ("level_1", "🎀 1단계 (하얀)"),
-        ("level_2", "🎀 2단계 (연파랑)"),
-        ("level_3", "🎀 3단계 (중파랑)"),
-        ("level_4", "🎀 4단계 (진파랑)"),
-        ("level_5", "🎀 5단계 (짙은파랑)"),
-    ]
+    단계 정의는 interactions/constants.py RIBBON_LEVELS 단일 출처.
+    색 진할수록 높은 등급: top(짙은남색) > gem(라벤더) > rich(하늘).
+    DB 저장값: 'top' / 'gem' / 'rich' (코드키).
+    """
 
+    # choices 는 constants.py 에서 import — 단계 추가/변경 시 그 파일 1곳만 수정
     ribbon_type = models.CharField(
-        max_length=20,
+        max_length=10,            # 가장 긴 'rich'(4자) + 향후 확장 여유
         choices=RIBBON_CHOICES,
         verbose_name="리본 단계",
     )

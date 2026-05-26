@@ -5,19 +5,17 @@ from .models import Review, Image, Ribbon, AgentRibbon
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
 
-    # ✅ 목록에 표시할 컬럼
+    # ✅ 목록에 표시할 컬럼 (별점 폐기 — 2026-05-26)
     list_display = [
         'id',
         'agent',
         'author',
-        'score',
-        'content_preview',  # 내용 미리보기
+        'content_preview',  # 내용 미리보기 (50자 댓글)
         'created_at',
     ]
 
     # ✅ 오른쪽 필터 패널
     list_filter = [
-        'score',        # 별점 필터
         'created_at',   # 날짜 필터
     ]
 

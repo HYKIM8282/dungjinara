@@ -38,9 +38,10 @@ class RealEstateAgentSearchParamSerializer(serializers.Serializer):
 
 
 class RealEstateAgentDetailSerializer(serializers.ModelSerializer):
-    reviews      = ReviewSerializer(many=True, read_only=True)
-    avg_score    = serializers.SerializerMethodField()
-    review_count = serializers.SerializerMethodField()
+    # 별점 폐기(2026-05-26) — Review 는 50자 댓글로 전환됨.
+    # 신뢰도는 별도 AgentRibbon(sentiment 기반)으로 표시.
+    reviews       = ReviewSerializer(many=True, read_only=True)
+    review_count  = serializers.SerializerMethodField()
 
     class Meta:
         model  = RealEstateAgent
@@ -48,14 +49,8 @@ class RealEstateAgentDetailSerializer(serializers.ModelSerializer):
             "id", "ld_code", "ld_code_nm", "jurirno", "bsnm_cmpnm", "brkr_nm",
             "sttus_se_code", "sttus_se_code_nm", "regist_de",
             "estbs_begin_de", "estbs_end_de", "mnnmadr", "rdnmadr",
-            "last_updt_dt", "avg_score", "review_count", "reviews",
+            "last_updt_dt", "review_count", "reviews",
         ]
-
-    def get_avg_score(self, obj):
-        reviews = obj.reviews.all()
-        if not reviews.exists():
-            return 0
-        return round(sum(r.score for r in reviews) / reviews.count(), 1)
 
     def get_review_count(self, obj):
         return obj.reviews.count()

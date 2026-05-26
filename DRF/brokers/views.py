@@ -330,6 +330,8 @@ class BrokerDetailView(LoginRequiredMixin, View):
     login_url = "/accounts/login/"
 
     def get(self, request, pk):
+        # 별점 폐기(2026-05-26) — Review 는 50자 댓글 전용.
+        # 신뢰도/감정도 표시는 AgentRibbon(sentiment 기반 3단계 캐시)으로 일원화.
         agent        = get_object_or_404(RealEstateAgent, pk=pk)
         reviews      = list(
             Review.objects.filter(agent=agent).select_related("author")
@@ -338,21 +340,7 @@ class BrokerDetailView(LoginRequiredMixin, View):
         images       = agent.images.all()
         review_count = len(reviews)
 
-        avg_raw   = (
-            sum(r.score for r in reviews) / review_count if review_count else None
-        )
-        avg_score = round(avg_raw, 1) if avg_raw else 0
-
-        score_distribution = [
-            {
-                "score": s,
-                "count": (cnt := sum(1 for r in reviews if r.score == s)),
-                "pct":   round(cnt / review_count * 100) if review_count else 0,
-            }
-            for s in [5, 4, 3, 2, 1]
-        ]
-
-        # ─── 감정분석 결과 합산 (8단계) ────────────────────────────
+        # ─── 감정분석 결과 합산 (댓글별 감정 라벨 표시용) ─────────────
         from sentiment.models import SentimentResult
         from sentiment.services import calc_trust_score
 
@@ -373,28 +361,26 @@ class BrokerDetailView(LoginRequiredMixin, View):
         for r in reviews:
             r.sentiment = sentiment_map.get(r.id)
 
-        # 평균 감정점수 (-1 ~ +1)
+        # 평균 감정점수 (-1 ~ +1) — 신뢰점수 산출용
         scores = [sr.score for sr in sentiment_map.values()]
         avg_sentiment = round(sum(scores) / len(scores), 3) if scores else None
 
-        # 종합 신뢰점수 (0~100)
-        trust_score = calc_trust_score(avg_raw, avg_sentiment)
+        # 종합 신뢰점수 (0~100) — 감정점수 기반 (별점 의존 제거)
+        trust_score = calc_trust_score(avg_sentiment)
         # ───────────────────────────────────────────────────────────
 
         return render(
             request,
             "brokers/broker_detail.html",
             {
-                "agent":              agent,
-                "reviews":            reviews,
-                "avg_score":          avg_score,
-                "review_count":       review_count,
-                "form":               ReviewForm(),
-                "images":             images,
-                "score_distribution": score_distribution,
-                "avg_sentiment":      avg_sentiment,
-                "trust_score":        trust_score,
-                "analyzed_count":     len(sentiment_map),
+                "agent":          agent,
+                "reviews":        reviews,
+                "review_count":   review_count,
+                "form":           ReviewForm(),
+                "images":         images,
+                "avg_sentiment":  avg_sentiment,
+                "trust_score":    trust_score,
+                "analyzed_count": len(sentiment_map),
             },
         )
 

@@ -170,65 +170,32 @@
 
   </div>
 
+  {# 별점 폐기(2026-05-26): rating-card/score_distribution 블록 전체 삭제됨. 신뢰도는 AI 종합점수로 일원화. #}
   {% if trust_score is not None %}
     <div class="trust-score-card" style="padding:16px;margin-bottom:12px;background:#f4f8ff;border-radius:8px;text-align:center;">
-      <div style="font-size:14px;color:#555;">🤖 AI 종합 신뢰점수</div>
+      <div style="font-size:14px;color:#555;">🤖 AI 종합 신뢰점수 (감정분석 기반)</div>
       <div style="font-size:36px;font-weight:bold;color:#2c5fb3;margin:4px 0;">
         {{ trust_score }}<span style="font-size:18px;">점</span>
       </div>
       <div style="font-size:12px;color:#777;">
-        별점 {{ avg_score }} · 감정점수
-        {% if avg_sentiment is not None %}{{ avg_sentiment }}{% else %}–{% endif %}
+        감정점수 {% if avg_sentiment is not None %}{{ avg_sentiment }}{% else %}–{% endif %}
         · 분석 {{ analyzed_count }}/{{ review_count }}건
       </div>
     </div>
   {% endif %}
 
-  <div class="rating-card">
-    <div>
-      <div class="rating-big">{{ avg_score|default:"0" }}</div>
-      <div class="rating-stars">
-        {% for i in "12345" %}
-          {% if forloop.counter <= avg_score %}★{% else %}☆{% endif %}
-        {% endfor %}
-      </div>
-      <div class="rating-sub">리뷰 {{ review_count }}건</div>
-    </div>
-    <div class="rating-bar-wrap">
-      {% for item in score_distribution %}
-        <div class="rating-bar-row">
-          <span>{{ item.score }}점</span>
-          <div class="rating-bar-bg">
-            <div class="rating-bar-fill"></div>
-          </div>
-          <span>{{ item.count }}</span>
-        </div>
-      {% empty %}
-        {% for s in "54321" %}
-          <div class="rating-bar-row">
-            <span>{{ s }}점</span>
-            <div class="rating-bar-bg">
-              <div class="rating-bar-fill" style="width:0%"></div>
-            </div>
-            <span>0</span>
-          </div>
-        {% endfor %}
-      {% endfor %}
-    </div>
-  </div>
-
   {% if user.is_authenticated %}
     <a href="{% url 'interactions:review_create' agent.pk %}" class="btn-write-review">
-      ✏️ 후기 작성하기
+      ✏️ 댓글 작성하기 (50자 이내)
     </a>
   {% else %}
     <a href="{% url 'login' %}?next={{ request.path }}" class="btn-write-review disabled">
-      🔒 로그인 후 후기 작성 가능
+      🔒 로그인 후 댓글 작성 가능
     </a>
   {% endif %}
 
   <div class="review-title">
-    💬 이용 후기
+    💬 중개사 댓글
     <span class="count-chip" id="reviewCountChip">{{ review_count }}건</span>
   </div>
 
@@ -238,12 +205,6 @@
         <div class="d-flex justify-content-between align-items-center">
           <div class="d-flex align-items-center gap-2">
             <span class="rv-author">{{ review.author.username }}</span>
-            <span class="rv-stars">
-              {% for i in "12345" %}
-                {% if forloop.counter <= review.score %}★{% else %}☆{% endif %}
-              {% endfor %}
-            </span>
-            <span class="rv-score">{{ review.score }}점</span>
             {% if review.sentiment %}
               {% if review.sentiment.label == "positive" %}
                 <span style="padding:2px 8px;border-radius:12px;background:#e8f5e9;color:#2e7d32;font-size:11px;">😊 긍정 {{ review.sentiment.score }}</span>

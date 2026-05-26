@@ -49,13 +49,7 @@ class ReviewSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    # ✅ 별점 텍스트 읽기 전용
-    score_display = serializers.CharField(
-        source='get_score_display',
-        read_only=True
-    )
-
-    # ✅ 통합 이미지(GFK) — 리뷰에 붙은 사진들 (다중 가능). 응답 전용.
+    # ✅ 통합 이미지(GFK) — 댓글에 붙은 사진들 (다중 가능). 응답 전용.
     images = ImageSerializer(many=True, read_only=True)
 
     class Meta:
@@ -65,9 +59,7 @@ class ReviewSerializer(serializers.ModelSerializer):
             'agent',
             'author',
             'author_name',
-            'score',
-            'score_display',
-            'content',
+            'content',          # 50자 제한 (Review.content max_length)
             'images',
             'created_at',
             'updated_at',
