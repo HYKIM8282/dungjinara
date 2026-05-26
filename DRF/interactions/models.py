@@ -270,18 +270,29 @@ class AgentRibbon(models.Model):
     def __str__(self):
         return f"{self.agent.bsnm_cmpnm} → {self.get_level_display()} ({self.score:.1f}점)"
 
-    # 템플릿에서 바로 쓰는 이모지 + CSS 클래스 매핑 (DRY: 한 곳에서만 정의)
-    @property
-    def emoji(self) -> str:
-        """리본 이모지 — 단계 없으면 빈 문자열."""
-        return "🎀" if self.level != self.LEVEL_NONE else ""
+    # ─────────────────────────────────────────────────────
+    # 글용 Ribbon 과 동일한 SVG 시스템 사용 (2026-05-27 통합)
+    # AgentRibbon.level (1/2/3) → 글용 코드키 (top/gem/rich) 매핑.
+    # interactions/constants.py 의 RIBBON_SVG_PATH/RIBBON_SVG_FILENAMES 단일 출처 재활용.
+    # ─────────────────────────────────────────────────────
+    RIBBON_KEY_BY_LEVEL = {
+        LEVEL_BLUE:  "top",    # 91~100 → top (최상위, 짙은남색)
+        LEVEL_GREEN: "gem",    # 81~ 90 → gem (중간, 라벤더)
+        LEVEL_RED:   "rich",   # 61~ 80 → rich (최하위, 하늘)
+    }
 
     @property
-    def color_class(self) -> str:
-        """board CSS 클래스명 — broker1_list.html 에서 색상 적용."""
-        mapping = {
-            self.LEVEL_BLUE:  "ribbon-blue",
-            self.LEVEL_GREEN: "ribbon-green",
-            self.LEVEL_RED:   "ribbon-red",
-        }
-        return mapping.get(self.level, "")
+    def ribbon_key(self) -> str:
+        """level → 글용 Ribbon 과 동일한 코드키 ('top'/'gem'/'rich'). 없으면 빈 문자열."""
+        return self.RIBBON_KEY_BY_LEVEL.get(self.level, "")
+
+    @property
+    def svg_url(self) -> str:
+        """리본 SVG 파일 URL — 단계 없으면 빈 문자열.
+
+        템플릿에서 <img src="{{ agent.ribbon_cache.svg_url }}"> 형태로 사용.
+        SVG 파일 자체에 색이 들어있어서 별도 CSS 색상 클래스 불필요.
+        """
+        from interactions.constants import RIBBON_SVG_PATH, RIBBON_SVG_FILENAMES
+        filename = RIBBON_SVG_FILENAMES.get(self.ribbon_key)
+        return RIBBON_SVG_PATH + filename if filename else ""

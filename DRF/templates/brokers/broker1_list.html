@@ -224,12 +224,12 @@
             onclick="handleClick(this)"
             ondblclick="handleDblClick(this)">
           {# 리본 셀: AgentRibbon 캐시(views.py 에서 attach). 없거나 level=0 이면 빈 칸 #}
+          {# 2026-05-27 갱신: 🎀 이모지 → SVG (글용 Ribbon 과 동일 파일 재활용) #}
           <td class="al-td al-td--ribbon">
-            {% if agent.ribbon_cache and agent.ribbon_cache.level %}
-              <span class="al-ribbon {{ agent.ribbon_cache.color_class }}"
-                    title="AI 후기 분석 점수 {{ agent.ribbon_cache.score }}점 / 리뷰 {{ agent.ribbon_cache.review_count }}건">
-                {{ agent.ribbon_cache.emoji }}
-              </span>
+            {% if agent.ribbon_cache and agent.ribbon_cache.svg_url %}
+              <img class="al-ribbon" src="{{ agent.ribbon_cache.svg_url }}"
+                   alt="중개사 신뢰 등급"
+                   title="AI 후기 분석 점수 {{ agent.ribbon_cache.score }}점 / 리뷰 {{ agent.ribbon_cache.review_count }}건">
             {% endif %}
           </td>
           <td class="al-td al-td--num">{{ forloop.counter }}</td>
