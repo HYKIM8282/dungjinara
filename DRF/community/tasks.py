@@ -23,31 +23,37 @@ logger = logging.getLogger(__name__)
 
 
 # ─────────────────────────────────────────────────────────
-# 점수 → Ribbon 단계 매핑 헬퍼
+# 점수 → Ribbon 단계 매핑 헬퍼 (3단계 통합본 — 2026-05-27)
 # ─────────────────────────────────────────────────────────
-# 역할: sentiment 분석 점수(-1~+1) 를 글용 Ribbon 5단계 문자열로 변환.
+# 역할: sentiment 분석 점수(-1~+1) → Ribbon 3단계(top/gem/rich) 또는 None.
 # 영향: analyze_post_task 안에서만 사용.
-# 주의: 임계값은 초기 단순 매핑 — 운영 데이터 보고 조정 필요.
+# 단일 출처: interactions/constants.py RIBBON_LEVELS 의 임계값을 그대로 참조.
+# 정책 (B안 엄격 — 2026-05-27 결정):
+#   score <= 0 (음수 + 정확한 중립 0) → 리본 부여 안 함 (None 반환).
+#   strictly positive (> 0) 인 글만 등급 부여.
+#   "긍정 글에만 리본" 일관성. 피해사례 등 부정 카테고리는 다음 sprint.
 # ─────────────────────────────────────────────────────────
-def _score_to_ribbon_level(score: float) -> str:
-    """sentiment score(-1~+1) → Ribbon level_N 문자열.
+def _score_to_ribbon_level(score: float) -> str | None:
+    """sentiment score(-1~+1) → Ribbon ribbon_type ('top'/'gem'/'rich') 또는 None.
 
-    매핑:
-        score < -0.2       →  level_1 (하양 — 부정 강)
-        -0.2 ≤ score < 0.2 →  level_2 (연파랑 — 약함/중립)
-        0.2  ≤ score < 0.5 →  level_3 (중파랑 — 좋음)
-        0.5  ≤ score < 0.8 →  level_4 (진파랑 — 더 좋음)
-        0.8  ≤ score       →  level_5 (짙은파랑 — 최고)
+    score ≤ 0 → None  (리본 부여 안 함)
+    score > 0 → RIBBON_LEVELS 임계값으로 매핑:
+        score ≥ 0.7  → top  (최상위)
+        score ≥ 0.4  → gem  (중간)
+        score >  0.0 → rich (최하위)
     """
-    if score < -0.2:
-        return "level_1"
-    if score < 0.2:
-        return "level_2"
-    if score < 0.5:
-        return "level_3"
-    if score < 0.8:
-        return "level_4"
-    return "level_5"
+    from interactions.constants import RIBBON_LEVELS
+
+    if score <= 0:
+        return None
+
+    # RIBBON_LEVELS 는 내림차순(top → gem → rich)이라 앞에서부터 첫 매칭이 정답
+    for key, _label, _svg, threshold in RIBBON_LEVELS:
+        if score >= threshold:
+            return key
+    # 도달 불가 — rich 임계값이 0.0 이라 모든 양수 score 가 통과.
+    # 안전망: rich.
+    return "rich"
 
 
 @shared_task(
@@ -108,10 +114,27 @@ def analyze_post_task(self, post_id: int):
         post_id, label, score, ribbon_type,
     )
 
-    # 4) Ribbon GFK 부여 — 같은 Post+모델 조합은 update (재분석 시 덮어쓰기)
+    post_ct = ContentType.objects.get_for_model(Post)
+
+    # 4) Ribbon GFK 부여 (B안 — score > 0 인 글에만)
+    #    score ≤ 0 (부정/중립) → ribbon_type=None → 리본 부여 안 함.
+    #    재분석에서 positive → negative 로 뒤집힌 경우 기존 리본 row 삭제 (정합성 유지).
+    if ribbon_type is None:
+        deleted, _ = Ribbon.objects.filter(
+            content_type=post_ct,
+            object_id=post.id,
+            model_name=model_name,
+        ).delete()
+        if deleted:
+            logger.info(
+                "[Ribbon] Post #%s 재분석 결과 score=%.2f (≤0) — 기존 리본 %s개 삭제",
+                post.id, score, deleted,
+            )
+        # 부정/중립 글 → mention 가산도 의미 없음. 여기서 종료.
+        return None
+
     #    unique_ribbon_per_target 제약: (content_type, object_id, ribbon_type, model_name)
     #    → model_name 까지 lookup 키로 두면 같은 모델 결과는 항상 1 row 만 유지
-    post_ct = ContentType.objects.get_for_model(Post)
     try:
         ribbon, _created = Ribbon.objects.update_or_create(
             content_type=post_ct,

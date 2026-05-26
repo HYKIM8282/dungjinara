@@ -261,9 +261,11 @@
       const tr = document.createElement('tr');
       tr.className = 'board-row board-row--data';
       tr.dataset.id = p.id;
-      // 리본(5단계 색상) — 글에 붙은 리본을 제목 앞에 배지로 표시
+      // 리본(3단계 SVG) — 글에 붙은 리본을 제목 앞에 배지로 표시
+      // svg_url 은 interactions/serializers.py RibbonSerializer 에서 조립해서 내려준다.
+      // SVG 파일에 색이 들어있어서 별도 CSS 클래스 불필요.
       const ribbonsHtml = (p.ribbons || []).map(r =>
-        `<span class="ribbon-badge ${r.color_class}" title="${escapeHtml(r.ribbon_label)}">🎀</span>`
+        `<img class="ribbon-badge" src="${escapeHtml(r.svg_url)}" alt="${escapeHtml(r.ribbon_label)}" title="${escapeHtml(r.ribbon_label)}">`
       ).join('');
 
       tr.innerHTML = `
