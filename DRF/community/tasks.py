@@ -130,7 +130,24 @@ def analyze_post_task(self, post_id: int):
             "[Ribbon] Post #%s 리본 %s: %s (score=%.2f)",
             post.id, "생성" if _created else "갱신", ribbon_type, score,
         )
-        return ribbon.id
     except Exception as e:
         logger.exception("[Ribbon] Post #%s 리본 생성 실패: %s", post.id, e)
         return None
+
+    # 5) 긍정 글이면 본문에서 호명된 중개사들의 AgentRibbon 캐시 갱신
+    #    호명 가산 자체는 sentiment/services.py 의 _compute_mention_bonus 가
+    #    stateless 로 재계산하므로, 여기선 "어떤 agent 의 캐시를 다시 매길지" 만 알리면 끝.
+    #    DRY: 호명 매칭 로직은 sentiment.services.find_mentioned_agents 단일 출처.
+    if label == 'positive':
+        from sentiment.services import find_mentioned_agents, update_agent_ribbon
+        for agent in find_mentioned_agents(post.content):
+            try:
+                update_agent_ribbon(agent)
+            except Exception as e:
+                # 한 중개사 갱신 실패가 다른 중개사 / 메인 작업에 영향 주지 않도록 격리
+                logger.warning(
+                    "[Ribbon] Post #%s → agent #%s 캐시 갱신 실패: %s",
+                    post.id, agent.id, e,
+                )
+
+    return ribbon.id
