@@ -261,12 +261,10 @@
       const tr = document.createElement('tr');
       tr.className = 'board-row board-row--data';
       tr.dataset.id = p.id;
-      // 리본(3단계 SVG) — 글에 붙은 리본을 제목 앞에 배지로 표시
-      // svg_url 은 interactions/serializers.py RibbonSerializer 에서 조립해서 내려준다.
-      // SVG 파일에 색이 들어있어서 별도 CSS 클래스 불필요.
-      const ribbonsHtml = (p.ribbons || []).map(r =>
-        `<img class="ribbon-badge" src="${escapeHtml(r.svg_url)}" alt="${escapeHtml(r.ribbon_label)}" title="${escapeHtml(r.ribbon_label)}">`
-      ).join('');
+      // 게시판 리본 표시 보류 (2026-05-27) — DB/API 는 그대로, 화면만 끔.
+      // 정책: 리본의 진짜 목표는 broker 리스트 + 카카오맵 마커. 게시판 표시는 보류.
+      // 복구: 아래 빈 문자열을 git log eefed71 의 렌더 코드로 되돌리면 즉시 다시 보임.
+      const ribbonsHtml = '';
 
       tr.innerHTML = `
         <td class="col-no">${startNo - i}</td>
