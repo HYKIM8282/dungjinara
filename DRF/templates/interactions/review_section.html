@@ -1,6 +1,6 @@
 {# interactions/templates/interactions/review_section.html
-   broker_detail 등에서 include되는 인라인 후기 섹션
-   클래식 네이비 + 베이지 + 골드 디자인
+   broker_detail 등에서 include되는 인라인 댓글 섹션
+   별점 폐기(2026-05-26) — 50자 댓글 + 신뢰도는 AgentRibbon 으로 표시.
 #}
 {% load static %}
 
@@ -9,23 +9,18 @@
 <section class="ix-section">
 
   <div class="ix-section__head">
-    <h2 class="ix-section__title">이용 후기</h2>
+    <h2 class="ix-section__title">중개사 댓글</h2>
     <span class="ix-section__avg">
       총 <strong>{{ review_count }}</strong>건
-      {% if reviews %} · 평균 <strong>{{ avg_score }}</strong>점{% endif %}
     </span>
   </div>
 
-  {# ── 리뷰 작성 폼 ── #}
+  {# ── 댓글 작성 폼 (50자) ── #}
   <div class="ix-card" style="margin-bottom: 22px;">
     <form method="post" action="{% url 'interactions:review_create' agent.pk %}" class="ix-form">
       {% csrf_token %}
       <div class="ix-field">
-        <label class="ix-label">별점</label>
-        <div class="ix-stars">{{ form.score }}</div>
-      </div>
-      <div class="ix-field">
-        <label class="ix-label">내용</label>
+        <label class="ix-label">댓글 <span class="ix-label__hint">(50자 이내)</span></label>
         {{ form.content }}
       </div>
       <div class="ix-actions">
@@ -37,18 +32,12 @@
     </form>
   </div>
 
-  {# ── 후기 목록 ── #}
+  {# ── 댓글 목록 ── #}
   <div class="ix-rv-list">
     {% for review in reviews %}
     <article class="ix-rv">
       <div class="ix-rv__head">
         <span class="ix-rv__author">{{ review.author.username }}</span>
-        <span class="ix-rv__stars">
-          {% for i in "12345" %}
-            {% if forloop.counter <= review.score %}★{% else %}☆{% endif %}
-          {% endfor %}
-        </span>
-        <span class="ix-rv__score">{{ review.score }}점</span>
         <span class="ix-rv__date">{{ review.created_at|date:"Y.m.d" }}</span>
       </div>
       <p class="ix-rv__content">{{ review.content }}</p>
@@ -66,7 +55,7 @@
       {% endif %}
     </article>
     {% empty %}
-    <div class="ix-empty">아직 등록된 후기가 없습니다.</div>
+    <div class="ix-empty">아직 등록된 댓글이 없습니다.</div>
     {% endfor %}
   </div>
 
