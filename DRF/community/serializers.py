@@ -5,19 +5,35 @@ from rest_framework import serializers
 from interactions.models import Ribbon
 from interactions.serializers import ImageSerializer, RibbonSerializer
 
+from .constants import (
+    CONTENT_MAX_LENGTH,
+    REQUIRED_EXTRA_FIELDS,
+    TAB_TO_SUBS,
+    TITLE_MAX_LENGTH,
+)
 from .models import Post
 
 
 class PostSerializer(serializers.ModelSerializer):
-    """커뮤니티 글 직렬화 — JSON 응답 전용"""
+    """커뮤니티 글 직렬화 — JSON 응답 + 입력 검증.
 
-    author_name      = serializers.SerializerMethodField()
-    category_display = serializers.CharField(source="get_category_display",    read_only=True)
-    time_ago         = serializers.SerializerMethodField()
+    검증 항목 (constants.py 단일 출처):
+    - title 길이 (TITLE_MAX_LENGTH)
+    - content 길이 (CONTENT_MAX_LENGTH = 50자, community 규칙)
+    - tab↔subcategory 정합성 (TAB_TO_SUBS)
+    - 서브별 필수 extra_fields (REQUIRED_EXTRA_FIELDS)
+    """
+
+    author_name         = serializers.SerializerMethodField()
+    tab_display         = serializers.CharField(source="get_tab_display",         read_only=True)
+    subcategory_display = serializers.CharField(source="get_subcategory_display", read_only=True)
+    # 레거시 — 응답에만 노출 (다음 sprint 제거 예정)
+    category_display    = serializers.CharField(source="get_category_display",    read_only=True)
+    time_ago            = serializers.SerializerMethodField()
     # 통합 이미지(GFK) — 글에 붙은 사진들 (다중 가능). 응답 전용.
-    images           = ImageSerializer(many=True, read_only=True)
-    # ★ 리본(GFK) — 글에 붙은 5단계 색상 리본. 응답 전용 (생성은 Admin/AI 태스크에서).
-    ribbons          = serializers.SerializerMethodField()
+    images              = ImageSerializer(many=True, read_only=True)
+    # ★ 리본(GFK) — 글에 붙은 색상 리본. 응답 전용 (생성은 Admin/AI 태스크에서).
+    ribbons             = serializers.SerializerMethodField()
 
     class Meta:
         model  = Post
@@ -25,6 +41,13 @@ class PostSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "content",
+            # 새 분류 — 입력 + 응답
+            "tab",
+            "tab_display",
+            "subcategory",
+            "subcategory_display",
+            "extra_fields",
+            # 레거시 — 응답만 (read_only)
             "category",
             "category_display",
             "author",
@@ -40,6 +63,7 @@ class PostSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "author",
+            "category",   # 레거시 — 새 글은 tab/subcategory 로만 받음
             "like_count",
             "view_count",
             "created_at",
@@ -62,18 +86,57 @@ class PostSerializer(serializers.ModelSerializer):
         qs = Ribbon.objects.filter(content_type=ct, object_id=obj.id)
         return RibbonSerializer(qs, many=True, context=self.context).data
 
+    # ─── 단일 필드 검증 ───
+
     def validate_title(self, value):
         v = (value or "").strip()
         if not v:
             raise serializers.ValidationError("제목을 입력해주세요.")
-        if len(v) > 80:
-            raise serializers.ValidationError("제목은 80자 이내여야 합니다.")
+        if len(v) > TITLE_MAX_LENGTH:
+            raise serializers.ValidationError(f"제목은 {TITLE_MAX_LENGTH}자 이내여야 합니다.")
         return v
 
     def validate_content(self, value):
+        # constants.CONTENT_MAX_LENGTH (50자) 적용 — community 규칙
         v = (value or "").strip()
         if not v:
             raise serializers.ValidationError("내용을 입력해주세요.")
-        if len(v) > 1000:
-            raise serializers.ValidationError("본문은 1,000자 이내여야 합니다.")
+        if len(v) > CONTENT_MAX_LENGTH:
+            raise serializers.ValidationError(f"본문은 {CONTENT_MAX_LENGTH}자 이내여야 합니다.")
         return v
+
+    # ─── 다중 필드 검증: 탭↔서브 정합성 + 필수 extra_fields ───
+
+    def validate(self, attrs):
+        """탭↔서브카테고리 매핑과 서브별 필수 추가입력을 검증.
+
+        partial=True (PATCH) 케이스: attrs 에 없는 필드는 instance fallback 으로 채움.
+        새 글(create): instance=None → getattr 가 None 반환 → 검증 통과(필드 없음).
+        """
+        tab          = attrs.get("tab",          getattr(self.instance, "tab",          None))
+        subcategory  = attrs.get("subcategory",  getattr(self.instance, "subcategory",  None))
+        extra_fields = attrs.get("extra_fields", getattr(self.instance, "extra_fields", {}) or {})
+
+        # 1) 탭↔서브 정합성 — 예: tab=commune 인데 subcategory=contract_review 차단
+        if tab and subcategory:
+            allowed_subs = TAB_TO_SUBS.get(tab, [])
+            if subcategory not in allowed_subs:
+                raise serializers.ValidationError({
+                    "subcategory": (
+                        f"'{tab}' 탭에는 '{subcategory}' 서브를 사용할 수 없습니다. "
+                        f"허용 서브: {', '.join(allowed_subs)}"
+                    )
+                })
+
+        # 2) 서브별 필수 extra_fields — 예: damage_share 면 피해유형/발생시기 필수
+        required_keys = REQUIRED_EXTRA_FIELDS.get(subcategory, [])
+        if required_keys:
+            missing = [k for k in required_keys if not extra_fields.get(k)]
+            if missing:
+                raise serializers.ValidationError({
+                    "extra_fields": (
+                        f"'{subcategory}' 서브는 다음 필드가 필수입니다: {', '.join(missing)}"
+                    )
+                })
+
+        return attrs

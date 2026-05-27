@@ -54,17 +54,29 @@ class PostViewSet(viewsets.ModelViewSet):
         return [permissions.IsAuthenticated()]
 
     # ─────────────────────────────────────────────────────
-    # 목록: ?category=&page= 파라미터 + 페이지네이션
-    # 응답 형식은 CLAUDE.md API 표준에 맞춤
+    # 목록: ?tab=&subcategory=&category=&page= + 페이지네이션
+    # ─────────────────────────────────────────────────────
+    # 필터 우선순위 (AND 결합):
+    #   - ?tab=         5탭 중 하나 (commune / neighborhood / gov_news / ...)
+    #   - ?subcategory= 15서브 중 하나
+    #   - ?category=    레거시 호환 (다음 sprint 제거 예정)
+    # 정합성 검증은 서버에서 안 함 — 프론트가 보낸 값 그대로 필터. 잘못된 값이면 빈 결과.
+    # 응답 형식은 CLAUDE.md API 표준에 맞춤.
     # ─────────────────────────────────────────────────────
     def list(self, request, *args, **kwargs):
-        category = request.query_params.get("category", "").strip()
+        tab         = request.query_params.get("tab", "").strip()
+        subcategory = request.query_params.get("subcategory", "").strip()
+        category    = request.query_params.get("category", "").strip()  # 레거시
         try:
             page = max(int(request.query_params.get("page", 1)), 1)
         except (TypeError, ValueError):
             page = 1
 
         qs = self.get_queryset()
+        if tab:
+            qs = qs.filter(tab=tab)
+        if subcategory:
+            qs = qs.filter(subcategory=subcategory)
         if category:
             qs = qs.filter(category=category)
 
@@ -83,6 +95,52 @@ class PostViewSet(viewsets.ModelViewSet):
                 "has_next":  end < total,
             },
         }, status=status.HTTP_200_OK)
+
+    # ─────────────────────────────────────────────────────
+    # 가상탭 — 글 작성 X, 필터링 뷰만 (홈 화면 상단 줄)
+    #   GET /community/api/posts/hot/      🔥 인기글
+    #   GET /community/api/posts/recent/   🆕 최근글
+    # saved (⭐ 저장글) 는 PostBookmark 모델 신규 필요 → 다음 sprint.
+    # ─────────────────────────────────────────────────────
+    @action(detail=False, methods=["get"], permission_classes=[permissions.AllowAny])
+    def hot(self, request):
+        """🔥 인기글 — 좋아요·조회수 가중치 정렬 (전 카테고리 통합)."""
+        try:
+            page = max(int(request.query_params.get("page", 1)), 1)
+        except (TypeError, ValueError):
+            page = 1
+
+        # 인기 점수 = 좋아요 × 3 + 조회수
+        # 좋아요는 행동 비용이 더 큼 → 가중치 높임.
+        # 가중치 튜닝은 향후 PostScore 모델로 이관 예정 (project_community_policy_board.md Q1).
+        qs = self.get_queryset().annotate(
+            popularity=F("like_count") * 3 + F("view_count")
+        ).order_by("-popularity", "-created_at")
+
+        total = qs.count()
+        start = (page - 1) * self.PAGE_SIZE
+        end   = start + self.PAGE_SIZE
+        items = qs[start:end]
+
+        return Response({
+            "success": True,
+            "data": PostSerializer(items, many=True).data,
+            "meta": {
+                "total":     total,
+                "page":      page,
+                "page_size": self.PAGE_SIZE,
+                "has_next":  end < total,
+            },
+        }, status=status.HTTP_200_OK)
+
+    @action(detail=False, methods=["get"], permission_classes=[permissions.AllowAny])
+    def recent(self, request):
+        """🆕 최근글 — 모든 카테고리 최신순 통합 (홈 화면용).
+
+        사실상 list() 와 결과 동일 (모델 Meta.ordering=['-created_at']).
+        명시적 URL 을 제공해서 프론트가 가상탭 의미로 호출 가능하게 분리.
+        """
+        return self.list(request)
 
     # ─────────────────────────────────────────────────────
     # 상세: 조회수 +1
