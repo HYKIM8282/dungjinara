@@ -1,14 +1,16 @@
 /**
- * pocket_menu.js
+ * pocket_menu.js — 정찰 전용(조회만). 글쓰기는 board.html 에서만.
  * 경로 : static/js/community/pocket_menu.js
  *
- * - 데이터 송수신 : JSON 전용 (form 태그 사용 X)
- * - 통신 : axios 인스턴스 (apiClient) — Content-Type: application/json
+ * - 데이터 송수신 : JSON 전용 (axios)
+ * - 가상탭 3종: recent / hot / bookmarked (backend action 호출)
+ * - 손잡이 클릭 → 좌측 패널 슬라이드 in/out
  *
  * 엔드포인트
- *   GET    /community/posts/                  → 목록
- *   POST   /community/posts/                  → 작성
- *   DELETE /community/posts/<pk>/delete/      → 삭제
+ *   GET    /community/api/posts/recent/        → 최신글
+ *   GET    /community/api/posts/hot/           → 인기글
+ *   GET    /community/api/posts/bookmarked/    → 북마크(로그인 필요)
+ *   DELETE /community/api/posts/<pk>/          → 본인 글 삭제
  */
 (function () {
   "use strict";
@@ -22,7 +24,7 @@
 
   /* ── 1. axios 인스턴스 ─────────────────────────────── */
   if (typeof axios === "undefined") {
-    console.error("[pkt] axios 미로드 — broker1_list.html 의 extra_js 에 axios 가 포함됐는지 확인");
+    console.error("[pkt] axios 미로드 — base.html extra_js 에 axios 가 포함됐는지 확인");
     return;
   }
   var apiClient = axios.create({
@@ -53,33 +55,27 @@
   /* ── 2. DOM 캐시 ──────────────────────────────────── */
   function $(id) { return document.getElementById(id); }
 
-  var handle    = $("pktHandle");
-  var panel     = $("pktPanel");
-  var closeBtn  = $("pktClose");
-  var listEl    = $("pktList");
-  var loadingEl = $("pktLoading");
-  var moreBtn   = $("pktMoreBtn");
-  var writeBtn  = $("pktWriteBtn");
-  var modal     = $("pktModal");
-  var submitBtn = $("pktSubmitBtn");
-  var inputTitle    = $("pktInputTitle");
-  var inputCategory = $("pktInputCategory");
-  var inputContent  = $("pktInputContent");
-  var feedbackEl    = $("pktFeedback");
-  var searchInput   = $("pktSearchInput");
-  var searchBtn     = $("pktSearchBtn");
+  var handle      = $("pktHandle");
+  var panel       = $("pktPanel");
+  var closeBtn    = $("pktClose");
+  var listEl      = $("pktList");
+  var moreBtn     = $("pktMoreBtn");
+  var searchInput = $("pktSearchInput");
+  var searchBtn   = $("pktSearchBtn");
 
   if (!panel || !handle) return;
 
   /* ── 3. 상태 ─────────────────────────────────────── */
+  // 정찰 전용 — virtualTab 3종 (recent/hot/bookmarked).
+  // 글쓰기 제거(2026-05-27) — 메인 5탭/15서브는 board.html 에서만.
   var state = {
-    page:     1,
-    category: "",
-    keyword:  "",
-    loaded:   false,
+    page:       1,
+    virtualTab: "recent",   // 'recent' | 'hot' | 'bookmarked' — 기본 최신글
+    keyword:    "",
+    loaded:     false,
   };
 
-  /* ── 4. 패널 / 모달 열고 닫기 ─────────────────────── */
+  /* ── 4. 패널 열고 닫기 ────────────────────────────── */
   function openPanel() {
     panel.classList.add("is-open");
     panel.setAttribute("aria-hidden", "false");
@@ -97,51 +93,25 @@
     panel.classList.contains("is-open") ? closePanel() : openPanel();
   }
 
-  function openModal() {
-    if (!CFG.isAuthenticated) {
-      alert("로그인 후 글을 작성할 수 있습니다.");
-      window.location.href = "/accounts/login/?next=" + encodeURIComponent(window.location.pathname);
-      return;
-    }
-    if (!modal) return;
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-    if (feedbackEl) { feedbackEl.textContent = ""; feedbackEl.className = "pkt-feedback"; }
-    setTimeout(function () { inputTitle && inputTitle.focus(); }, 50);
-  }
-  function closeModal() {
-    if (!modal) return;
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    if (inputTitle)    inputTitle.value = "";
-    if (inputContent)  inputContent.value = "";
-    if (inputCategory) inputCategory.value = "latest";
-  }
-
   handle.addEventListener("click", togglePanel);
   if (closeBtn) closeBtn.addEventListener("click", closePanel);
-  if (writeBtn) writeBtn.addEventListener("click", openModal);
-  if (modal) {
-    modal.querySelectorAll("[data-pkt-close]").forEach(function (el) {
-      el.addEventListener("click", closeModal);
-    });
-  }
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
-    if (modal && modal.classList.contains("is-open"))      closeModal();
-    else if (panel.classList.contains("is-open"))          closePanel();
+    if (panel.classList.contains("is-open")) closePanel();
   });
 
   /* ── 5. 탭 / 검색 ─────────────────────────────────── */
+  // 가상탭 클릭 — data-virtual 으로 recent/hot/bookmarked 분기
   document.querySelectorAll(".pkt-tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
       document.querySelectorAll(".pkt-tab").forEach(function (t) { t.classList.remove("is-active"); });
       tab.classList.add("is-active");
-      state.category = tab.dataset.category || "";
-      state.page     = 1;
+      state.virtualTab = tab.dataset.virtual || "recent";
+      state.page       = 1;
       fetchPosts(true);
     });
   });
+
   if (searchBtn) {
     searchBtn.addEventListener("click", function () {
       state.keyword = (searchInput && searchInput.value || "").trim();
@@ -167,7 +137,7 @@
     var html = ''
       + '<article class="pkt-post" data-id="' + p.id + '">'
       +   '<header class="pkt-post__head">'
-      +     '<span class="pkt-post__cat">'  + escapeHtml(p.category_display) + ' · ' + escapeHtml(p.author_name) + '</span>'
+      +     '<span class="pkt-post__cat">'  + escapeHtml(p.tab_display || p.category_display || '') + ' · ' + escapeHtml(p.author_name) + '</span>'
       +     '<span class="pkt-post__time">' + escapeHtml(p.time_ago)         + '</span>'
       +   '</header>'
       +   '<h3 class="pkt-post__title">'    + escapeHtml(p.title)            + '</h3>'
@@ -189,8 +159,8 @@
       btn.dataset.bound = "1";
       btn.addEventListener("click", function () {
         if (!confirm("이 글을 삭제할까요?")) return;
-        var pk = this.dataset.id;
-        var url = CFG.deleteUrlBase.replace("/0/", "/" + pk + "/");
+        var pk  = this.dataset.id;
+        var url = CFG.listUrl + pk + "/";
         apiClient.delete(url)
           .then(function () {
             var card = listEl.querySelector('.pkt-post[data-id="' + pk + '"]');
@@ -204,19 +174,29 @@
   }
 
   /* ── 7. 목록 fetch ────────────────────────────────── */
+  // URL 분기:
+  //   - 'recent'     → /community/api/posts/recent/
+  //   - 'hot'        → /community/api/posts/hot/
+  //   - 'bookmarked' → /community/api/posts/bookmarked/  (비로그인은 401 → 안내)
   function fetchPosts(replace) {
+    if (state.virtualTab === "bookmarked" && !CFG.isAuthenticated) {
+      listEl.innerHTML = '<div class="pkt-empty">🔖 북마크는 로그인 후 이용할 수 있습니다.</div>';
+      if (moreBtn) moreBtn.style.display = "none";
+      state.loaded = true;
+      return;
+    }
+
     if (replace) {
       listEl.innerHTML = '<div class="pkt-empty">불러오는 중…</div>';
     }
 
+    var url    = CFG.listUrl + state.virtualTab + "/";
     var params = { page: state.page };
-    if (state.category) params.category = state.category;
 
-    apiClient.get(CFG.listUrl, { params: params })
+    apiClient.get(url, { params: params })
       .then(function (res) {
         var d = res.data || {};
         // PostViewSet 응답 형식: { success, data: [...], meta: { total, page, page_size, has_next } }
-        // 옛 호환(results / has_next) 도 fallback 으로 받음
         var rows    = d.data || d.results || [];
         var hasNext = (d.meta && d.meta.has_next) || d.has_next || false;
 
@@ -231,7 +211,6 @@
         if (replace) {
           listEl.innerHTML = html || '<div class="pkt-empty">등록된 글이 없습니다.</div>';
         } else {
-          // 첫 페이지 placeholder 가 있다면 제거
           var loading = listEl.querySelector(".pkt-empty");
           if (loading) loading.remove();
           listEl.insertAdjacentHTML("beforeend", html);
@@ -251,54 +230,6 @@
     moreBtn.addEventListener("click", function () {
       state.page += 1;
       fetchPosts(false);
-    });
-  }
-
-  /* ── 9. 글 작성 (JSON POST) ───────────────────────── */
-  function setFeedback(msg, type) {
-    if (!feedbackEl) return;
-    feedbackEl.textContent = msg || "";
-    feedbackEl.className   = "pkt-feedback " + (type ? "pkt-feedback--" + type : "");
-  }
-
-  if (submitBtn) {
-    submitBtn.addEventListener("click", function () {
-      var title    = (inputTitle    && inputTitle.value    || "").trim();
-      var content  = (inputContent  && inputContent.value  || "").trim();
-      var category = (inputCategory && inputCategory.value || "latest").trim();
-
-      if (!title)   { setFeedback("제목을 입력해주세요.", "error"); return; }
-      if (!content) { setFeedback("내용을 입력해주세요.", "error"); return; }
-
-      submitBtn.disabled    = true;
-      submitBtn.textContent = "등록 중…";
-      setFeedback("", "");
-
-      // ★ form 태그 없이 — 순수 JSON 바디
-      var payload = { title: title, content: content, category: category };
-
-      apiClient.post(CFG.createUrl, payload)
-        .then(function (res) {
-          var newPost = res.data && res.data.post;
-          if (newPost) {
-            // 새 글이 현재 카테고리 필터와 맞으면 최상단에 즉시 추가
-            if (!state.category || state.category === newPost.category) {
-              // "등록된 글이 없습니다" placeholder 제거
-              var empty = listEl.querySelector(".pkt-empty");
-              if (empty) empty.remove();
-              listEl.insertAdjacentHTML("afterbegin", renderPost(newPost));
-              bindDeleteButtons();
-            }
-          }
-          closeModal();
-        })
-        .catch(function (err) {
-          setFeedback("❌ " + err.message, "error");
-        })
-        .finally(function () {
-          submitBtn.disabled    = false;
-          submitBtn.textContent = "등록";
-        });
     });
   }
 })();

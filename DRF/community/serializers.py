@@ -11,7 +11,7 @@ from .constants import (
     TAB_TO_SUBS,
     TITLE_MAX_LENGTH,
 )
-from .models import Post
+from .models import Post, PostBookmark
 
 
 class PostSerializer(serializers.ModelSerializer):
@@ -34,6 +34,10 @@ class PostSerializer(serializers.ModelSerializer):
     images              = ImageSerializer(many=True, read_only=True)
     # ★ 리본(GFK) — 글에 붙은 색상 리본. 응답 전용 (생성은 Admin/AI 태스크에서).
     ribbons             = serializers.SerializerMethodField()
+    # 로그인 사용자가 이 글을 북마크 했는지 — 프론트에서 🔖 활성/비활성 토글에 사용
+    is_bookmarked       = serializers.SerializerMethodField()
+    # 작성 후 24시간 내 글에 NEW 뱃지 — 프론트에서 작은 빨간 표시
+    is_new              = serializers.SerializerMethodField()
 
     class Meta:
         model  = Post
@@ -60,6 +64,8 @@ class PostSerializer(serializers.ModelSerializer):
             "time_ago",
             "images",
             "ribbons",
+            "is_bookmarked",
+            "is_new",
         ]
         read_only_fields = [
             "author",
@@ -85,6 +91,19 @@ class PostSerializer(serializers.ModelSerializer):
         ct = ContentType.objects.get_for_model(Post)
         qs = Ribbon.objects.filter(content_type=ct, object_id=obj.id)
         return RibbonSerializer(qs, many=True, context=self.context).data
+
+    def get_is_bookmarked(self, obj):
+        # 비로그인은 무조건 False — 프론트에선 클릭 시 로그인 페이지로 안내
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        return PostBookmark.objects.filter(post=obj, user=request.user).exists()
+
+    def get_is_new(self, obj):
+        # 작성 후 24시간 이내 글에 NEW 뱃지 — 한국시간 기준 timezone-aware 비교
+        from datetime import timedelta
+        from django.utils import timezone
+        return obj.created_at >= timezone.now() - timedelta(hours=24)
 
     # ─── 단일 필드 검증 ───
 

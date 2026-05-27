@@ -1,7 +1,10 @@
+from datetime import timedelta
+
 from django.contrib.contenttypes.models import ContentType
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.shortcuts import render
+from django.utils import timezone
 
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
@@ -11,7 +14,7 @@ from rest_framework.response import Response
 from interactions.models import Image
 from interactions.serializers import ImageSerializer
 
-from .models import Post, PostLike
+from .models import Post, PostLike, PostBookmark, PostView
 from .serializers import PostSerializer
 
 
@@ -49,7 +52,11 @@ class PostViewSet(viewsets.ModelViewSet):
     # 권한: 읽기는 누구나, 쓰기는 로그인 필요
     # ─────────────────────────────────────────────────────
     def get_permissions(self):
-        if self.action in ("list", "retrieve"):
+        # 누구나 읽기 가능: 목록/상세/가상탭(hot=인기, recent=최신).
+        # 로그인 필요: bookmarked(본인 북마크), 작성/수정/삭제/like/bookmark/이미지 등.
+        # ⚠️ get_permissions 가 override 되면 @action(permission_classes=...) 데코레이터가
+        # 무시되므로 여기에 action 이름을 명시해야 한다.
+        if self.action in ("list", "retrieve", "hot", "recent"):
             return [permissions.AllowAny()]
         return [permissions.IsAuthenticated()]
 
@@ -87,7 +94,9 @@ class PostViewSet(viewsets.ModelViewSet):
 
         return Response({
             "success": True,
-            "data": PostSerializer(items, many=True).data,
+            # context 필수 — PostSerializer.get_is_bookmarked() 가 request.user 참조.
+            # 누락 시 새로고침마다 모든 글이 is_bookmarked=False 로 보여 북마크 표시가 사라진다.
+            "data": PostSerializer(items, many=True, context={"request": request}).data,
             "meta": {
                 "total":     total,
                 "page":      page,
@@ -104,18 +113,16 @@ class PostViewSet(viewsets.ModelViewSet):
     # ─────────────────────────────────────────────────────
     @action(detail=False, methods=["get"], permission_classes=[permissions.AllowAny])
     def hot(self, request):
-        """🔥 인기글 — 좋아요·조회수 가중치 정렬 (전 카테고리 통합)."""
+        """🔥 인기글 — 좋아요+조회수 합이 50 이상인 글만, 합계 내림차순."""
         try:
             page = max(int(request.query_params.get("page", 1)), 1)
         except (TypeError, ValueError):
             page = 1
 
-        # 인기 점수 = 좋아요 × 3 + 조회수
-        # 좋아요는 행동 비용이 더 큼 → 가중치 높임.
-        # 가중치 튜닝은 향후 PostScore 모델로 이관 예정 (project_community_policy_board.md Q1).
+        # 인기 점수 = 좋아요 + 조회수, 50 이상만 인기글로 분류
         qs = self.get_queryset().annotate(
-            popularity=F("like_count") * 3 + F("view_count")
-        ).order_by("-popularity", "-created_at")
+            popularity=F("like_count") + F("view_count")
+        ).filter(popularity__gte=50).order_by("-popularity", "-created_at")
 
         total = qs.count()
         start = (page - 1) * self.PAGE_SIZE
@@ -124,7 +131,7 @@ class PostViewSet(viewsets.ModelViewSet):
 
         return Response({
             "success": True,
-            "data": PostSerializer(items, many=True).data,
+            "data": PostSerializer(items, many=True, context={"request": request}).data,
             "meta": {
                 "total":     total,
                 "page":      page,
@@ -135,22 +142,70 @@ class PostViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["get"], permission_classes=[permissions.AllowAny])
     def recent(self, request):
-        """🆕 최근글 — 모든 카테고리 최신순 통합 (홈 화면용).
+        """🆕 최신글 — 최근 7일 이내 작성된 글만 최신순으로."""
+        try:
+            page = max(int(request.query_params.get("page", 1)), 1)
+        except (TypeError, ValueError):
+            page = 1
 
-        사실상 list() 와 결과 동일 (모델 Meta.ordering=['-created_at']).
-        명시적 URL 을 제공해서 프론트가 가상탭 의미로 호출 가능하게 분리.
-        """
-        return self.list(request)
+        # 7일 컷오프 — timezone-aware 비교 (settings.USE_TZ=True 기준)
+        cutoff = timezone.now() - timedelta(days=7)
+        qs = self.get_queryset().filter(created_at__gte=cutoff).order_by("-created_at")
+
+        total = qs.count()
+        start = (page - 1) * self.PAGE_SIZE
+        end   = start + self.PAGE_SIZE
+        items = qs[start:end]
+
+        return Response({
+            "success": True,
+            "data": PostSerializer(items, many=True, context={"request": request}).data,
+            "meta": {
+                "total":     total,
+                "page":      page,
+                "page_size": self.PAGE_SIZE,
+                "has_next":  end < total,
+            },
+        }, status=status.HTTP_200_OK)
 
     # ─────────────────────────────────────────────────────
-    # 상세: 조회수 +1
+    # 상세: 조회수 +1 — 단, 24시간 윈도우 내 중복 방문은 카운트 안 함
+    # ─────────────────────────────────────────────────────
+    # 식별 정책:
+    #   - 로그인: PostView.user 외래키
+    #   - 익명:   PostView.session_key (Django 세션 — 없으면 즉석 생성)
+    # 24시간 윈도우: 같은 식별자의 24h 이내 PostView 기록이 있으면 카운트 스킵.
+    # 24h 후 재방문은 새 카운트(트래픽 통계 의미 유지).
     # ─────────────────────────────────────────────────────
     def retrieve(self, request, *args, **kwargs):
         post = self.get_object()
-        Post.objects.filter(pk=post.pk).update(view_count=F("view_count") + 1)
+        cutoff = timezone.now() - timedelta(hours=24)
+
+        # 식별자 분기
+        if request.user.is_authenticated:
+            already_viewed = PostView.objects.filter(
+                post=post, user=request.user, created_at__gte=cutoff
+            ).exists()
+            view_log_kwargs = {"post": post, "user": request.user}
+        else:
+            # 익명 — 세션 키가 없으면 강제 생성(쿠키 셋팅)
+            if not request.session.session_key:
+                request.session.save()
+            sk = request.session.session_key
+            already_viewed = PostView.objects.filter(
+                post=post, session_key=sk, created_at__gte=cutoff
+            ).exists()
+            view_log_kwargs = {"post": post, "session_key": sk}
+
+        # 첫 조회(24h 윈도우 외)만 카운트 +1 + 로그 기록
+        if not already_viewed:
+            PostView.objects.create(**view_log_kwargs)
+            Post.objects.filter(pk=post.pk).update(view_count=F("view_count") + 1)
+
         post.refresh_from_db()
         return Response(
-            {"success": True, "data": PostSerializer(post).data},
+            # context — is_bookmarked 정확히 응답하려면 필수
+            {"success": True, "data": PostSerializer(post, context={"request": request}).data},
             status=status.HTTP_200_OK,
         )
 
@@ -166,7 +221,7 @@ class PostViewSet(viewsets.ModelViewSet):
             )
         post = serializer.save(author=request.user)
         return Response(
-            {"success": True, "data": PostSerializer(post).data},
+            {"success": True, "data": PostSerializer(post, context={"request": request}).data},
             status=status.HTTP_201_CREATED,
         )
 
@@ -255,6 +310,55 @@ class PostViewSet(viewsets.ModelViewSet):
             {"success": True, "data": {"like_count": post.like_count, "liked": liked}},
             status=status.HTTP_200_OK,
         )
+
+    # ─────────────────────────────────────────────────────
+    # 북마크 토글 — 1인 1글 1북마크
+    #   POST /community/api/posts/<pk>/bookmark/
+    # 동작: 없으면 추가, 있으면 삭제 (toggle). PostLike 와 동일 패턴.
+    # ─────────────────────────────────────────────────────
+    @action(detail=True, methods=["post"], permission_classes=[permissions.IsAuthenticated])
+    def bookmark(self, request, pk=None):
+        post = self.get_object()
+        user = request.user
+
+        # unique_together(post, user) 위반 시 IntegrityError → toggle 해제
+        try:
+            with transaction.atomic():
+                PostBookmark.objects.create(post=post, user=user)
+            bookmarked = True
+        except IntegrityError:
+            with transaction.atomic():
+                PostBookmark.objects.filter(post=post, user=user).delete()
+            bookmarked = False
+
+        return Response(
+            {"success": True, "data": {"bookmarked": bookmarked}},
+            status=status.HTTP_200_OK,
+        )
+
+    # ─────────────────────────────────────────────────────
+    # 북마크 목록 — 로그인 사용자가 저장한 글들 (최근 저장순)
+    #   GET /community/api/posts/bookmarked/
+    # 사용처: pocket_menu.html '🔖 북마크' 가상탭
+    # ─────────────────────────────────────────────────────
+    @action(detail=False, methods=["get"], permission_classes=[permissions.IsAuthenticated])
+    def bookmarked(self, request):
+        # PostBookmark.Meta.ordering = ["-created_at"] 가 저장순 정렬 보장
+        post_ids = PostBookmark.objects.filter(user=request.user).values_list("post_id", flat=True)
+        qs = self.get_queryset().filter(pk__in=list(post_ids))
+        # 저장순 유지 — Case/When 으로 post_ids 순서 그대로
+        from django.db.models import Case, When, IntegerField
+        ordered_ids = list(PostBookmark.objects.filter(user=request.user).values_list("post_id", flat=True))
+        if ordered_ids:
+            preserved = Case(*[When(pk=pk, then=pos) for pos, pk in enumerate(ordered_ids)], output_field=IntegerField())
+            qs = qs.annotate(_ord=preserved).order_by("_ord")
+
+        page = self.paginate_queryset(qs)
+        if page is not None:
+            ser = self.get_serializer(page, many=True)
+            return self.get_paginated_response(ser.data)
+        ser = self.get_serializer(qs, many=True)
+        return Response({"success": True, "data": ser.data})
 
     # ─────────────────────────────────────────────────────
     # 이미지 업로드 — 게시글에 사진 첨부 (다중 가능)

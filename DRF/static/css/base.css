@@ -1,40 +1,53 @@
 /* ================================================================
    base.css — 전역 디자인 토큰 & 공통 컴포넌트
-   테마: 클래식 네이비 + 베이지 + 골드 (40-60대 타겟, 격조 있는 부동산)
-   레퍼런스: SM 오디션 사이트의 큰 명조체 타이포그래피 + 부드러운 인터랙션
+   테마: 찐노랑(#FFAD00) + 검정 — 2026-05-28 리브랜드.
+   기존 네이비·골드 시리즈는 유지하되 semantic alias 만 노랑·검정으로 재매핑.
+   효과: 변수 참조 코드는 자동 반영, hard-coded hex 는 별도 갱신.
    ================================================================ */
 
 @import url('accounts/login.css');
 @import url('accounts/signup.css');
 
 :root {
-  /* ── Navy (주 색상, 헤더/푸터/강조 배경) ── */
+  /* ── 🟡 Yellow (메인 브랜드 컬러 #FFAD00 기준) ── */
+  --yellow:        #FFAD00;  /* 메인 찐노랑 — 강조·CTA */
+  --yellow-deep:   #CC8A00;  /* 호버·진한 강조 */
+  --yellow-soft:   #FFC34D;  /* 라이트, 라인 */
+  --yellow-pale:   #FFEAB8;  /* 배경 박스 */
+  --yellow-faint:  #FFF7E0;  /* 페이지 배경 톤 */
+
+  /* ── ⚫ Black (텍스트·헤더·푸터·강조 배경) ── */
+  --black:         #1A1A1A;  /* 메인 검정 */
+  --black-soft:    #2C2C2C;
+  --black-light:   #404040;
+
+  /* ── Navy (기존 유지 — 점진 폐기 예정) ── */
   --navy-950: #0B1628;
-  --navy-900: #1A2A44;  /* 메인 딥네이비 */
-  --navy-800: #243B5E;
-  --navy-700: #2E4A75;
-  --navy-500: #3A5A8C;
-  --navy-400: #5B7BAB;
+  --navy-900: #1A1A1A;  /* ★ 검정으로 재매핑 (네이비 → 블랙) */
+  --navy-800: #2C2C2C;
+  --navy-700: #404040;
+  --navy-500: #595959;
+  --navy-400: #757575;
   --navy-300: #8AA3C6;
   --navy-200: #B8C8DE;
   --navy-100: #DCE4EF;
   --navy-50:  #EEF2F8;
 
-  /* ── Gold / Amber (포인트, 액션, 강조 라인) ── */
-  --amber:      #B8924A;  /* 진한 골드 */
-  --amber-lt:   #C9A961;  /* 메인 골드 */
-  --amber-pale: #EBE3CF;
-  --gold:       #C9A961;
-  --gold-deep:  #8B6F37;
+  /* ── Gold / Amber (★ 노랑으로 재매핑) ── */
+  --amber:      var(--yellow-deep);
+  --amber-lt:   var(--yellow);
+  --amber-pale: var(--yellow-pale);
+  --gold:       var(--yellow);       /* 기존 --gold 참조 코드가 자동으로 노랑 */
+  --gold-deep:  var(--yellow-deep);
 
-  /* ── Beige / Ivory (배경, 카드) ── */
-  --beige:      #F5EFE6;  /* 메인 베이지 */
-  --beige-deep: #EAE0D0;
-  --ivory:      #FAF6EF;  /* 페이지 배경 */
-  --cream:      #FAF4E8;
-  --paper:      #FDFBF6;  /* 카드 배경 */
-  --brown:      #8B7355;  /* 명조 구분선 */
-  --brown-soft: #B8A582;
+  /* ── Beige / Ivory (배경, 카드) — 노랑 톤으로 살짝 조정 ── */
+  --beige:      #FFF7E0;  /* 메인 — 노랑 faint */
+  --beige-deep: #FFEAB8;
+  --ivory:      #FFFCF3;  /* 페이지 배경 — 거의 흰색 */
+  --cream:      #FFF9EA;
+  --paper:      #FFFFFF;  /* 카드 배경 — 순백 */
+  --brown:      var(--yellow-deep);
+  --brown-soft: var(--yellow-soft);
 
   /* ── Semantic ── */
   --green:      #4A7C59;
@@ -42,8 +55,8 @@
   --red:        #8B3A3A;
   --red-pale:   #EBD4D4;
 
-  /* ── Slate (중립 텍스트) ── */
-  --slate-900: #1F1F1F;
+  /* ── Slate (중립 텍스트) — 검정 강화 ── */
+  --slate-900: #1A1A1A;  /* ★ 메인 검정 */
   --slate-800: #2C2C2C;
   --slate-700: #404040;
   --slate-600: #595959;
@@ -63,10 +76,10 @@
   --bg-page:        var(--ivory);
   --bg-white:       var(--paper);
 
-  /* ── Typography ── */
-  --ff-sans:    "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
-  --ff-serif:   "Nanum Myeongjo", Georgia, serif;
-  --ff-display: "Nanum Myeongjo", Georgia, serif;  /* 큰 헤딩용 명조 */
+  /* ── Typography (★ Noto Sans KR 우선) ── */
+  --ff-sans:    "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  --ff-serif:   "Noto Sans KR", sans-serif;  /* 명조 폐기 → 산세리프로 통일 */
+  --ff-display: "Noto Sans KR", sans-serif;  /* 큰 헤딩도 산세리프 */
 
   /* ── Border Radius (너무 둥글지 않게, 클래식 느낌) ── */
   --radius-sm: 4px;
@@ -74,11 +87,12 @@
   --radius-lg: 10px;
   --radius-xl: 14px;
 
-  /* ── Shadows (차분하게) ── */
-  --shadow-xs:    0 1px 2px  rgba(26, 42, 68, .06);
-  --shadow-card:  0 4px 18px rgba(26, 42, 68, .08);
-  --shadow-hover: 0 10px 30px rgba(26, 42, 68, .14);
-  --shadow-deep:  0 18px 50px rgba(26, 42, 68, .22);
+  /* ── Shadows (★ 검정 기반으로 진하게) ── */
+  --shadow-xs:    0 1px 2px  rgba(0, 0, 0, .08);
+  --shadow-card:  0 4px 18px rgba(0, 0, 0, .10);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, .18);
+  --shadow-deep:  0 20px 50px rgba(0, 0, 0, .25);
+  --shadow-yellow: 0 8px 24px rgba(255, 173, 0, .35);  /* 노랑 글로우 — 호버 강조용 */
 
   /* ── Transition ── */
   --transition:      .25s cubic-bezier(.4, 0, .2, 1);
@@ -220,11 +234,11 @@ body {
   text-decoration: none;
 }
 .btn-gold:hover {
-  background: var(--navy-900);
-  color: var(--gold);
-  border-color: var(--navy-900);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-card);
+  background: var(--black);
+  color: var(--yellow);
+  border-color: var(--black);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-yellow);
 }
 
 .btn-ghost {
@@ -244,8 +258,10 @@ body {
   text-decoration: none;
 }
 .btn-ghost:hover {
-  background: var(--navy-900);
-  color: var(--gold);
+  background: var(--black);
+  color: var(--yellow);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
 }
 
 
@@ -273,12 +289,60 @@ body {
 }
 
 
-/* ── 스크롤바 (Webkit) ────────────────── */
+/* ── 스크롤바 (Webkit) — 노랑 톤 ────────── */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: var(--beige); }
+::-webkit-scrollbar-track { background: var(--yellow-faint); }
 ::-webkit-scrollbar-thumb {
-  background: var(--brown-soft);
+  background: var(--yellow-soft);
   border-radius: 5px;
-  border: 2px solid var(--beige);
+  border: 2px solid var(--yellow-faint);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--brown); }
+::-webkit-scrollbar-thumb:hover { background: var(--yellow); }
+
+
+/* ── 호버 lift 공통 유틸 (2단계 카드/버튼/표 행에 적용 예정) ── */
+.hover-lift {
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* 노랑 글로우 호버 — 강조 요소용 */
+.hover-glow {
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+.hover-glow:hover {
+  box-shadow: var(--shadow-yellow);
+  transform: translateY(-2px);
+}
+
+
+/* ── 툴팁 유틸 (2단계 적용 예정) ── */
+/* [data-tip="설명"] 속성을 가진 요소에 호버 시 작은 검정 툴팁 표시 */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 10px;
+  background: var(--black);
+  color: var(--yellow);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s, transform .2s;
+  z-index: 9999;
+}
+[data-tip]:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

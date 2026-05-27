@@ -141,3 +141,79 @@ class PostLike(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.post_id}"
+
+
+class PostBookmark(models.Model):
+    """글 북마크 — 1인 1회 제한. PostLike 패턴 그대로 차용."""
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+        verbose_name="게시글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="post_bookmarks",
+        verbose_name="사용자",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="저장일")
+
+    class Meta:
+        db_table        = "community_post_bookmark"
+        unique_together = [("post", "user")]  # ★ 1인 1북마크
+        ordering        = ["-created_at"]     # 최근 저장 순 — bookmarked list 에서 활용
+        verbose_name        = "글 북마크"
+        verbose_name_plural = "글 북마크 목록"
+
+    def __str__(self):
+        return f"{self.user} 🔖 {self.post_id}"
+
+
+class PostView(models.Model):
+    """글 조회 기록 — 중복 카운트 차단용.
+
+    식별 방식:
+      - 로그인 사용자: user 외래키
+      - 익명 사용자: Django 세션 키 (request.session.session_key)
+
+    24시간 윈도우 정책: 같은 식별자가 24시간 안에 같은 글을 재방문해도 view_count +1 안 함.
+    24시간 후 재방문은 신규 카운트(트래픽 통계 의미 유지).
+    """
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="view_logs",
+        verbose_name="게시글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="post_views",
+        null=True,
+        blank=True,
+        verbose_name="로그인 사용자",
+    )
+    session_key = models.CharField(
+        max_length=40,
+        blank=True,
+        default="",
+        verbose_name="익명 세션 키",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="조회일")
+
+    class Meta:
+        db_table = "community_post_view"
+        # 24시간 윈도우 조회 최적화 — (post, user|session_key, 시간) 조합 인덱스
+        indexes = [
+            models.Index(fields=["post", "user", "-created_at"]),
+            models.Index(fields=["post", "session_key", "-created_at"]),
+        ]
+        verbose_name        = "글 조회 기록"
+        verbose_name_plural = "글 조회 기록 목록"
+
+    def __str__(self):
+        who = self.user.username if self.user_id else f"anon({self.session_key[:6]})"
+        return f"{who} → 글#{self.post_id}"
