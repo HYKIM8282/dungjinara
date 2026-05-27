@@ -1,10 +1,9 @@
 {# interactions/templates/interactions/review_section.html
-   broker_detail 등에서 include되는 인라인 댓글 섹션
-   별점 폐기(2026-05-26) — 50자 댓글 + 신뢰도는 AgentRibbon 으로 표시.
+broker_detail 등에서 include되는 인라인 댓글 섹션
+별점 폐기(2026-05-26) — 50자 댓글 + 신뢰도는 AgentRibbon 으로 표시.
 #}
-{% load static %}
 
-<link rel="stylesheet" href="{% static 'css/interactions/review_form.css' %}">
+{% load static %}
 
 <section class="ix-section">
 
@@ -25,7 +24,9 @@
       </div>
       <div class="ix-actions">
         <button type="submit" class="ix-btn ix-btn--primary">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
           등록
         </button>
       </div>
@@ -44,10 +45,8 @@
 
       {% if review.author == request.user %}
       <div class="ix-rv__del">
-        <form method="post"
-              action="{% url 'interactions:review_delete' review.pk %}"
-              onsubmit="return confirm('삭제하시겠습니까?');"
-              style="display:inline;">
+        <form method="post" action="{% url 'interactions:review_delete' review.pk %}"
+          onsubmit="return confirm('삭제하시겠습니까?');" style="display:inline;">
           {% csrf_token %}
           <button type="submit">삭제</button>
         </form>
