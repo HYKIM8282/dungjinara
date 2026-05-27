@@ -535,9 +535,7 @@ main.container:has(.gw-root) {
 
 /* 펜슬 느낌 커스텀 커서: 빨강 점 + 따라오는 링
    (gateway_fx.js가 body에 .gw-cursor-on을 붙이면 활성화) */
-body.gw-cursor-on,
-body.gw-cursor-on a,
-body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨김 */
+/* 기본 마우스 커서는 항상 보이게 유지 (펜슬 궤적만 위에 얹음) */
 
 .gw-cursor-dot,
 .gw-cursor-ring {

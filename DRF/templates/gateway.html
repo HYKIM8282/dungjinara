@@ -10,6 +10,9 @@
 {% block content %}
 <div class="gw-root">
 
+  <!-- 필름 그레인 질감 (gateway_fx.js가 노이즈를 그림) -->
+  <canvas class="gw-grain" id="gwGrain" aria-hidden="true"></canvas>
+
   <!-- DFY풍 다크 인트로 로딩 화면 (gateway_fx.js가 1회 노출 후 위로 슬라이드 아웃) -->
   <div class="gw-intro" id="gwIntro">
     <div class="gw-intro__inner">
@@ -52,6 +55,9 @@
 
     <div class="gw-hero__inner">
 
+     <div class="gw-hero__top">
+      <div class="gw-hero__lead">
+
       <div class="gw-hero__eyebrow reveal">
         <span class="gw-eyebrow__line"></span>
         <span class="gw-eyebrow__text">SEOUL · REAL ESTATE · TRUST © 2K26</span>
@@ -68,6 +74,21 @@
         국토교통부 · V-World 공공데이터로 검증된 서울 25개 자치구의 부동산 정보,<br>
         그리고 이웃들이 직접 남긴 정직한 후기와 소통.
       </p>
+
+      </div><!-- /.gw-hero__lead -->
+
+      <!-- 히어로 미디어 프리뷰 패널 (임시 샘플 영상 — 추후 자체 영상으로 교체) -->
+      <div class="gw-hero__media reveal reveal-delay-2">
+        <span class="gw-hero__media-cap">A LITTLE PREVIEW OF WHAT WE DO</span>
+        <div class="gw-hero__media-frame">
+          <video class="gw-hero__video" autoplay muted loop playsinline preload="metadata">
+            <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">
+          </video>
+          <span class="gw-hero__play">PLAY<br>VIDEO</span>
+        </div>
+      </div>
+
+     </div><!-- /.gw-hero__top -->
 
 
       <div class="gw-choice reveal reveal-delay-3">

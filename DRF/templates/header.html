@@ -1,65 +1,35 @@
 {% load static %}
+<!-- ================================================================
+     header.html — 단일 DFY풍 상단 바 (크림 + 먹색 + 빨강)
+     · 좌: 워드마크 로고
+     · 중: 대문자 트래킹 네비 (활성 표시 block 유지)
+     · 우: 메타 라벨 + 로그인/로그아웃
+     ================================================================ -->
 <header class="main-header">
   <div class="mh-inner">
 
-    <!-- 브랜드 -->
-    <a href="/" class="mh-brand">
-      <span class="mh-brand__icon">🏠</span>
-      <span class="mh-brand__text">
-        <span class="mh-brand__name">부동산신뢰</span>
-        <span class="mh-brand__sub">서울 부동산 중개업 정보</span>
-      </span>
-    </a>
+    <!-- 브랜드 워드마크 -->
+    <a href="/" class="mh-brand">부동산신뢰<sup>®</sup></a>
 
-    <!-- 우측 인증 영역 -->
+    <!-- 메인 네비게이션 (활성 표시용 block 유지) -->
+    <nav class="mh-nav">
+      <a href="{% url 'brokers:dashboard' %}" class="mh-nav__link {% block nav_home %}{% endblock %}">홈<span>HOME</span></a>
+      <a href="{% url 'brokers:broker1_list' %}" class="mh-nav__link {% block nav_brokers %}{% endblock %}">중개사무소<span>OFFICE</span></a>
+      <a href="{% url 'brokers:broker2_list' %}" class="mh-nav__link {% block nav_agents %}{% endblock %}">중개사<span>AGENT</span></a>
+      <a href="{% url 'community:board' %}" class="mh-nav__link {% block nav_community %}{% endblock %}">커뮤니티<span>COMMUNITY</span></a>
+    </nav>
+
+    <!-- 우측: 메타 + 인증 -->
     <div class="mh-auth">
+      <span class="mh-meta">SEOUL · © 2K26</span>
       {% if user.is_authenticated %}
-        <span class="mh-auth__user">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          {{ user.username }}
-        </span>
+        <span class="mh-auth__user">{{ user.username }}</span>
         <button type="button" class="mh-auth__btn mh-auth__btn--logout" onclick="jwtLogout()">로그아웃</button>
         <script src="{% static 'js/accounts/logout.js' %}"></script>
       {% else %}
-        <a href="{% url 'accounts:login' %}" class="mh-auth__btn mh-auth__btn--login">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-          로그인
-        </a>
+        <a href="{% url 'accounts:login' %}" class="mh-auth__btn mh-auth__btn--login">로그인</a>
       {% endif %}
     </div>
 
   </div>
 </header>
-
-
-<nav class="sub-nav">
-  <div class="sn-inner">
-
-    <a href="{% url 'brokers:dashboard'%}" class="sn-link {% block nav_home %}{% endblock %}">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
-      홈
-    </a>
-
-    <span class="sn-sep"></span>
-
-    <a href="{% url 'brokers:broker1_list' %}" class="sn-link {% block nav_brokers %}{% endblock %}">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2M8 7V5a2 2 0 00-4 0v2"/></svg>
-      부동산 중개업사무소
-    </a>
-
-    <span class="sn-sep"></span>
-
-    <a href="{% url 'brokers:broker2_list' %}" class="sn-link {% block nav_agents %}{% endblock %}">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-      부동산 중개사
-    </a>
-
-    <span class="sn-sep"></span>
-
-    <a href="{% url 'community:board' %}" class="sn-link {% block nav_community %}{% endblock %}">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
-      커뮤니티 게시판
-    </a>
-
-  </div>
-</nav>

@@ -72,17 +72,7 @@
   function initCursor() {
     if (!canHover) return;
 
-    document.body.classList.add("gw-cursor-on");
-
-    // 점 + 링 (DOM)
-    var dot = document.createElement("div");
-    var ring = document.createElement("div");
-    dot.className = "gw-cursor-dot";
-    ring.className = "gw-cursor-ring";
-    document.body.appendChild(dot);
-    document.body.appendChild(ring);
-
-    // 펜슬 궤적 (SVG polyline)
+    // 펜슬 궤적만 (기본 마우스 커서는 그대로 보이게 둠)
     var NS = "http://www.w3.org/2000/svg";
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "gw-cursor-trail");
@@ -90,53 +80,28 @@
     svg.appendChild(poly);
     document.body.appendChild(svg);
 
-    var mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
     var trail = [];                 // {x, y, t}
     var LIFE = 850;                 // 궤적이 남아있는 시간(ms)
 
     document.addEventListener("mousemove", function (e) {
-      mouseX = e.clientX; mouseY = e.clientY;
-      dot.style.left = mouseX + "px";
-      dot.style.top = mouseY + "px";
-      trail.push({ x: mouseX, y: mouseY, t: performance.now() });
+      trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     });
 
     function loop() {
-      // 링: 부드럽게 지연 추적
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      ring.style.left = ringX + "px";
-      ring.style.top = ringY + "px";
-
-      // 궤적: 오래된 점 제거 → 멈추면 선이 짧아지다 사라짐(펜슬 느낌)
+      // 오래된 점 제거 → 멈추면 선이 짧아지다 사라짐(펜슬 느낌)
       var now = performance.now();
       while (trail.length && now - trail[0].t > LIFE) trail.shift();
       poly.setAttribute(
         "points",
         trail.length > 1 ? trail.map(function (p) { return p.x + "," + p.y; }).join(" ") : ""
       );
-
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
 
+    // 링크/카드 위에서 호버음
     document.querySelectorAll("a, button, .gw-card, .gw-cta__btn").forEach(function (el) {
-      el.addEventListener("mouseenter", function () {
-        ring.classList.add("is-hover");
-        dot.classList.add("is-hover");
-        Sound.hover();
-      });
-      el.addEventListener("mouseleave", function () {
-        ring.classList.remove("is-hover");
-        dot.classList.remove("is-hover");
-      });
-    });
-
-    document.addEventListener("mouseleave", function () {
-      dot.style.opacity = "0"; ring.style.opacity = "0";
-    });
-    document.addEventListener("mouseenter", function () {
-      dot.style.opacity = "1"; ring.style.opacity = "1";
+      el.addEventListener("mouseenter", function () { Sound.hover(); });
     });
   }
 
