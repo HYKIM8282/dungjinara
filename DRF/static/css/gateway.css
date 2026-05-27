@@ -19,7 +19,7 @@
   --gw-line:     rgba(22, 21, 15, .14);  /* 얇은 구분선 */
   --gw-red:      #E5341E;   /* 유일한 포인트 컬러 (DFY 빨강) */
   --gw-red-2:    #C42912;   /* 빨강 호버(더 진하게) */
-  --gw-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --gw-sans: "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
 
   width: 100vw;
   position: relative;
@@ -94,7 +94,7 @@ main.container:has(.gw-root) {
 /* 초대형 산세리프 타이틀 (DFY 핵심) */
 .gw-hero__title {
   font-family: var(--gw-sans);
-  font-weight: 800;
+  font-weight: 900;
   text-align: left;
   margin: 0 0 28px;
   letter-spacing: -.045em;
@@ -313,13 +313,13 @@ main.container:has(.gw-root) {
 }
 .gw-section__title {
   font-family: var(--gw-sans);
-  font-size: clamp(30px, 4vw, 60px);
-  font-weight: 800;
+  font-size: clamp(32px, 4.6vw, 72px);
+  font-weight: 900;
   color: var(--gw-ink);
   letter-spacing: -.04em;
-  line-height: 1.1;
+  line-height: 1.08;
   margin: 0;
-  max-width: 980px;
+  max-width: 1040px;
 }
 .gw-section__title em { font-style: italic; color: var(--gw-red); }
 .gw-section__title--light { color: var(--gw-cream); }
@@ -344,8 +344,8 @@ main.container:has(.gw-root) {
 .gw-value__card:hover { background: var(--gw-cream-2); }
 .gw-value__num {
   font-family: var(--gw-sans);
-  font-size: 44px;
-  font-weight: 800;
+  font-size: 60px;
+  font-weight: 900;
   color: var(--gw-ink);
   margin-bottom: 24px;
   letter-spacing: -.04em;
@@ -555,17 +555,33 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
 }
 .gw-cursor-ring {
   width: 34px; height: 34px;
-  border: 1.5px solid #FFFFFF;
-  mix-blend-mode: difference;           /* 밝은/어두운 배경 모두에서 또렷 */
+  border: 1.5px solid var(--gw-red);    /* 파란 끼 제거 → 빨강 링 */
   transition: width .25s ease, height .25s ease, transform .12s ease;
 }
 /* 링크·카드 위에서 커서 확대 */
 .gw-cursor-ring.is-hover { width: 58px; height: 58px; }
 .gw-cursor-dot.is-hover  { width: 4px;  height: 4px;  }
 
+/* 펜슬 궤적 선 (SVG) */
+.gw-cursor-trail {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 9998;
+}
+.gw-cursor-trail polyline {
+  fill: none;
+  stroke: var(--gw-red);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .9;
+}
+
 /* 터치 기기에선 커스텀 커서 숨김 */
 @media (hover: none), (max-width: 860px) {
-  .gw-cursor-dot, .gw-cursor-ring { display: none; }
+  .gw-cursor-dot, .gw-cursor-ring, .gw-cursor-trail { display: none; }
 }
 
 /* 다크 인트로 로딩 화면 (1회 노출 후 위로 슬라이드 아웃) */
@@ -744,4 +760,86 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
 @keyframes gwEq {
   0%, 100% { height: 4px; }
   50%      { height: 14px; }
+}
+
+
+/* ================================================================
+   9. 필름 그레인 질감 (전체 화면 오버레이)
+   z-index: 콘텐츠 위 / 커서·커튼·인트로·사운드 아래
+   ================================================================ */
+.gw-grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 7000;
+  opacity: .06;                 /* 강도: .04(은은) ~ .12(거침) */
+  mix-blend-mode: multiply;     /* 크림 배경 위에서 필름 grain 느낌 */
+}
+@media (hover: none), (max-width: 860px) {
+  .gw-grain { opacity: .045; }  /* 모바일은 약하게 */
+}
+
+
+/* ================================================================
+   10. 히어로 2단 레이아웃 + 프리뷰 영상 패널 (DFY)
+   ================================================================ */
+.gw-hero__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 30vw, 420px);
+  gap: 48px;
+  align-items: end;
+  margin-bottom: 52px;
+}
+.gw-hero__lead { min-width: 0; }
+/* 2단이 되며 desc 하단 여백 제거 (간격 중복 방지) */
+.gw-hero__lead .gw-hero__desc { margin-bottom: 0; }
+
+.gw-hero__media { position: relative; }
+.gw-hero__media-cap {
+  display: block;
+  font-family: var(--gw-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gw-ink-soft);
+  margin-bottom: 12px;
+}
+.gw-hero__media-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--gw-ink);
+  background: var(--gw-ink);   /* 영상 미로딩 시 먹색 폴백 */
+}
+.gw-hero__video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gw-hero__play {
+  position: absolute;
+  left: 18px; bottom: 18px;
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--gw-red);
+  color: #FFFFFF;
+  font-family: var(--gw-sans);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: .1em;
+  pointer-events: none;
+}
+@media (max-width: 960px) {
+  .gw-hero__top { grid-template-columns: 1fr; gap: 28px; margin-bottom: 36px; }
+  .gw-hero__media-frame { aspect-ratio: 16 / 10; }
+  .gw-hero__play { width: 68px; height: 68px; font-size: 11px; }
 }

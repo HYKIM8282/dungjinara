@@ -66,13 +66,15 @@
 
 
   /* ============================================================
-     1. 커스텀 커서 — 빨강 점(즉시) + 링(부드럽게 따라옴)
+     1. 커스텀 커서 — 빨강 점 + 부드러운 링 + 펜슬 궤적 선
+        (DFY식: SVG polyline으로 마우스 궤적을 그렸다가 사라지게)
      ============================================================ */
   function initCursor() {
     if (!canHover) return;
 
     document.body.classList.add("gw-cursor-on");
 
+    // 점 + 링 (DOM)
     var dot = document.createElement("div");
     var ring = document.createElement("div");
     dot.className = "gw-cursor-dot";
@@ -80,19 +82,40 @@
     document.body.appendChild(dot);
     document.body.appendChild(ring);
 
+    // 펜슬 궤적 (SVG polyline)
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "gw-cursor-trail");
+    var poly = document.createElementNS(NS, "polyline");
+    svg.appendChild(poly);
+    document.body.appendChild(svg);
+
     var mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+    var trail = [];                 // {x, y, t}
+    var LIFE = 600;                 // 궤적이 남아있는 시간(ms)
 
     document.addEventListener("mousemove", function (e) {
       mouseX = e.clientX; mouseY = e.clientY;
       dot.style.left = mouseX + "px";
       dot.style.top = mouseY + "px";
+      trail.push({ x: mouseX, y: mouseY, t: performance.now() });
     });
 
     function loop() {
+      // 링: 부드럽게 지연 추적
       ringX += (mouseX - ringX) * 0.18;
       ringY += (mouseY - ringY) * 0.18;
       ring.style.left = ringX + "px";
       ring.style.top = ringY + "px";
+
+      // 궤적: 오래된 점 제거 → 멈추면 선이 짧아지다 사라짐(펜슬 느낌)
+      var now = performance.now();
+      while (trail.length && now - trail[0].t > LIFE) trail.shift();
+      poly.setAttribute(
+        "points",
+        trail.length > 1 ? trail.map(function (p) { return p.x + "," + p.y; }).join(" ") : ""
+      );
+
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
@@ -207,6 +230,69 @@
   }
 
 
+  /* ============================================================
+     5. 필름 그레인 — 작은 노이즈 타일을 반복+흔들기 (가벼움)
+     ============================================================ */
+  function initGrain() {
+    var canvas = document.getElementById("gwGrain");
+    if (!canvas) return;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var TILE = 140;                         // 노이즈 타일 한 변(px)
+    var tile = document.createElement("canvas");
+    tile.width = tile.height = TILE;
+    var tctx = tile.getContext("2d");
+    var pattern = null;
+
+    // 타일에 흑백 난수 채우고 패턴 갱신
+    function rebuildPattern() {
+      var img = tctx.createImageData(TILE, TILE);
+      var d = img.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var v = (Math.random() * 255) | 0;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      tctx.putImageData(img, 0, 0);
+      pattern = ctx.createPattern(tile, "repeat");
+    }
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    // 모션 끄기면 정적 grain 1회만 (애니메이션 X)
+    if (reduceMotion) {
+      rebuildPattern();
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+
+    // 약 20fps로 갱신 + 위치 흔들어 살아있는 grain
+    var last = 0;
+    function frame(ts) {
+      if (ts - last > 50) {
+        last = ts;
+        rebuildPattern();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var ox = (Math.random() * TILE) | 0;
+        var oy = (Math.random() * TILE) | 0;
+        ctx.translate(-ox, -oy);
+        ctx.fillStyle = pattern;
+        ctx.fillRect(0, 0, canvas.width + TILE, canvas.height + TILE);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+
   /* ── 첫 사용자 제스처에 오디오 깨우기 ── */
   function bindFirstGesture() {
     function wake() {
@@ -225,6 +311,7 @@
     initCursor();
     initSoundToggle();
     initCurtain();
+    initGrain();
     bindFirstGesture();
 
     // 전역 클릭음 (버튼/링크 눌렀을 때)
