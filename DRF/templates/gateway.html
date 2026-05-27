@@ -10,6 +10,37 @@
 {% block content %}
 <div class="gw-root">
 
+  <!-- DFY풍 다크 인트로 로딩 화면 (gateway_fx.js가 1회 노출 후 위로 슬라이드 아웃) -->
+  <div class="gw-intro" id="gwIntro">
+    <div class="gw-intro__inner">
+      <span class="gw-intro__label">SEOUL · REAL ESTATE · © 2K26</span>
+      <h2 class="gw-intro__title">
+        <span>믿을 수 있는</span>
+        <span>부동산</span>
+      </h2>
+      <span class="gw-intro__count" id="gwIntroCount">0</span>
+    </div>
+  </div>
+
+  <!-- 상단 마퀴 티커 (CSS 무한 스크롤, 장식용) -->
+  <div class="gw-marquee" aria-hidden="true">
+    <div class="gw-marquee__track">
+      <span>믿을 수 있는 부동산<i>✳</i>SEOUL REAL ESTATE<i>✳</i>공공데이터 검증<i>✳</i>정직한 후기<i>✳</i>TRUST © 2K26<i>✳</i></span>
+      <span>믿을 수 있는 부동산<i>✳</i>SEOUL REAL ESTATE<i>✳</i>공공데이터 검증<i>✳</i>정직한 후기<i>✳</i>TRUST © 2K26<i>✳</i></span>
+    </div>
+  </div>
+
+  <!-- 페이지 전환 커튼 (카드 클릭 시 gateway_fx.js가 제어) -->
+  <div class="gw-curtain" id="gwCurtain" aria-hidden="true">
+    <span class="gw-curtain__txt" id="gwCurtainTxt"></span>
+  </div>
+
+  <!-- 사운드 on/off 토글 -->
+  <button class="gw-sound is-on" id="gwSound" type="button" aria-pressed="true" aria-label="사운드 켜기/끄기">
+    <span class="gw-sound__bars"><i></i><i></i><i></i><i></i></span>
+    <span class="gw-sound__label">SOUND</span>
+  </button>
+
 
   <section class="gw-hero">
 
@@ -23,7 +54,7 @@
 
       <div class="gw-hero__eyebrow reveal">
         <span class="gw-eyebrow__line"></span>
-        <span class="gw-eyebrow__text">SEOUL · REAL ESTATE · COMMUNITY</span>
+        <span class="gw-eyebrow__text">SEOUL · REAL ESTATE · TRUST © 2K26</span>
         <span class="gw-eyebrow__line"></span>
       </div>
 
@@ -203,4 +234,5 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{% static 'js/global_interactions.js' %}"></script>
 <script src="{% static 'js/gateway.js' %}"></script>
+<script src="{% static 'js/gateway_fx.js' %}"></script>
 {% endblock %}
