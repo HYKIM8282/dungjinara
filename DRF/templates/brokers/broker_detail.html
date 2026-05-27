@@ -2,6 +2,12 @@
 {% load static %}
 {% block title %}{{ agent.bsnm_cmpnm }} - 상세정보{% endblock %}
 
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
+<link rel="stylesheet" href="{% static 'css/interactions/review_form.css' %}">
+{% endblock %}
+
 {% block content %}
 
 {# JS 가 읽을 설정값 — 인라인 JS 없이 완전 분리 #}
@@ -24,74 +30,70 @@
 
       {% if images %}
 
-        {% with primary_img=images|dictsort:"is_primary"|last %}
-          <img id="repImg"
-               src="{% if primary_img %}{{ primary_img.image.url }}{% else %}{{ images.0.image.url }}{% endif %}"
-               alt="{{ agent.bsnm_cmpnm }}">
-        {% endwith %}
+      {% with primary_img=images|dictsort:"is_primary"|last %}
+      <img id="repImg"
+        src="{% if primary_img %}{{ primary_img.image.url }}{% else %}{{ images.0.image.url }}{% endif %}"
+        alt="{{ agent.bsnm_cmpnm }}">
+      {% endwith %}
 
-        {% if user.is_authenticated %}
-          <div class="img-overlay">
-            <button class="overlay-btn" id="btnShowChangePanel">📷 사진 변경</button>
-            {% for img in images %}
-              {% if img.uploaded_by == user or user.is_staff %}
-                <button class="overlay-btn btn-img-delete"
-                        data-img-pk="{{ img.pk }}"
-                        style="background:rgba(220,38,38,.88);color:#fff;">
-                  🗑 삭제
-                </button>
-              {% endif %}
-            {% endfor %}
-          </div>
-
-          <div class="upload-panel" id="changePanel">
-            <button class="panel-close" id="btnCloseChangePanel" type="button">✕</button>
-            <input type="file" id="changeFileInput" accept="image/*" class="d-none">
-            <label for="changeFileInput" class="upload-trigger compact">
-              <span class="upload-icon">📷</span>
-              <span class="upload-text">파일 선택</span>
-            </label>
-            <img id="changePreviewImg" class="upload-preview" alt="미리보기">
-            <p class="file-name-preview" id="changeFileName"></p>
-            <input type="text" id="changeCaptionInput"
-                   placeholder="사진 설명 (선택)"
-                   class="form-control form-control-sm mt-1 mb-2">
-            <button type="button" class="btn btn-primary btn-sm w-100" id="btnSubmitChange">업로드</button>
-            <div class="upload-feedback" id="changeFeedback"></div>
-          </div>
+      {% if user.is_authenticated %}
+      <div class="img-overlay">
+        <button class="overlay-btn" id="btnShowChangePanel">📷 사진 변경</button>
+        {% for img in images %}
+        {% if img.uploaded_by == user or user.is_staff %}
+        <button class="overlay-btn btn-img-delete" data-img-pk="{{ img.pk }}"
+          style="background:rgba(220,38,38,.88);color:#fff;">
+          🗑 삭제
+        </button>
         {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="upload-panel" id="changePanel">
+        <button class="panel-close" id="btnCloseChangePanel" type="button">✕</button>
+        <input type="file" id="changeFileInput" accept="image/*" class="d-none">
+        <label for="changeFileInput" class="upload-trigger compact">
+          <span class="upload-icon">📷</span>
+          <span class="upload-text">파일 선택</span>
+        </label>
+        <img id="changePreviewImg" class="upload-preview" alt="미리보기">
+        <p class="file-name-preview" id="changeFileName"></p>
+        <input type="text" id="changeCaptionInput" placeholder="사진 설명 (선택)"
+          class="form-control form-control-sm mt-1 mb-2">
+        <button type="button" class="btn btn-primary btn-sm w-100" id="btnSubmitChange">업로드</button>
+        <div class="upload-feedback" id="changeFeedback"></div>
+      </div>
+      {% endif %}
 
       {% else %}
 
-        {% if user.is_authenticated %}
-          <input type="file" id="newFileInput" accept="image/*" class="d-none">
-          <label for="newFileInput" class="upload-trigger" id="newUploadTrigger">
-            <span class="upload-icon">📷</span>
-            <span class="upload-text">사진 추가하기</span>
-            <span class="upload-hint">클릭하여 이미지 선택</span>
-          </label>
-          <div class="upload-panel inline-style" id="newUploadPanel">
-            <img id="newPreviewImg" class="upload-preview" alt="미리보기">
-            <p class="file-name-preview" id="newFileName"></p>
-            <div class="progress-wrap" id="newProgressWrap">
-              <div class="progress" style="height:5px;">
-                <div id="newProgressBar" class="progress-bar bg-primary" style="width:0%;"></div>
-              </div>
-              <span id="newProgressText" class="progress-text">0%</span>
-            </div>
-            <input type="text" id="newCaptionInput"
-                   placeholder="사진 설명 (선택)"
-                   class="form-control form-control-sm mb-2">
-            <button type="button" class="btn btn-primary btn-sm w-100" id="btnSubmitNew">업로드</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-1" id="btnCancelNew">취소</button>
-            <div class="upload-feedback" id="newFeedback"></div>
+      {% if user.is_authenticated %}
+      <input type="file" id="newFileInput" accept="image/*" class="d-none">
+      <label for="newFileInput" class="upload-trigger" id="newUploadTrigger">
+        <span class="upload-icon">📷</span>
+        <span class="upload-text">사진 추가하기</span>
+        <span class="upload-hint">클릭하여 이미지 선택</span>
+      </label>
+      <div class="upload-panel inline-style" id="newUploadPanel">
+        <img id="newPreviewImg" class="upload-preview" alt="미리보기">
+        <p class="file-name-preview" id="newFileName"></p>
+        <div class="progress-wrap" id="newProgressWrap">
+          <div class="progress" style="height:5px;">
+            <div id="newProgressBar" class="progress-bar bg-primary" style="width:0%;"></div>
           </div>
-        {% else %}
-          <div class="img-placeholder">
-            <span class="icon">🏢</span>
-            <span>등록된 사진 없음</span>
-          </div>
-        {% endif %}
+          <span id="newProgressText" class="progress-text">0%</span>
+        </div>
+        <input type="text" id="newCaptionInput" placeholder="사진 설명 (선택)" class="form-control form-control-sm mb-2">
+        <button type="button" class="btn btn-primary btn-sm w-100" id="btnSubmitNew">업로드</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm w-100 mt-1" id="btnCancelNew">취소</button>
+        <div class="upload-feedback" id="newFeedback"></div>
+      </div>
+      {% else %}
+      <div class="img-placeholder">
+        <span class="icon">🏢</span>
+        <span>등록된 사진 없음</span>
+      </div>
+      {% endif %}
 
       {% endif %}
 
@@ -101,9 +103,9 @@
       <div class="header-top">
         <span class="broker-name">{{ agent.bsnm_cmpnm }}</span>
         {% if agent.sttus_se_code == "1" %}
-          <span class="status-badge open">● 영업중</span>
+        <span class="status-badge open">● 영업중</span>
         {% else %}
-          <span class="status-badge closed">폐업</span>
+        <span class="status-badge closed">폐업</span>
         {% endif %}
       </div>
 
@@ -138,9 +140,9 @@
           <div class="lbl">영업연수</div>
           <div class="val">
             {% if agent.years_in_business is not None %}
-              🏢 {{ agent.years_in_business }}년차
+            🏢 {{ agent.years_in_business }}년차
             {% else %}
-              -
+            -
             {% endif %}
           </div>
         </div>
@@ -153,15 +155,17 @@
           <div class="val">
             {{ agent.estbs_end_de|default:"-" }}
             {% if agent.coverage_alert %}
-              {% if agent.coverage_alert.status == "expired" %}
-                <span style="display:inline-block;margin-left:6px;padding:2px 8px;background:#fee;color:#c00;border-radius:10px;font-size:12px;font-weight:bold;">
-                  ⚠️ 공제 만료 ({{ agent.coverage_alert.days }}일 경과)
-                </span>
-              {% elif agent.coverage_alert.status == "warning" %}
-                <span style="display:inline-block;margin-left:6px;padding:2px 8px;background:#fff4e0;color:#d97706;border-radius:10px;font-size:12px;font-weight:bold;">
-                  ⚠️ 공제 만료 임박 ({{ agent.coverage_alert.days }}일 남음)
-                </span>
-              {% endif %}
+            {% if agent.coverage_alert.status == "expired" %}
+            <span
+              style="display:inline-block;margin-left:6px;padding:2px 8px;background:#fee;color:#c00;border-radius:10px;font-size:12px;font-weight:bold;">
+              ⚠️ 공제 만료 ({{ agent.coverage_alert.days }}일 경과)
+            </span>
+            {% elif agent.coverage_alert.status == "warning" %}
+            <span
+              style="display:inline-block;margin-left:6px;padding:2px 8px;background:#fff4e0;color:#d97706;border-radius:10px;font-size:12px;font-weight:bold;">
+              ⚠️ 공제 만료 임박 ({{ agent.coverage_alert.days }}일 남음)
+            </span>
+            {% endif %}
             {% endif %}
           </div>
         </div>
@@ -172,26 +176,27 @@
 
   {# 별점 폐기(2026-05-26): rating-card/score_distribution 블록 전체 삭제됨. 신뢰도는 AI 종합점수로 일원화. #}
   {% if trust_score is not None %}
-    <div class="trust-score-card" style="padding:16px;margin-bottom:12px;background:#f4f8ff;border-radius:8px;text-align:center;">
-      <div style="font-size:14px;color:#555;">🤖 AI 종합 신뢰점수 (감정분석 기반)</div>
-      <div style="font-size:36px;font-weight:bold;color:#2c5fb3;margin:4px 0;">
-        {{ trust_score }}<span style="font-size:18px;">점</span>
-      </div>
-      <div style="font-size:12px;color:#777;">
-        감정점수 {% if avg_sentiment is not None %}{{ avg_sentiment }}{% else %}–{% endif %}
-        · 분석 {{ analyzed_count }}/{{ review_count }}건
-      </div>
+  <div class="trust-score-card"
+    style="padding:16px;margin-bottom:12px;background:#f4f8ff;border-radius:8px;text-align:center;">
+    <div style="font-size:14px;color:#555;">🤖 AI 종합 신뢰점수 (감정분석 기반)</div>
+    <div style="font-size:36px;font-weight:bold;color:#2c5fb3;margin:4px 0;">
+      {{ trust_score }}<span style="font-size:18px;">점</span>
     </div>
+    <div style="font-size:12px;color:#777;">
+      감정점수 {% if avg_sentiment is not None %}{{ avg_sentiment }}{% else %}–{% endif %}
+      · 분석 {{ analyzed_count }}/{{ review_count }}건
+    </div>
+  </div>
   {% endif %}
 
   {% if user.is_authenticated %}
-    <a href="{% url 'interactions:review_create' agent.pk %}" class="btn-write-review">
-      ✏️ 댓글 작성하기 (50자 이내)
-    </a>
+  <a href="{% url 'interactions:review_create' agent.pk %}" class="btn-write-review">
+    ✏️ 댓글 작성하기 (50자 이내)
+  </a>
   {% else %}
-    <a href="{% url 'login' %}?next={{ request.path }}" class="btn-write-review disabled">
-      🔒 로그인 후 댓글 작성 가능
-    </a>
+  <a href="{% url 'login' %}?next={{ request.path }}" class="btn-write-review disabled">
+    🔒 로그인 후 댓글 작성 가능
+  </a>
   {% endif %}
 
   <div class="review-title">
@@ -201,46 +206,46 @@
 
   <div id="reviewList">
     {% for review in reviews %}
-      <div class="review-card" id="review-{{ review.pk }}">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="d-flex align-items-center gap-2">
-            <span class="rv-author">{{ review.author.username }}</span>
-            {% if review.sentiment %}
-              {% if review.sentiment.label == "positive" %}
-                <span style="padding:2px 8px;border-radius:12px;background:#e8f5e9;color:#2e7d32;font-size:11px;">😊 긍정 {{ review.sentiment.score }}</span>
-              {% elif review.sentiment.label == "negative" %}
-                <span style="padding:2px 8px;border-radius:12px;background:#ffebee;color:#c62828;font-size:11px;">😞 부정 {{ review.sentiment.score }}</span>
-              {% elif review.sentiment.label == "neutral" %}
-                <span style="padding:2px 8px;border-radius:12px;background:#eceff1;color:#546e7a;font-size:11px;">😐 중립 {{ review.sentiment.score }}</span>
-              {% endif %}
-            {% endif %}
-          </div>
-          <span class="rv-date">{{ review.created_at|date:"Y.m.d" }}</span>
-        </div>
-        <p class="rv-content">{{ review.content }}</p>
-        {% with first_image=review.images.first %}
-          {% if first_image %}
-            <div class="rv-image-wrap">
-              <img src="{{ first_image.image.url }}" alt="리뷰 이미지" class="rv-image">
-            </div>
+    <div class="review-card" id="review-{{ review.pk }}">
+      <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <span class="rv-author">{{ review.author.username }}</span>
+          {% if review.sentiment %}
+          {% if review.sentiment.label == "positive" %}
+          <span style="padding:2px 8px;border-radius:12px;background:#e8f5e9;color:#2e7d32;font-size:11px;">😊 긍정 {{
+            review.sentiment.score }}</span>
+          {% elif review.sentiment.label == "negative" %}
+          <span style="padding:2px 8px;border-radius:12px;background:#ffebee;color:#c62828;font-size:11px;">😞 부정 {{
+            review.sentiment.score }}</span>
+          {% elif review.sentiment.label == "neutral" %}
+          <span style="padding:2px 8px;border-radius:12px;background:#eceff1;color:#546e7a;font-size:11px;">😐 중립 {{
+            review.sentiment.score }}</span>
           {% endif %}
-        {% endwith %}
-        {% if review.author == request.user %}
-          <div class="text-end mt-2">
-            <a href="{% url 'interactions:review_update' review.pk %}"
-               class="btn btn-outline-primary btn-sm me-1"
-               style="font-size:12px;">수정</a>
-            <button type="button"
-                    class="btn btn-outline-danger btn-sm btn-review-delete"
-                    data-review-pk="{{ review.pk }}"
-                    style="font-size:12px;">삭제</button>
-          </div>
-        {% endif %}
+          {% endif %}
+        </div>
+        <span class="rv-date">{{ review.created_at|date:"Y.m.d" }}</span>
       </div>
+      <p class="rv-content">{{ review.content }}</p>
+      {% with first_image=review.images.first %}
+      {% if first_image %}
+      <div class="rv-image-wrap">
+        <img src="{{ first_image.image.url }}" alt="리뷰 이미지" class="rv-image">
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% if review.author == request.user %}
+      <div class="text-end mt-2">
+        <a href="{% url 'interactions:review_update' review.pk %}" class="btn btn-outline-primary btn-sm me-1"
+          style="font-size:12px;">수정</a>
+        <button type="button" class="btn btn-outline-danger btn-sm btn-review-delete" data-review-pk="{{ review.pk }}"
+          style="font-size:12px;">삭제</button>
+      </div>
+      {% endif %}
+    </div>
     {% endfor %}
 
     {# 항상 DOM 에 두고 리뷰 있을 땐 숨김 — JS 삭제 시 hidden=false 만 풀면 노출 #}
-    <div class="no-review" id="noReviewBox"{% if reviews %} hidden{% endif %}>
+    <div class="no-review" id="noReviewBox" {% if reviews %} hidden{% endif %}>
       <span class="icon">💬</span>
       <p class="mb-0 fw-semibold">아직 등록된 후기가 없습니다</p>
       <p class="small mt-1">첫 번째 후기를 작성해보세요!</p>
@@ -251,6 +256,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"></script>
+{{ block.super }}
 <script src="{% static 'js/brokers/broker_detail.js' %}"></script>
 {% endblock %}

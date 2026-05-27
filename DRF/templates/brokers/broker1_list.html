@@ -1,15 +1,27 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block content %}
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
+<link rel="stylesheet" href="{% static 'css/brokers/broker1_list.css' %}">
+{% endblock %}
 
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/brokers/broker1_list.js' %}"></script>
+{% endblock %}
+
+{% block content %}
 
 <div class="al-hero">
   <div class="al-hero__inner container">
     <div class="al-hero__left">
       <div class="al-hero__breadcrumb">
         <a href="{% url 'brokers:dashboard' %}">대시보드</a>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
         <span>중개업사무소 목록</span>
       </div>
       <h1 class="al-hero__title">부동산 중개업사무소 조회</h1>
@@ -18,7 +30,10 @@
     <div class="al-hero__right">
       {% if selected_region %}
       <div class="al-region-badge">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
         {{ selected_region }}
       </div>
       {% endif %}
@@ -33,7 +48,10 @@
 
   <div class="al-search-panel">
     <div class="al-search-panel__header">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
       검색 조건
     </div>
     <div class="al-search-panel__body">
@@ -43,15 +61,24 @@
         <div class="al-form-group">
           <label class="al-label">시군구</label>
           <div class="al-dropdown-wrap">
-            <button class="al-dropdown-btn" type="button" id="districtDropdownBtn"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span id="districtLabel">{% if request.GET.ldcode %}{{ request.GET.ldcode }}{% else %}구 선택{% endif %}</span>
-              <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            <button class="al-dropdown-btn" type="button" id="districtDropdownBtn" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span id="districtLabel">{% if request.GET.ldcode %}{{ request.GET.ldcode }}{% else %}구 선택{% endif
+                %}</span>
+              <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </button>
             <ul class="dropdown-menu al-dropdown-menu" aria-labelledby="districtDropdownBtn">
               <li><a class="al-dropdown-item" href="#" data-code="">전체 구</a></li>
-              <li><div class="al-dropdown-divider"></div></li>
+              <li>
+                <div class="al-dropdown-divider"></div>
+              </li>
               <li><a class="al-dropdown-item" href="#" data-code="11110">종로구</a></li>
               <li><a class="al-dropdown-item" href="#" data-code="11140">중구</a></li>
               <li><a class="al-dropdown-item" href="#" data-code="11170">용산구</a></li>
@@ -85,16 +112,24 @@
           <label class="al-label">동이름</label>
           <input type="hidden" name="dong" id="dong" value="{{ selected_dong }}">
           <div class="al-dropdown-wrap">
-            <button class="al-dropdown-btn" type="button" id="dongDropdownBtn"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <button class="al-dropdown-btn" type="button" id="dongDropdownBtn" data-bs-toggle="dropdown"
+              aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
               <span id="dongLabel">{% if selected_dong %}{{ selected_dong }}{% else %}동 선택{% endif %}</span>
-              <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </button>
             <ul class="dropdown-menu al-dropdown-menu" id="dongDropdownMenu" aria-labelledby="dongDropdownBtn">
               <li><a class="al-dropdown-item" href="#" data-dong="">전체 동</a></li>
               {% if dong_list %}
-              <li><div class="al-dropdown-divider"></div></li>
+              <li>
+                <div class="al-dropdown-divider"></div>
+              </li>
               {% for dong in dong_list %}
               <li><a class="al-dropdown-item" href="#" data-dong="{{ dong }}">{{ dong }}</a></li>
               {% endfor %}
@@ -106,19 +141,30 @@
         <div class="al-form-group">
           <label class="al-label" for="bsnm_cmpnm">상호명</label>
           <div class="al-input-wrap">
-            <svg class="al-input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-4 0v2M8 7V5a2 2 0 00-4 0v2"/></svg>
-            <input id="bsnm_cmpnm" type="text" name="bsnm_cmpnm" class="al-input"
-                   placeholder="상호명 검색" value="{{ request.GET.bsnm_cmpnm }}">
+            <svg class="al-input-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 7V5a2 2 0 00-4 0v2M8 7V5a2 2 0 00-4 0v2" />
+            </svg>
+            <input id="bsnm_cmpnm" type="text" name="bsnm_cmpnm" class="al-input" placeholder="상호명 검색"
+              value="{{ request.GET.bsnm_cmpnm }}">
           </div>
         </div>
 
         <div class="al-form-actions">
           <button type="button" class="al-btn al-btn--map" onclick="toggleMap()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
+              <line x1="8" y1="2" x2="8" y2="18" />
+              <line x1="16" y1="6" x2="16" y2="22" />
+            </svg>
             지도 보기
           </button>
           <button type="submit" class="al-btn al-btn--search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
             검색
           </button>
         </div>
@@ -131,16 +177,18 @@
   <div class="al-dong-panel">
     <div class="al-dong-panel__label">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+        <circle cx="12" cy="10" r="3" />
       </svg>
       동 선택
     </div>
     <div class="al-dong-panel__buttons">
       <a class="al-dong-btn {% if not selected_dong %}is-active{% endif %}"
-         href="?ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">전체</a>
+        href="?ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">전체</a>
       {% for dong in dong_list %}
       <a class="al-dong-btn {% if selected_dong == dong %}is-active{% endif %}"
-         href="?ldcode={{ request.GET.ldcode }}&dong={{ dong }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">{{ dong }}</a>
+        href="?ldcode={{ request.GET.ldcode }}&dong={{ dong }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">{{
+        dong }}</a>
       {% endfor %}
     </div>
   </div>
@@ -153,7 +201,9 @@
   {{ dongs_by_code|json_script:"dongs-by-code" }}
 
   <div id="geocode-status" class="al-geocode-status" style="display:none;">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/></svg>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+    </svg>
     주소 기반 마커 추가 중…
     <span id="geocode-progress" class="al-geocode-progress"></span>
   </div>
@@ -166,8 +216,11 @@
     </div>
     {% if selected_region %}
     <a href="?ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}"
-       class="al-clear-filter">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      class="al-clear-filter">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="18" y1="6" x2="6" y2="18" />
+        <line x1="6" y1="6" x2="18" y2="18" />
+      </svg>
       필터 해제
     </a>
     {% endif %}
@@ -177,7 +230,8 @@
   <div id="preview-bar">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#F5C96E" stroke-width="2.5">
-        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+        <circle cx="12" cy="10" r="3" />
       </svg>
       <div>
         <div class="pb-name" id="pb-name">—</div>
@@ -215,21 +269,15 @@
       </thead>
       <tbody>
         {% for agent in page_obj %}
-        <tr class="al-tr"
-            data-id="{{ agent.pk }}"
-            data-url="{% url 'brokers:broker1_detail' agent.pk %}"
-            data-name="{{ agent.bsnm_cmpnm }}"
-            data-addr="{{ agent.rdnmadr|default:'주소 없음' }}"
-            data-sttus="{{ agent.sttus_se_code }}"
-            onclick="handleClick(this)"
-            ondblclick="handleDblClick(this)">
+        <tr class="al-tr" data-id="{{ agent.pk }}" data-url="{% url 'brokers:broker1_detail' agent.pk %}"
+          data-name="{{ agent.bsnm_cmpnm }}" data-addr="{{ agent.rdnmadr|default:'주소 없음' }}"
+          data-sttus="{{ agent.sttus_se_code }}" onclick="handleClick(this)" ondblclick="handleDblClick(this)">
           {# 리본 셀: AgentRibbon 캐시(views.py 에서 attach). 없거나 level=0 이면 빈 칸 #}
           {# 2026-05-27 갱신: 🎀 이모지 → SVG (글용 Ribbon 과 동일 파일 재활용) #}
           <td class="al-td al-td--ribbon">
             {% if agent.ribbon_cache and agent.ribbon_cache.svg_url %}
-              <img class="al-ribbon" src="{{ agent.ribbon_cache.svg_url }}"
-                   alt="중개사 신뢰 등급"
-                   title="AI 후기 분석 점수 {{ agent.ribbon_cache.score }}점 / 리뷰 {{ agent.ribbon_cache.review_count }}건">
+            <img class="al-ribbon" src="{{ agent.ribbon_cache.svg_url }}" alt="중개사 신뢰 등급"
+              title="AI 후기 분석 점수 {{ agent.ribbon_cache.score }}점 / 리뷰 {{ agent.ribbon_cache.review_count }}건">
             {% endif %}
           </td>
           <td class="al-td al-td--num">{{ forloop.counter }}</td>
@@ -253,7 +301,10 @@
         {% empty %}
         <tr>
           <td colspan="10" class="al-empty">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
             <p>검색 결과가 없습니다.</p>
             <span>검색 조건을 변경해보세요.</span>
           </td>
@@ -263,34 +314,37 @@
     </table>
   </div>
 
- 
+
   <nav class="al-pagination">
     {% if page_obj.has_previous %}
     <a class="al-page-btn al-page-btn--nav"
-       href="?page={{ page_obj.previous_page_number }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      href="?page={{ page_obj.previous_page_number }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
       이전
     </a>
     {% endif %}
 
     {% for num in page_obj.paginator.page_range %}
-      {% if num == page_obj.number %}
-      <span class="al-page-btn al-page-btn--active">{{ num }}</span>
-      {% elif num >= page_obj.number|add:"-3" and num <= page_obj.number|add:"3" %}
-      <a class="al-page-btn"
-         href="?page={{ num }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
-        {{ num }}
+    {% if num == page_obj.number %}
+    <span class="al-page-btn al-page-btn--active">{{ num }}</span>
+    {% elif num >= page_obj.number|add:"-3" and num <= page_obj.number|add:"3" %} <a class="al-page-btn"
+      href="?page={{ num }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
+      {{ num }}
       </a>
       {% endif %}
-    {% endfor %}
+      {% endfor %}
 
-    {% if page_obj.has_next %}
-    <a class="al-page-btn al-page-btn--nav"
-       href="?page={{ page_obj.next_page_number }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
-      다음
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-    </a>
-    {% endif %}
+      {% if page_obj.has_next %}
+      <a class="al-page-btn al-page-btn--nav"
+        href="?page={{ page_obj.next_page_number }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
+        다음
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </a>
+      {% endif %}
   </nav>
 
 </div>
@@ -298,6 +352,3 @@
 {# 핑크 포켓 메뉴는 base.html 에서 글로벌 include — 여기서 제거하여 중복 방지 (2026-05-28) #}
 
 {% endblock %}
-
-
-
