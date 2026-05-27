@@ -9,7 +9,7 @@
   --hd-cream: #F5F4EF;
   --hd-ink:   #16150F;
   --hd-ink-soft: rgba(22, 21, 15, .55);
-  --hd-red:   #E5341E;
+  --hd-accent:   #F5B400;
   --hd-sans:  "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -54,20 +54,21 @@
 }
 .main-header .mh-brand sup {
   font-size: .5em;
-  color: var(--hd-red);
+  color: var(--hd-accent);
   margin-left: 1px;
   top: -.7em;
 }
-.main-header .mh-brand:hover { color: var(--hd-red); }
+.main-header .mh-brand:hover { color: var(--hd-accent); }
 
 
 /* ── 네비게이션 ───────────────────────── */
 .main-header .mh-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
   flex: 1;
-  justify-content: center;
+  justify-content: flex-end;   /* 카테고리 오른쪽 정렬 */
+  margin-right: 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -75,6 +76,7 @@
 
 .main-header .mh-nav__link {
   position: relative;
+  z-index: 0;
   flex-shrink: 0;
   font-family: var(--hd-sans);
   font-size: 15px;
@@ -82,41 +84,32 @@
   letter-spacing: -.01em;
   color: var(--hd-ink);
   text-decoration: none;
-  padding: 22px 16px 22px;
+  padding: 12px 18px;
   white-space: nowrap;
-  transition: color .25s ease;
+  transition: color .3s ease;
 }
-/* 작은 영문 보조 라벨 (호버/활성 때 나타남 — DFY 디테일) */
-.main-header .mh-nav__link span {
-  position: absolute;
-  left: 16px;
-  bottom: 12px;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .22em;
-  color: var(--hd-red);
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity .25s ease, transform .25s ease;
-  pointer-events: none;
-}
-/* 밑줄 */
-.main-header .mh-nav__link::after {
+/* 영문 보조 라벨은 원형 효과로 대체 → 숨김 */
+.main-header .mh-nav__link span { display: none; }
+
+/* 커지는 동그라미: 글자 뒤에서 확대 (클릭/호버 시) — DFY식 */
+.main-header .mh-nav__link::before {
   content: "";
   position: absolute;
-  left: 16px; right: 16px; bottom: 0;
-  height: 3px;
-  background: var(--hd-red);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform .35s cubic-bezier(.4,0,.2,1);
+  left: 50%; top: 50%;
+  width: 2.8em; height: 2.8em;
+  background: var(--hd-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1);
+  z-index: -1;
 }
-.main-header .mh-nav__link:hover { color: var(--hd-red); }
-.main-header .mh-nav__link:hover span,
-.main-header .mh-nav__link.active span { opacity: 1; transform: translateY(0); }
-.main-header .mh-nav__link:hover::after,
-.main-header .mh-nav__link.active::after { transform: scaleX(1); }
-.main-header .mh-nav__link.active { color: var(--hd-red); }
+.main-header .mh-nav__link:hover::before,
+.main-header .mh-nav__link.active::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+/* 동그라미가 뜨면 글자는 먹색 유지(노랑 위에서 또렷) */
+.main-header .mh-nav__link:hover,
+.main-header .mh-nav__link.active { color: var(--hd-ink); }
 
 
 /* ── 우측: 메타 + 인증 ───────────────── */
@@ -160,9 +153,9 @@
   border: 1.5px solid var(--hd-ink);
 }
 .main-header .mh-auth__btn--login:hover {
-  background: var(--hd-red);
-  border-color: var(--hd-red);
-  color: #FFFFFF;
+  background: var(--hd-accent);
+  border-color: var(--hd-accent);
+  color: var(--hd-ink);
 }
 .main-header .mh-auth__btn--logout {
   background: transparent;

@@ -92,7 +92,7 @@
 
     var mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
     var trail = [];                 // {x, y, t}
-    var LIFE = 600;                 // 궤적이 남아있는 시간(ms)
+    var LIFE = 850;                 // 궤적이 남아있는 시간(ms)
 
     document.addEventListener("mousemove", function (e) {
       mouseX = e.clientX; mouseY = e.clientY;

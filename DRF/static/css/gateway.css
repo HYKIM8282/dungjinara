@@ -17,8 +17,8 @@
   --gw-ink-2:    #3A3833;   /* 본문 보조 먹색 */
   --gw-ink-soft: rgba(22, 21, 15, .58);
   --gw-line:     rgba(22, 21, 15, .14);  /* 얇은 구분선 */
-  --gw-red:      #E5341E;   /* 유일한 포인트 컬러 (DFY 빨강) */
-  --gw-red-2:    #C42912;   /* 빨강 호버(더 진하게) */
+  --gw-accent:      #F5B400;   /* 유일한 포인트 컬러 (노랑) */
+  --gw-accent-2:    #D89A00;   /* 노랑 호버(더 진하게) */
   --gw-sans: "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
 
   width: 100vw;
@@ -82,7 +82,7 @@ main.container:has(.gw-root) {
   justify-content: flex-start;
   margin-bottom: 28px;
 }
-.gw-eyebrow__line { width: 48px; height: 1px; background: var(--gw-red); }
+.gw-eyebrow__line { width: 48px; height: 1px; background: var(--gw-accent); }
 .gw-eyebrow__text {
   font-family: var(--gw-sans);
   font-size: 12px;
@@ -94,11 +94,11 @@ main.container:has(.gw-root) {
 /* 초대형 산세리프 타이틀 (DFY 핵심) */
 .gw-hero__title {
   font-family: var(--gw-sans);
-  font-weight: 900;
+  font-weight: 800;
   text-align: left;
   margin: 0 0 28px;
   letter-spacing: -.045em;
-  line-height: .96;
+  line-height: 1.0;
 }
 .gw-hero__line {
   display: block;
@@ -109,7 +109,7 @@ main.container:has(.gw-root) {
 }
 /* 가운데 줄: 빨강 + 이탤릭으로 포인트 */
 .gw-hero__line--gold {
-  color: var(--gw-red);
+  color: var(--gw-accent);
   font-style: italic;
 }
 
@@ -167,7 +167,7 @@ main.container:has(.gw-root) {
   font-family: var(--gw-sans);
   font-size: 13px;
   font-weight: 800;
-  color: var(--gw-red);
+  color: var(--gw-accent);
   letter-spacing: .1em;
   margin-bottom: 10px;
 }
@@ -195,7 +195,7 @@ main.container:has(.gw-root) {
   position: absolute;
   left: 0; bottom: -6px;
   width: 0; height: 3px;
-  background: var(--gw-red);
+  background: var(--gw-accent);
   transition: width .6s cubic-bezier(.4,0,.2,1);
 }
 .gw-card__desc {
@@ -230,9 +230,9 @@ main.container:has(.gw-root) {
 
 /* HOVER: 절제된 빨강 강조 (배경 채움 대신 글자/밑줄을 빨강으로) */
 .gw-card:hover .gw-card__bg { background: rgba(229, 52, 30, .045); }
-.gw-card:hover .gw-card__title { color: var(--gw-red); transform: translateX(6px); }
+.gw-card:hover .gw-card__title { color: var(--gw-accent); transform: translateX(6px); }
 .gw-card:hover .gw-card__title span::after { width: 100%; }
-.gw-card:hover .gw-card__cta { gap: 18px; color: var(--gw-red); border-color: var(--gw-red); }
+.gw-card:hover .gw-card__cta { gap: 18px; color: var(--gw-accent); border-color: var(--gw-accent); }
 .gw-card:hover .gw-card__cta svg { transform: translateX(4px); }
 
 /* 가운데 디바이더 */
@@ -247,7 +247,7 @@ main.container:has(.gw-root) {
 .gw-choice__mark {
   position: absolute;
   font-size: 14px;
-  color: var(--gw-red);
+  color: var(--gw-accent);
   background: var(--gw-cream-2);
   padding: 4px 0;
   line-height: 1;
@@ -275,7 +275,7 @@ main.container:has(.gw-root) {
 .gw-scroll-hint__bar span {
   position: absolute; top: -10px; left: 0;
   width: 1px; height: 12px;
-  background: var(--gw-red);
+  background: var(--gw-accent);
   animation: gwScrollDot 2s ease-in-out infinite;
 }
 @keyframes gwScrollDot {
@@ -307,21 +307,21 @@ main.container:has(.gw-root) {
   font-family: var(--gw-sans);
   font-size: 12px;
   font-weight: 800;
-  color: var(--gw-red);
+  color: var(--gw-accent);
   letter-spacing: .3em;
   margin-bottom: 20px;
 }
 .gw-section__title {
   font-family: var(--gw-sans);
-  font-size: clamp(32px, 4.6vw, 72px);
-  font-weight: 900;
+  font-size: clamp(26px, 3.2vw, 46px);
+  font-weight: 700;
   color: var(--gw-ink);
-  letter-spacing: -.04em;
-  line-height: 1.08;
+  letter-spacing: -.03em;
+  line-height: 1.28;
   margin: 0;
-  max-width: 1040px;
+  max-width: 900px;
 }
-.gw-section__title em { font-style: italic; color: var(--gw-red); }
+.gw-section__title em { font-style: italic; color: var(--gw-accent); }
 .gw-section__title--light { color: var(--gw-cream); }
 
 .gw-value__grid {
@@ -344,14 +344,14 @@ main.container:has(.gw-root) {
 .gw-value__card:hover { background: var(--gw-cream-2); }
 .gw-value__num {
   font-family: var(--gw-sans);
-  font-size: 60px;
-  font-weight: 900;
+  font-size: 38px;
+  font-weight: 800;
   color: var(--gw-ink);
-  margin-bottom: 24px;
-  letter-spacing: -.04em;
+  margin-bottom: 20px;
+  letter-spacing: -.03em;
   line-height: 1;
 }
-.gw-value__card:hover .gw-value__num { color: var(--gw-red); }
+.gw-value__card:hover .gw-value__num { color: var(--gw-accent); }
 .gw-value__title {
   font-family: var(--gw-sans);
   font-size: 21px;
@@ -392,7 +392,7 @@ main.container:has(.gw-root) {
 }
 .gw-stats__inner { max-width: 1320px; margin: 0 auto; position: relative; }
 .gw-stats__head { text-align: left; margin-bottom: 64px; }
-.gw-stats__head .gw-section__tag { color: var(--gw-red); }
+.gw-stats__head .gw-section__tag { color: var(--gw-accent); }
 .gw-stats__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -419,7 +419,7 @@ main.container:has(.gw-root) {
 .gw-stat__num em {
   font-size: .45em;
   font-style: normal;
-  color: var(--gw-red);
+  color: var(--gw-accent);
   margin-left: 4px;
 }
 .gw-stat__label {
@@ -446,7 +446,7 @@ main.container:has(.gw-root) {
   position: absolute;
   top: 0; left: 48px;
   width: 64px; height: 3px;
-  background: var(--gw-red);
+  background: var(--gw-accent);
 }
 .gw-cta__inner { max-width: 1320px; margin: 0 auto; }
 .gw-cta__title {
@@ -459,7 +459,7 @@ main.container:has(.gw-root) {
   margin: 0 0 48px;
   max-width: 1100px;
 }
-.gw-cta__title em { color: var(--gw-red); font-style: italic; }
+.gw-cta__title em { color: var(--gw-accent); font-style: italic; }
 
 .gw-cta__buttons { display: flex; gap: 14px; justify-content: flex-start; flex-wrap: wrap; }
 .gw-cta__btn {
@@ -482,9 +482,9 @@ main.container:has(.gw-root) {
   border: 2px solid var(--gw-ink);
 }
 .gw-cta__btn--primary:hover {
-  background: var(--gw-red);
-  color: #FFFFFF;
-  border-color: var(--gw-red);
+  background: var(--gw-accent);
+  color: var(--gw-ink);
+  border-color: var(--gw-accent);
   transform: translateY(-2px);
 }
 .gw-cta__btn--ghost {
@@ -549,13 +549,13 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
   transform: translate(-50%, -50%);
 }
 .gw-cursor-dot {
-  width: 8px; height: 8px;
-  background: var(--gw-red, #E5341E);   /* 펜슬 끝 = 빨강 점 */
+  width: 9px; height: 9px;
+  background: var(--gw-ink);               /* 펜슬 끝 = 먹색 점 (크림 위에서 또렷) */
   transition: width .2s ease, height .2s ease;
 }
 .gw-cursor-ring {
   width: 34px; height: 34px;
-  border: 1.5px solid var(--gw-red);    /* 파란 끼 제거 → 빨강 링 */
+  border: 1.5px solid var(--gw-ink);       /* 먹색 링 */
   transition: width .25s ease, height .25s ease, transform .12s ease;
 }
 /* 링크·카드 위에서 커서 확대 */
@@ -572,11 +572,11 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
 }
 .gw-cursor-trail polyline {
   fill: none;
-  stroke: var(--gw-red);
-  stroke-width: 2;
+  stroke: var(--gw-ink);
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: .9;
+  opacity: .85;
 }
 
 /* 터치 기기에선 커스텀 커서 숨김 */
@@ -610,7 +610,7 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
   font-size: 12px;
   font-weight: 700;
   letter-spacing: .32em;
-  color: var(--gw-red, #E5341E);
+  color: var(--gw-accent, #E5341E);
   margin-bottom: 18px;
 }
 .gw-intro__title {
@@ -629,7 +629,7 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
 }
 .gw-intro__title span:nth-child(2) {
   animation-delay: .12s;
-  color: var(--gw-red, #E5341E);
+  color: var(--gw-accent, #E5341E);
   font-style: italic;
 }
 .gw-intro__count {
@@ -675,7 +675,7 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
   text-transform: uppercase;
 }
 .gw-marquee__track i {
-  color: var(--gw-red);
+  color: var(--gw-accent);
   font-style: normal;
   margin: 0 22px;
 }
@@ -747,7 +747,7 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
 .gw-sound__bars i {
   width: 2.5px;
   height: 4px;
-  background: var(--gw-red);
+  background: var(--gw-accent);
   border-radius: 1px;
 }
 /* 켜짐: 이퀄라이저 막대 애니메이션 */
@@ -819,6 +819,7 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
   height: 100%;
   object-fit: cover;
   display: block;
+  filter: grayscale(.4) contrast(.96) brightness(.97);  /* 무채색 톤 — 깔끔/차분하게 */
 }
 .gw-hero__play {
   position: absolute;
@@ -829,8 +830,8 @@ body.gw-cursor-on button { cursor: none; }   /* 데스크탑 기본 커서 숨�
   align-items: center;
   justify-content: center;
   text-align: center;
-  background: var(--gw-red);
-  color: #FFFFFF;
+  background: var(--gw-accent);
+  color: var(--gw-ink);
   font-family: var(--gw-sans);
   font-size: 12px;
   font-weight: 800;
