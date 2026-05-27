@@ -36,6 +36,11 @@
 
   {% include 'footer.html' %}
 
+  {# 커뮤니티 정찰 사이드 패널 — 모든 페이지 좌측에 부착. 로그인/회원가입(accounts 앱) 페이지에서만 숨김 #}
+  {% if request.resolver_match and request.resolver_match.namespace != 'accounts' %}
+    {% include "community/pocket_menu.html" %}
+  {% endif %}
+
   {% block extra_js %}
 
   <script src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"></script>

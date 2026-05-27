@@ -2,6 +2,12 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 
+# ─────────────────────────────────────────────────────────
+# 카테고리 단일 출처 (SSOT) — constants.py 한 곳만 고치면
+# models/serializers/views/admin/templates 5곳이 자동 일치.
+# ─────────────────────────────────────────────────────────
+from .constants import TAB_CHOICES, SUB_CHOICES
+
 
 class Post(models.Model):
     """커뮤니티 게시글 — 제목·본문·카테고리·좋아요·조회수.
@@ -16,20 +22,18 @@ class Post(models.Model):
     """
 
     # ─────────────────────────────────────────────────────────
-    # 카테고리 — "안전한 집 구하기" 비유적 5종 (2026-05-22 추가)
+    # [DEPRECATED] 레거시 카테고리 — 다음 sprint 제거 예정
     # ─────────────────────────────────────────────────────────
-    # 역할: 사용자가 글 작성 시 고르는 분류. 사람이 아닌 "경험·문서·동네"가 대상.
-    # 영향: serializers.py / admin.py / templates/community/ 에서 함께 노출됨
-    # 주의: 기존 3종(latest/hot/region)은 데이터 보존 위해 살려둠. 추후 정리 예정.
+    # 역할: 기존 36개 글의 호환성 유지용. 새 글은 tab/subcategory 를 사용.
+    # 영향: migration 0005 에서 LEGACY_TO_NEW 로 tab/subcategory 자동 채움.
+    # 제거 시점: 모든 글이 tab/subcategory 채워진 후 + admin/template 정리 후.
     # ─────────────────────────────────────────────────────────
     CATEGORY_CHOICES = [
-        # 새 비유적 카테고리 5종 (메인)
         ("first_home_story",   "🌱 첫집 일기"),
         ("is_this_normal",     "❓ 이게 정상인가요?"),
         ("check_with_me",      "📋 계약서 같이 봐요"),
         ("neighborhood_story", "📍 우리 동네 이야기"),
         ("gov_news",           "📢 나라소식"),
-        # 레거시 (기존 데이터 보존용 — 새 글에서는 가능하면 위 5종 사용)
         ("latest", "최신글 (이전)"),
         ("hot",    "인기글 (이전)"),
         ("region", "관심동네 (이전)"),
@@ -37,11 +41,46 @@ class Post(models.Model):
 
     title    = models.CharField(max_length=80,  verbose_name="제목")
     content  = models.TextField(verbose_name="본문")
+
+    # ─────────────────────────────────────────────────────────
+    # 새 분류 체계 — constants.py 단일 출처 (2026-05-28 추가)
+    # ─────────────────────────────────────────────────────────
+    # 역할: 5탭(목적별) + 15서브(형태별) 2축 분리.
+    # 영향:
+    #   - serializers.validate(): TAB_TO_SUBS 로 정합성 검증
+    #   - views.list(): ?tab=&subcategory= 필터
+    #   - admin: list_filter / fieldsets
+    #   - pocket_menu.html: 탭 버튼 data-tab/data-subcategory
+    # 주의: tab↔subcategory 정합성(예: commune 탭에 contract_review 금지)은
+    #       DB 가 아닌 serializer 가 검증. choices 만으론 매핑 강제 불가.
+    # ─────────────────────────────────────────────────────────
+    tab = models.CharField(
+        max_length=20,
+        choices=TAB_CHOICES,
+        default="commune",
+        verbose_name="메인 탭",
+        help_text="5탭 중 하나 — constants.TAB_CHOICES",
+    )
+    subcategory = models.CharField(
+        max_length=30,
+        choices=SUB_CHOICES,
+        default="viewing_review",
+        verbose_name="서브 카테고리",
+        help_text="15서브 중 하나 — constants.SUB_CHOICES. 탭 정합성은 serializer 가 검증",
+    )
+    extra_fields = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name="서브별 추가 입력",
+        help_text="피해유형·계약유형 등 서브별 dict — REQUIRED_EXTRA_FIELDS 참조",
+    )
+
+    # ─── 레거시 (deprecated, 다음 sprint 제거 예정) ───
     category = models.CharField(
         max_length=20,
         choices=CATEGORY_CHOICES,
-        default="first_home_story",   # 새 글은 새 카테고리 기본
-        verbose_name="카테고리",
+        default="first_home_story",
+        verbose_name="카테고리 (레거시)",
     )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -71,6 +110,9 @@ class Post(models.Model):
         verbose_name_plural = "커뮤니티 글 목록"
 
     def __str__(self):
+        # 새 tab 표시명 우선, 없으면 레거시 category fallback
+        if self.tab:
+            return f"[{self.get_tab_display()}] {self.title}"
         return f"[{self.get_category_display()}] {self.title}"
 
 
@@ -99,3 +141,79 @@ class PostLike(models.Model):
 
     def __str__(self):
         return f"{self.user} → {self.post_id}"
+
+
+class PostBookmark(models.Model):
+    """글 북마크 — 1인 1회 제한. PostLike 패턴 그대로 차용."""
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+        verbose_name="게시글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="post_bookmarks",
+        verbose_name="사용자",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="저장일")
+
+    class Meta:
+        db_table        = "community_post_bookmark"
+        unique_together = [("post", "user")]  # ★ 1인 1북마크
+        ordering        = ["-created_at"]     # 최근 저장 순 — bookmarked list 에서 활용
+        verbose_name        = "글 북마크"
+        verbose_name_plural = "글 북마크 목록"
+
+    def __str__(self):
+        return f"{self.user} 🔖 {self.post_id}"
+
+
+class PostView(models.Model):
+    """글 조회 기록 — 중복 카운트 차단용.
+
+    식별 방식:
+      - 로그인 사용자: user 외래키
+      - 익명 사용자: Django 세션 키 (request.session.session_key)
+
+    24시간 윈도우 정책: 같은 식별자가 24시간 안에 같은 글을 재방문해도 view_count +1 안 함.
+    24시간 후 재방문은 신규 카운트(트래픽 통계 의미 유지).
+    """
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="view_logs",
+        verbose_name="게시글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="post_views",
+        null=True,
+        blank=True,
+        verbose_name="로그인 사용자",
+    )
+    session_key = models.CharField(
+        max_length=40,
+        blank=True,
+        default="",
+        verbose_name="익명 세션 키",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="조회일")
+
+    class Meta:
+        db_table = "community_post_view"
+        # 24시간 윈도우 조회 최적화 — (post, user|session_key, 시간) 조합 인덱스
+        indexes = [
+            models.Index(fields=["post", "user", "-created_at"]),
+            models.Index(fields=["post", "session_key", "-created_at"]),
+        ]
+        verbose_name        = "글 조회 기록"
+        verbose_name_plural = "글 조회 기록 목록"
+
+    def __str__(self):
+        who = self.user.username if self.user_id else f"anon({self.session_key[:6]})"
+        return f"{who} → 글#{self.post_id}"

@@ -14,13 +14,55 @@
   const $ = (id) => document.getElementById(id);
 
   // ─────────────────────────────────────────────────────
+  // 카테고리 매핑 — constants.py TAB_TO_SUBS + SUB_CHOICES 라벨 미러
+  // ─────────────────────────────────────────────────────
+  // 역할: 글쓰기 모달에서 bfTab 변경 시 bfSubcategory 옵션을 동적 갱신.
+  // DRY 주의: community/constants.py 가 단일 출처지만, 클라이언트가 매번 API 호출하는
+  // 것보다 정적 미러가 빠름. 다음 sprint 에서 /community/api/categories/ 로 빼기 권장.
+  // 동기화: constants.py 의 TAB_CHOICES/SUB_CHOICES/TAB_TO_SUBS 변경 시 여기도 같이 수정.
+  // ─────────────────────────────────────────────────────
+  const TAB_TO_SUBS = {
+    commune: [
+      ['always_searching',      '늘 구하는 집'],
+      ['viewing_review',        '집 보러 다닌 후기'],
+      ['contract_moving_story', '계약 ~ 이사 경험담'],
+    ],
+    neighborhood: [
+      ['praise_broker',  '칭찬하고 싶은 부동산'],
+      ['town_pros_cons', '우리 동네 자랑·단점'],
+      ['town_news',      '동네 새로운 소식'],
+      ['redev_channel',  '재건축·재개발 소통방'],
+    ],
+    gov_news: [
+      ['policy_announce',       '정책 발표·해석'],
+      ['tax_loan_subscription', '세금·대출·청약'],
+      ['policy_news',           '정책뉴스'],
+    ],
+    is_this_normal: [
+      ['owner_normal',  '집주인이 이래도 되나요?'],
+      ['broker_normal', '부동산이 이래도 되나요?'],
+      ['damage_share',  '피해 사례 공유'],
+    ],
+    check_with_me: [
+      ['contract_review',    '계약 전 검토 요청'],
+      ['contract_follow_up', '계약 후속: 갱신·보증금·중도해지'],
+    ],
+  };
+
+  // ─────────────────────────────────────────────────────
   // 상태
+  // ─────────────────────────────────────────────────────
+  // 필터 우선순위: virtualTab (hot/recent) > (tab + subcategory)
+  // - virtualTab 이 'hot'/'recent' 이면 /api/posts/{virtualTab}/ 호출, tab/subcategory 무시
+  // - 빈값이면 일반 list 호출 + ?tab=&subcategory= 파라미터
   // ─────────────────────────────────────────────────────
   const state = {
     page: 1,
     pageSize: 10,
     total: 0,
-    category: '',
+    tab: '',                   // 메인 5탭 (commune/neighborhood/gov_news/is_this_normal/check_with_me) — 빈값=전체
+    subcategory: '',           // 15서브 (현재 화면엔 없음 — payload 전용)
+    virtualTab: '',            // 'hot' | 'recent' | '' (가상탭, 글 작성 X)
     items: [],
     mode: 'create',   // 'create' | 'edit'
     editId: null,
@@ -33,6 +75,58 @@
     selectedExistingIds: new Set(),  // 다중 선택: 기존 사진 id
     selectedNewIdxs: new Set(),      // 다중 선택: 새 파일 인덱스
   };
+
+  // ─────────────────────────────────────────────────────
+  // bfTab 변경 → bfSubcategory 옵션 자동 갱신
+  // ─────────────────────────────────────────────────────
+  // 역할: 글쓰기 모달에서 사용자가 탭 바꿀 때 그 탭의 서브만 노출.
+  // 효과: serializer 의 TAB_TO_SUBS 정합성 검증을 피할 수 있게 클라이언트에서 가이드.
+  // 정합성 강제는 backend (이중 안전망).
+  // ─────────────────────────────────────────────────────
+  function fillSubcategoryOptions(tab, selectedValue) {
+    const select = $('bfSubcategory');
+    if (!select) return;
+    select.innerHTML = '';
+    (TAB_TO_SUBS[tab] || []).forEach(([value, label]) => {
+      const opt = document.createElement('option');
+      opt.value = value;
+      opt.textContent = label;
+      if (selectedValue && selectedValue === value) opt.selected = true;
+      select.appendChild(opt);
+    });
+  }
+
+  // ─────────────────────────────────────────────────────
+  // 서브탭 동적 렌더링 — 메인탭 클릭 시 그 탭의 서브 목록을 #boardSubTabs 에 그림
+  // ─────────────────────────────────────────────────────
+  // 역할: 5탭 → 15서브 게시판 진입점. '전체' 탭이면 서브탭 숨김.
+  // 첫 버튼은 항상 "(탭 이름) 전체" — 서브 필터 해제용.
+  // ─────────────────────────────────────────────────────
+  function renderSubTabs(tab) {
+    const wrap = $('boardSubTabs');
+    if (!wrap) return;
+    const subs = TAB_TO_SUBS[tab] || [];
+    if (!tab || subs.length === 0) {
+      wrap.hidden = true;
+      wrap.innerHTML = '';
+      return;
+    }
+    // 첫 버튼: 탭 전체 (서브 해제)
+    let html = `<button type="button" class="board-tab board-tab--sub is-active" data-sub="" role="tab" aria-selected="true" style="--enter-delay:0ms">전체</button>`;
+    subs.forEach(([value, label], idx) => {
+      // 각 서브탭에 지연 — 좌→우 순차 등장 효과 (CSS animation 으로 즉시 fade-up)
+      const delay = (idx + 1) * 40;
+      html += `<button type="button" class="board-tab board-tab--sub" data-sub="${value}" role="tab" aria-selected="false" data-tip="${label} 게시판" style="--enter-delay:${delay}ms">${label}</button>`;
+    });
+    wrap.innerHTML = html;
+    wrap.hidden = false;
+    // CSS 키프레임 재시작을 위해 강제 reflow
+    wrap.querySelectorAll('.board-tab--sub').forEach((el) => {
+      el.classList.remove('is-entering');
+      void el.offsetWidth;
+      el.classList.add('is-entering');
+    });
+  }
 
   // ─────────────────────────────────────────────────────
   // 유틸
@@ -266,24 +360,32 @@
       // 복구: 아래 빈 문자열을 git log eefed71 의 렌더 코드로 되돌리면 즉시 다시 보임.
       const ribbonsHtml = '';
 
+      // NEW 뱃지: 작성 24h 이내면 빨간 알약. backend serializers.get_is_new() 가 판정.
+      const newBadge = p.is_new ? '<span class="board-badge board-badge--new">NEW</span>' : '';
+      // 북마크 버튼: 활성(is-on)이면 진한 색. data-bookmark-id 로 위임 핸들러가 식별.
       tr.innerHTML = `
         <td class="col-no">${startNo - i}</td>
-        <td class="col-title">${ribbonsHtml}${escapeHtml(p.title)}</td>
+        <td class="col-title">${ribbonsHtml}${escapeHtml(p.title)}${newBadge}</td>
         <td class="col-author">${escapeHtml(p.author_name)}</td>
         <td class="col-date">${fmtDate(p.created_at)}</td>
         <td class="col-view">${p.view_count}</td>
         <td class="col-like">${p.like_count}</td>
+        <td class="col-bookmark">
+          <button type="button" class="board-bookmark-btn ${p.is_bookmarked ? 'is-on' : ''}"
+                  data-bookmark-id="${p.id}"
+                  title="${p.is_bookmarked ? '북마크 해제' : '북마크 추가'}">🔖</button>
+        </td>
       `;
       tr.addEventListener('click', () => openDetail(p.id));
       tbody.appendChild(tr);
     });
 
-    // 7행까지 빈 행 채우기
+    // 7행까지 빈 행 채우기 (col 7개로 보정)
     const pad = Math.max(0, 7 - rows.length);
     for (let i = 0; i < pad; i++) {
       const tr = document.createElement('tr');
       tr.className = 'board-row board-row--empty';
-      tr.innerHTML = `<td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td>`;
+      tr.innerHTML = `<td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>`;
       tbody.appendChild(tr);
     }
 
@@ -297,14 +399,23 @@
   // 목록 가져오기
   // ─────────────────────────────────────────────────────
   async function loadList() {
-    const url = new URL(CFG.listUrl, window.location.origin);
+    // URL 분기:
+    //   - virtualTab === 'hot' / 'recent' → /api/posts/{virtualTab}/ (action endpoint)
+    //   - 빈값 → /api/posts/ + ?tab=&subcategory=
+    let url;
+    if (state.virtualTab === 'hot' || state.virtualTab === 'recent') {
+      url = new URL(CFG.listUrl + state.virtualTab + '/', window.location.origin);
+    } else {
+      url = new URL(CFG.listUrl, window.location.origin);
+      if (state.tab)         url.searchParams.set('tab',         state.tab);
+      if (state.subcategory) url.searchParams.set('subcategory', state.subcategory);
+    }
     url.searchParams.set('page', state.page);
-    if (state.category) url.searchParams.set('category', state.category);
 
     const { ok, data } = await api(url.toString());
     if (!ok || !data || !data.success) {
       $('boardTbody').innerHTML =
-        `<tr class="board-row board-row--empty"><td colspan="6">불러오기 실패</td></tr>`;
+        `<tr class="board-row board-row--empty"><td colspan="7">불러오기 실패</td></tr>`;
       return;
     }
     state.items    = data.data || [];
@@ -331,7 +442,11 @@
 
     if (isForm) {
       $('bfTitle').value    = post ? post.title : '';
-      $('bfCategory').value = post ? post.category : 'latest';
+      // 새 분류 — tab 먼저 세팅 후 그 탭의 서브 옵션 채우기, 마지막에 서브 선택
+      const initTab = post ? (post.tab || 'commune') : 'commune';
+      const initSub = post ? (post.subcategory || '') : '';
+      $('bfTab').value = initTab;
+      fillSubcategoryOptions(initTab, initSub);
       $('bfNickname').value = post ? (post.nickname || '') : '';
       $('bfContent').value  = post ? post.content : '';
       $('bfFeedback').textContent = '';
@@ -372,10 +487,12 @@
   // ─────────────────────────────────────────────────────
   $('bfSubmit').addEventListener('click', async () => {
     const payload = {
-      title:    $('bfTitle').value.trim(),
-      category: $('bfCategory').value,
-      nickname: $('bfNickname').value.trim(),
-      content:  $('bfContent').value.trim(),
+      title:       $('bfTitle').value.trim(),
+      // 새 분류 — backend 가 read_only category 는 무시함. tab/subcategory 가 정답.
+      tab:         $('bfTab').value,
+      subcategory: $('bfSubcategory').value,
+      nickname:    $('bfNickname').value.trim(),
+      content:     $('bfContent').value.trim(),
     };
     if (!payload.title)   { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
     if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; return; }
@@ -435,7 +552,9 @@
     const p = data.data;
     state.currentDetail = p;
 
-    $('bdCategory').textContent = p.category_display || p.category;
+    // 새 분류 표시: "🏡 소통소통 · 집 보러 다닌 후기" 형식. 빈 값은 점 표시도 생략.
+    $('bdCategory').textContent = [p.tab_display, p.subcategory_display]
+      .filter(Boolean).join(' · ') || (p.category_display || '');
     $('bdAuthor').textContent   = p.author_name;
     $('bdDate').textContent     = fmtDate(p.created_at);
     $('bdView').textContent     = p.view_count;
@@ -446,6 +565,13 @@
     const isMine = CFG.isAuthenticated && (p.author_name === CFG.currentUser || (p.nickname === '' && p.author && CFG.currentUser));
     $('bdEditBtn').style.display   = isMine ? 'inline-block' : 'none';
     $('bdDeleteBtn').style.display = isMine ? 'inline-block' : 'none';
+
+    // 상세 모달 북마크 버튼 — 현재 상태 반영 (is-on 클래스 + 라벨)
+    const bdBookmarkBtn = $('bdBookmarkBtn');
+    if (bdBookmarkBtn) {
+      bdBookmarkBtn.classList.toggle('is-on', !!p.is_bookmarked);
+      bdBookmarkBtn.textContent = p.is_bookmarked ? '🔖 북마크됨' : '🔖 북마크';
+    }
 
     renderImages(p);
     openModal({ mode: 'detail', post: p });
@@ -543,27 +669,134 @@
   });
 
   // ─────────────────────────────────────────────────────
+  // 북마크 토글 — 상세 모달 버튼
+  // ─────────────────────────────────────────────────────
+  $('bdBookmarkBtn').addEventListener('click', async () => {
+    if (!CFG.isAuthenticated) {
+      alert('북마크는 로그인이 필요합니다.');
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+    if (!state.currentDetail) return;
+    const { ok, data } = await api(CFG.listUrl + state.currentDetail.id + '/bookmark/', { method: 'POST' });
+    if (ok && data && data.success) {
+      const on = data.data.bookmarked;
+      const btn = $('bdBookmarkBtn');
+      btn.classList.toggle('is-on', on);
+      btn.textContent = on ? '🔖 북마크됨' : '🔖 북마크';
+      state.currentDetail.is_bookmarked = on;
+      // 표 행도 동기화 — 같은 글의 표 행 버튼 클래스 갱신
+      const rowBtn = document.querySelector(`.board-bookmark-btn[data-bookmark-id="${state.currentDetail.id}"]`);
+      if (rowBtn) {
+        rowBtn.classList.toggle('is-on', on);
+        rowBtn.title = on ? '북마크 해제' : '북마크 추가';
+      }
+    }
+  });
+
+  // ─────────────────────────────────────────────────────
+  // 북마크 토글 — 게시판 표 행 위임 (행 클릭 → 상세 열림과 충돌 방지: stopPropagation)
+  // ─────────────────────────────────────────────────────
+  $('boardTbody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.board-bookmark-btn');
+    if (!btn) return;
+    e.stopPropagation();   // 같은 tr 의 openDetail 트리거 차단
+    if (!CFG.isAuthenticated) {
+      alert('북마크는 로그인이 필요합니다.');
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+    const postId = btn.dataset.bookmarkId;
+    if (!postId) return;
+    const { ok, data } = await api(CFG.listUrl + postId + '/bookmark/', { method: 'POST' });
+    if (ok && data && data.success) {
+      const on = data.data.bookmarked;
+      btn.classList.toggle('is-on', on);
+      btn.title = on ? '북마크 해제' : '북마크 추가';
+      // state.items 동기화 — 모달 재오픈 시 정합성
+      const item = state.items.find((p) => String(p.id) === String(postId));
+      if (item) item.is_bookmarked = on;
+    }
+  });
+
+  // ─────────────────────────────────────────────────────
   // 페이저 / 카테고리 / 닫기
   // ─────────────────────────────────────────────────────
+  // 페이저 — 페이지 변경 시 표 상단으로 부드럽게 스크롤
+  function scrollToBoardTop() {
+    const wrap = document.querySelector('.board-table-wrap');
+    if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   $('boardPrev').addEventListener('click', () => {
-    if (state.page > 1) { state.page -= 1; loadList(); }
+    if (state.page > 1) { state.page -= 1; loadList(); scrollToBoardTop(); }
   });
   $('boardNext').addEventListener('click', () => {
     const totalPages = Math.max(1, Math.ceil(state.total / state.pageSize));
-    if (state.page < totalPages) { state.page += 1; loadList(); }
+    if (state.page < totalPages) { state.page += 1; loadList(); scrollToBoardTop(); }
   });
-  // 카테고리 탭 — 클릭 시 해당 카테고리만 필터링 + active 표시
+  // 메인 탭 — data-tab="" / "commune" / "neighborhood" / ... — backend ?tab= 필터
+  // 클릭 시 메인 active 갱신 + 가상탭 active 해제 (상호 배타).
   $('boardTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.board-tab');
     if (!btn) return;
-    document.querySelectorAll('.board-tab').forEach((b) => {
+    document.querySelectorAll('#boardTabs .board-tab').forEach((b) => {
       const active = b === btn;
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
-    state.category = btn.dataset.cat || '';
-    state.page = 1;
+    document.querySelectorAll('#boardVirtualTabs .board-tab').forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    state.tab         = btn.dataset.tab || '';
+    state.subcategory = '';            // 메인탭 바뀌면 서브 선택 리셋
+    state.virtualTab  = '';
+    state.page        = 1;
+    renderSubTabs(state.tab);          // 해당 탭의 서브탭 동적 노출 (전체면 숨김)
     loadList();
+  });
+
+  // 서브탭 — data-sub="always_searching" 같은 15서브 슬러그 — backend ?subcategory= 필터
+  // 위임 패턴: nav 자체에 한 번만 리스너 부착. 동적 버튼 변경에도 대응.
+  const subTabsEl = $('boardSubTabs');
+  if (subTabsEl) subTabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.board-tab--sub');
+    if (!btn) return;
+    subTabsEl.querySelectorAll('.board-tab--sub').forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    state.subcategory = btn.dataset.sub || '';
+    state.page        = 1;
+    loadList();
+  });
+
+  // 가상 탭 — data-virtual="hot" / "recent" — backend hot/recent action 호출
+  // 클릭 시 가상탭 active 갱신 + 메인 active 해제.
+  const virtualTabsEl = $('boardVirtualTabs');
+  if (virtualTabsEl) virtualTabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.board-tab');
+    if (!btn) return;
+    document.querySelectorAll('#boardVirtualTabs .board-tab').forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('#boardTabs .board-tab').forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    state.tab         = '';
+    state.virtualTab  = btn.dataset.virtual || '';
+    state.page        = 1;
+    loadList();
+  });
+
+  // 글쓰기 모달: 탭 변경 → 서브 옵션 동적 갱신 (TAB_TO_SUBS 미러 참조)
+  const bfTabEl = $('bfTab');
+  if (bfTabEl) bfTabEl.addEventListener('change', () => {
+    fillSubcategoryOptions(bfTabEl.value);
   });
   document.querySelectorAll('[data-board-close]').forEach((el) =>
     el.addEventListener('click', closeModal)
