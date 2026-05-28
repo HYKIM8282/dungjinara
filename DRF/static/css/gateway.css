@@ -42,38 +42,50 @@ main.container:has(.gw-root) {
 .gw-grain { opacity: .04; }               /* 종이 질감만 살짝 */
 .gw-cursor-trail polyline { stroke: var(--gw-accent); stroke-width: 2.5; opacity: .7; }
 
-/* 홈 내용이 reveal(JS 옵저버) 미작동 시 투명하게 멈추는 문제 방지 →
-   CSS만으로 항상 보이게 + 부드러운 등장 애니메이션 */
-.gw-root .reveal {
-  opacity: 1;
-  transform: none;
-  animation: gwReveal .7s cubic-bezier(.4,0,.2,1) both;
-}
-.gw-root .reveal-delay-1 { animation-delay: .08s; }
-.gw-root .reveal-delay-2 { animation-delay: .16s; }
-.gw-root .reveal-delay-3 { animation-delay: .24s; }
-.gw-root .reveal-delay-4 { animation-delay: .32s; }
-@keyframes gwReveal {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: none; }
+/* 홈 콘텐츠는 첫 로드부터 즉시 보이게(애니메이션 제거) — 빈 화면 방지 */
+.gw-root .reveal,
+.gw-root .reveal-delay-1,
+.gw-root .reveal-delay-2,
+.gw-root .reveal-delay-3,
+.gw-root .reveal-delay-4 {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none !important;
 }
 
 
 /* ================================================================
-   상단 마퀴 — 따뜻한 코랄 띠
+   상단 마퀴 — 따뜻한 코랄 띠 (한 줄 무한 스크롤)
    ================================================================ */
 .gw-marquee {
+  position: relative;
   background: var(--gw-accent);
   color: #FFFDF8;
   border: none;
+  overflow: hidden;            /* 좌우 넘침 자르기 */
+  white-space: nowrap;          /* 텍스트 줄바꿈 방지 (블록처럼 쌓이지 않게) */
 }
+.gw-marquee__track {
+  display: inline-flex;
+  width: max-content;
+  animation: gwMarquee 32s linear infinite;
+}
+.gw-marquee:hover .gw-marquee__track { animation-play-state: paused; }
 .gw-marquee__track span {
+  display: inline-block;
+  padding: 11px 0;
   font-family: var(--gw-sans);
   font-weight: 700;
+  font-size: 13px;
   letter-spacing: .04em;
   text-transform: none;
 }
-.gw-marquee__track i { color: #FFF3DA; margin: 0 18px; }
+.gw-marquee__track i { color: #FFF3DA; font-style: normal; margin: 0 18px; }
+@keyframes gwMarquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }  /* 두 묶음이라 -50%에서 매끄럽게 반복 */
+}
 
 
 /* ================================================================
@@ -84,9 +96,9 @@ main.container:has(.gw-root) {
   min-height: auto;
   background: var(--gw-cream);
   color: var(--gw-ink);
-  padding: 80px 48px 64px;
+  padding: 28px 48px 48px;     /* 위 여백 줄여 콘텐츠를 위로 */
   display: flex;
-  align-items: center;
+  align-items: flex-start;     /* 가운데정렬 → 위 정렬 */
   overflow: hidden;
 }
 /* 배경: 둥실 떠다니는 파스텔 블롭 (격자 대신) */

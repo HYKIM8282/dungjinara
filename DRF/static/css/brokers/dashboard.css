@@ -7,7 +7,7 @@
 
 .db-hero {
   position: relative;
-  background: linear-gradient(140deg, #1A2A44 0%, #243B5E 55%, #2E4A75 100%);
+  background: linear-gradient(140deg, var(--navy-900) 0%, var(--navy-800) 55%, #2E4A75 100%);
   color: #FFFFFF;
   padding: 64px 0;
   overflow: hidden;
@@ -34,7 +34,7 @@
   gap: 8px;
   font-size: 11.5px;
   font-weight: 700;
-  color: #C9A961;
+  color: var(--gold);
   margin-bottom: 18px;
   text-transform: uppercase;
   letter-spacing: .9px;
@@ -43,7 +43,7 @@
 .db-hero__label-dot {
   width: 6px;
   height: 6px;
-  background: #C9A961;
+  background: var(--gold);
   border-radius: 50%;
   animation: pulse-dot 2s ease-in-out infinite;
 }
@@ -64,7 +64,7 @@
 
 .db-hero__title em {
   font-style: normal;
-  color: #C9A961;
+  color: var(--gold);
 }
 
 .db-hero__desc {
@@ -100,7 +100,7 @@
 /* ── STATS BAR ─────────────────────────── */
 
 .db-stats-bar {
-  background: #1A2A44;
+  background: var(--navy-900);
   padding: 40px 0;
   border-bottom: 1px solid rgba(217, 119, 6, .18);
 }
@@ -154,8 +154,8 @@
   border-radius: 2px;
 }
 
-.db-stat:nth-child(2) .db-stat__num  { color: #C9A961; }
-.db-stat:nth-child(2) .db-stat__line { background: #C9A961; }
+.db-stat:nth-child(2) .db-stat__num  { color: var(--gold); }
+.db-stat:nth-child(2) .db-stat__line { background: var(--gold); }
 
 .db-stat:nth-child(3) .db-stat__num  { color: #7AA889; }
 .db-stat:nth-child(3) .db-stat__line { background: #7AA889; }
@@ -197,7 +197,7 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #B8924A;
+  color: var(--gold-deep);
   letter-spacing: .7px;
   margin-bottom: 5px;
 }
@@ -205,7 +205,7 @@
 .db-map-card__title {
   font-size: 20px;
   font-weight: 800;
-  color: #1A2A44;
+  color: var(--navy-900);
   margin: 0;
   letter-spacing: -.4px;
 }
@@ -215,15 +215,15 @@
   align-items: center;
   gap: 7px;
   padding: 7px 12px;
-  background: #FAF6EF;
+  background: var(--ivory);
   border: 1px solid #BFBFBF;
   border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
-  color: #1A2A44;
+  color: var(--navy-900);
 }
 
-#selected-badge svg { color: #B8924A; flex-shrink: 0; }
+#selected-badge svg { color: var(--gold-deep); flex-shrink: 0; }
 
 .close-btn {
   cursor: pointer;
@@ -232,7 +232,7 @@
   transition: color .18s ease;
   margin-left: 3px;
 }
-.close-btn:hover { color: #1A2A44; }
+.close-btn:hover { color: var(--navy-900); }
 
 .db-map-card__body {
   padding: 24px;
@@ -316,7 +316,7 @@
 .db-map-hint__dot {
   width: 5px;
   height: 5px;
-  background: #B8924A;
+  background: var(--gold-deep);
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -337,9 +337,9 @@
   margin-bottom: 12px;
   letter-spacing: -.02em;
 }
-.db-dong-panel__label svg { color: #B8924A; }
+.db-dong-panel__label svg { color: var(--gold-deep); }
 .db-dong-panel__label #dongPanelGuName {
-  color: #1A2A44;
+  color: var(--navy-900);
   font-weight: 800;
 }
 
@@ -367,8 +367,8 @@
 }
 .db-dong-btn:hover {
   background: #EBE3CF;
-  border-color: #B8924A;
-  color: #B8924A;
+  border-color: var(--gold-deep);
+  color: var(--gold-deep);
   transform: translateY(-1px);
   text-decoration: none;
 }
@@ -401,7 +401,7 @@
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #B8924A;
+  color: var(--gold-deep);
   letter-spacing: .7px;
   margin-bottom: 16px;
 }
@@ -423,7 +423,7 @@
   border: 1.5px solid #DCD6CB;
   border-radius: 10px;
   text-decoration: none;
-  color: #1A2A44;
+  color: var(--navy-900);
   transition: all .18s ease;
 }
 .db-shortcut:hover {
@@ -459,7 +459,7 @@
 .db-shortcut__title {
   font-size: 13.5px;
   font-weight: 700;
-  color: #1A2A44;
+  color: var(--navy-900);
 }
 
 .db-shortcut__sub {
@@ -472,7 +472,7 @@
   color: #BFBFBF;
   transition: color .18s ease;
 }
-.db-shortcut:hover .db-shortcut__arrow { color: #B8924A; }
+.db-shortcut:hover .db-shortcut__arrow { color: var(--gold-deep); }
 
 /* ── District Picker ── */
 
@@ -489,7 +489,7 @@
   border: 1.5px solid #DCD6CB;
   border-radius: 8px;
   font-size: 13.5px;
-  color: #1A2A44;
+  color: var(--navy-900);
   cursor: pointer;
   transition: all .18s ease;
   font-family: inherit;
@@ -508,7 +508,7 @@
   justify-content: center;
   gap: 8px;
   padding: 11px 16px;
-  background: #1A2A44;
+  background: var(--navy-900);
   border: none;
   border-radius: 8px;
   font-size: 13.5px;
@@ -529,7 +529,7 @@
 /* ── Trust Card ── */
 
 .db-trust-card {
-  background: linear-gradient(135deg, #1A2A44 0%, #2E4A75 100%);
+  background: linear-gradient(135deg, var(--navy-900) 0%, #2E4A75 100%);
   border-radius: 12px;
   padding: 20px;
   color: #FFFFFF;
@@ -548,7 +548,7 @@
   background: rgba(217, 119, 6, .18);
   border-radius: 8px;
   flex-shrink: 0;
-  color: #C9A961;
+  color: var(--gold);
 }
 
 .db-trust-card__body { flex: 1; }

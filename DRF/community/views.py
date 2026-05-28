@@ -42,7 +42,9 @@ class PostViewSet(viewsets.ModelViewSet):
     /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
     /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
     """
-    queryset           = Post.objects.all().select_related("author")
+    # 🏢 select_related("related_agent") — serializer 가 부동산 표시 3종(name/rep/region)을
+    #    참조하므로 미리 JOIN 해서 N+1 쿼리 회피. nullable FK 라 LEFT OUTER JOIN.
+    queryset           = Post.objects.all().select_related("author", "related_agent")
     serializer_class   = PostSerializer
     parser_classes     = [JSONParser]
 
@@ -74,6 +76,9 @@ class PostViewSet(viewsets.ModelViewSet):
         tab         = request.query_params.get("tab", "").strip()
         subcategory = request.query_params.get("subcategory", "").strip()
         category    = request.query_params.get("category", "").strip()  # 레거시
+        # 🏢 부동산별 필터 — "이 부동산 관련 글" 보기 (brokers 상세에서 링크할 때)
+        #   예: /community/api/posts/?agent=1768
+        agent_id    = request.query_params.get("agent", "").strip()
         try:
             page = max(int(request.query_params.get("page", 1)), 1)
         except (TypeError, ValueError):
@@ -86,6 +91,8 @@ class PostViewSet(viewsets.ModelViewSet):
             qs = qs.filter(subcategory=subcategory)
         if category:
             qs = qs.filter(category=category)
+        if agent_id and agent_id.isdigit():
+            qs = qs.filter(related_agent_id=int(agent_id))
 
         total = qs.count()
         start = (page - 1) * self.PAGE_SIZE

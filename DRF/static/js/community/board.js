@@ -74,6 +74,11 @@
     lightboxIndex: 0,          // 현재 라이트박스 인덱스
     selectedExistingIds: new Set(),  // 다중 선택: 기존 사진 id
     selectedNewIdxs: new Set(),      // 다중 선택: 새 파일 인덱스
+    // 🏢 글에 매칭할 brokers 부동산 — 모달에서 검색·선택 시 채워짐, 폼 제출 시 함께 전송
+    //   - selectedAgentId: brokers.RealEstateAgent.id (없으면 null)
+    //   - selectedAgentLabel: 표시용 "상호: X · 대표: Y · 지역: Z"
+    selectedAgentId:    null,
+    selectedAgentLabel: '',
   };
 
   // ─────────────────────────────────────────────────────
@@ -458,6 +463,16 @@
         state.existingImages = post.images.slice();
         renderImagePreview();
       }
+      // 🏢 부동산 선택 초기화 — 새 모달이면 깨끗하게, 수정이면 기존 매칭 복원
+      resetBrokerPick();
+      if (mode === 'edit' && post && post.related_agent_id) {
+        applyBrokerSelection({
+          id:          post.related_agent_id,
+          bsnm_cmpnm:  post.related_agent_name   || '',
+          brkr_nm:     post.related_agent_rep    || '',
+          ld_code_nm:  post.related_agent_region || '',
+        });
+      }
     }
 
     $('boardModal').classList.add('is-open');
@@ -493,6 +508,8 @@
       subcategory: $('bfSubcategory').value,
       nickname:    $('bfNickname').value.trim(),
       content:     $('bfContent').value.trim(),
+      // 🏢 선택한 부동산 ID (없으면 null — backend 에서 nullable FK 로 처리)
+      related_agent_id: state.selectedAgentId,
     };
     if (!payload.title)   { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
     if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; return; }
@@ -561,6 +578,21 @@
     $('bdLike').textContent     = p.like_count;
     $('bdTitle').textContent    = p.title;
     $('bdContent').textContent  = p.content;
+
+    // 🏢 관련 부동산 배지 — 글에 매칭된 부동산이 있으면 제목 옆에 표시
+    //   응답 필드: related_agent_id / related_agent_name / related_agent_rep / related_agent_region
+    //   (community/serializers.py PostSerializer 의 read-only SerializerMethodField)
+    const bdBroker = $('bdBroker');
+    if (bdBroker) {
+      if (p.related_agent_id) {
+        $('bdBrokerName').textContent   = p.related_agent_name   || '—';
+        $('bdBrokerRep').textContent    = p.related_agent_rep    || '—';
+        $('bdBrokerRegion').textContent = p.related_agent_region || '—';
+        bdBroker.hidden = false;
+      } else {
+        bdBroker.hidden = true;
+      }
+    }
 
     const isMine = CFG.isAuthenticated && (p.author_name === CFG.currentUser || (p.nickname === '' && p.author && CFG.currentUser));
     $('bdEditBtn').style.display   = isMine ? 'inline-block' : 'none';
@@ -899,6 +931,183 @@
     else if (e.key === 'ArrowLeft')  lightboxPrev();
     else if (e.key === 'ArrowRight') lightboxNext();
   });
+
+  // ─────────────────────────────────────────────────────
+  // 🏢 글쓰기 모달 내 부동산 검색·선택
+  // ─────────────────────────────────────────────────────
+  // 흐름:
+  //   1) 모달 안 input 에 키워드 입력 → 검색 버튼 / Enter
+  //   2) GET /brokers/api/agents/?q=키워드  (4필드 OR — brokers/views.py:list)
+  //   3) 결과 카드 라디오 리스트 노출 (동명이인·동일상호 여러 건이면 다 표시)
+  //   4) 라디오 선택 → state.selectedAgentId 저장 + "선택됨" 배지 표시
+  //   5) 폼 제출 시 payload.related_agent_id 로 함께 전송
+  // 백엔드:
+  //   - brokers/views.py:RealEstateAgentViewSet.list ?q= 통합 검색
+  //   - community/serializers.py:PostSerializer related_agent_id (write) + related_agent_* (read)
+  // ─────────────────────────────────────────────────────
+  const BROKER_API_URL = '/brokers/api/agents/';
+
+  // XSS 방지 — DB 값을 innerHTML 로 박기 전 escape 필수
+  function escapeHtml(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => (
+      { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+    ));
+  }
+
+  // 지역 라벨: "서울특별시 송파구" → "송파구" 만 추출 (시·군·구 마지막 토큰)
+  function shortRegion(ldCodeNm) {
+    if (!ldCodeNm) return '';
+    const parts = String(ldCodeNm).split(/\s+/).filter(Boolean);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      if (parts[i].endsWith('구') || parts[i].endsWith('시') || parts[i].endsWith('군')) {
+        return parts[i];
+      }
+    }
+    return ldCodeNm;
+  }
+
+  // 모달 닫기/새로 열기 시 호출 — input 비우고 결과·선택 영역 모두 초기 상태로
+  function resetBrokerPick() {
+    state.selectedAgentId    = null;
+    state.selectedAgentLabel = '';
+    const qInput  = $('bfBrokerQuery');
+    const sel     = $('bfBrokerSelected');
+    const results = $('bfBrokerResults');
+    const list    = $('bfBrokerResultsList');
+    const empty   = $('bfBrokerResultsEmpty');
+    const cnt     = $('bfBrokerResultsCount');
+    if (qInput)  qInput.value     = '';
+    if (sel)     sel.hidden       = true;
+    if (results) results.hidden   = true;
+    if (list)    list.innerHTML   = '';
+    if (empty)   empty.hidden     = true;
+    if (cnt)     cnt.textContent  = '0';
+  }
+
+  function applyBrokerSelection(agent) {
+    state.selectedAgentId = agent.id;
+    const region = shortRegion(agent.ld_code_nm);
+    const parts  = [];
+    if (agent.bsnm_cmpnm) parts.push(`상호: ${agent.bsnm_cmpnm}`);
+    if (agent.brkr_nm)    parts.push(`대표: ${agent.brkr_nm}`);
+    if (region)           parts.push(`지역: ${region}`);
+    state.selectedAgentLabel = parts.join(' · ');
+
+    const txt = $('bfBrokerSelectedText');
+    const sel = $('bfBrokerSelected');
+    if (txt) txt.textContent = state.selectedAgentLabel || `ID: ${agent.id}`;
+    if (sel) sel.hidden = false;
+    // 선택 완료 — 결과 목록은 접어 화면 정리
+    const results = $('bfBrokerResults');
+    if (results) results.hidden = true;
+  }
+
+  function clearBrokerSelection() {
+    state.selectedAgentId    = null;
+    state.selectedAgentLabel = '';
+    const sel = $('bfBrokerSelected');
+    if (sel) sel.hidden = true;
+    document
+      .querySelectorAll('input[name="bfBrokerPick"]:checked')
+      .forEach((r) => { r.checked = false; });
+  }
+
+  function renderBrokerPickRow(agent) {
+    const region  = shortRegion(agent.ld_code_nm);
+    const name    = agent.bsnm_cmpnm || '(상호 미상)';
+    const rep     = agent.brkr_nm    || '—';
+    const addr    = agent.rdnmadr || agent.mnnmadr || '';
+    const checked = state.selectedAgentId === agent.id ? 'checked' : '';
+    // 카드 1줄: [라디오] 상호 X | 대표명 Y | 지역 Z
+    return `
+      <label class="broker-pick__row">
+        <input type="radio" name="bfBrokerPick" value="${agent.id}" ${checked}>
+        <span class="broker-pick__row-grid">
+          <span class="broker-pick__row-cell"><em>상호</em>${escapeHtml(name)}</span>
+          <span class="broker-pick__row-cell"><em>대표명</em>${escapeHtml(rep)}</span>
+          <span class="broker-pick__row-cell"><em>지역</em>${escapeHtml(region || '—')}</span>
+        </span>
+        ${addr ? `<span class="broker-pick__row-addr">📍 ${escapeHtml(addr)}</span>` : ''}
+      </label>
+    `;
+  }
+
+  async function runBrokerPickSearch(q) {
+    const list  = $('bfBrokerResultsList');
+    const box   = $('bfBrokerResults');
+    const empty = $('bfBrokerResultsEmpty');
+    const cnt   = $('bfBrokerResultsCount');
+    if (!box || !list) return;
+
+    box.hidden   = false;
+    if (empty) empty.hidden = true;
+    list.innerHTML = '<div class="broker-pick__loading">🔍 부동산 검색 중…</div>';
+    if (cnt) cnt.textContent = '…';
+
+    const url = `${BROKER_API_URL}?q=${encodeURIComponent(q)}`;
+    const { ok, data } = await api(url);
+    if (!ok || !data) {
+      list.innerHTML = '<div class="broker-pick__error">검색 실패. 잠시 후 다시 시도해 주세요.</div>';
+      if (cnt) cnt.textContent = '0';
+      return;
+    }
+    const items = Array.isArray(data.results) ? data.results : [];
+    if (cnt) cnt.textContent = items.length;
+    if (items.length === 0) {
+      list.innerHTML = '';
+      if (empty) empty.hidden = false;
+      return;
+    }
+    list.innerHTML = items.map(renderBrokerPickRow).join('');
+  }
+
+  // 검색 버튼 클릭 + 입력창 Enter
+  const $bfBrokerSearchBtn = $('bfBrokerSearch');
+  const $bfBrokerQuery     = $('bfBrokerQuery');
+  if ($bfBrokerSearchBtn && $bfBrokerQuery) {
+    const submitSearch = () => {
+      const q = ($bfBrokerQuery.value || '').trim();
+      if (!q) {
+        $bfBrokerQuery.focus();
+        return;
+      }
+      runBrokerPickSearch(q);
+    };
+    $bfBrokerSearchBtn.addEventListener('click', submitSearch);
+    $bfBrokerQuery.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); submitSearch(); }
+    });
+  }
+
+  // 라디오 변경 (event delegation) — 동적으로 렌더된 카드도 잡음
+  const $bfBrokerResultsList = $('bfBrokerResultsList');
+  if ($bfBrokerResultsList) {
+    $bfBrokerResultsList.addEventListener('change', (e) => {
+      const radio = e.target.closest('input[name="bfBrokerPick"]');
+      if (!radio || !radio.checked) return;
+      // 카드 셀에서 이미 표시 중인 텍스트를 그대로 라벨화 (재요청 안 함)
+      const row   = radio.closest('.broker-pick__row');
+      const cells = row ? row.querySelectorAll('.broker-pick__row-cell') : [];
+      const get = (i) => {
+        if (!cells[i]) return '';
+        const em = cells[i].querySelector('em');
+        // <em>라벨</em>값 구조에서 값만 떼내기
+        return cells[i].textContent.slice(em ? em.textContent.length : 0).trim();
+      };
+      applyBrokerSelection({
+        id:         Number(radio.value),
+        bsnm_cmpnm: get(0),
+        brkr_nm:    get(1),
+        ld_code_nm: get(2),
+      });
+    });
+  }
+
+  // "✕ 해제" 버튼
+  const $bfBrokerClear = $('bfBrokerClear');
+  if ($bfBrokerClear) {
+    $bfBrokerClear.addEventListener('click', clearBrokerSelection);
+  }
 
   // 초기 로드
   loadList();

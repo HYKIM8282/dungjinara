@@ -2,6 +2,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.utils.timesince import timesince
 from rest_framework import serializers
 
+from brokers.models import RealEstateAgent
 from interactions.models import Ribbon
 from interactions.serializers import ImageSerializer, RibbonSerializer
 
@@ -39,6 +40,25 @@ class PostSerializer(serializers.ModelSerializer):
     # 작성 후 24시간 내 글에 NEW 뱃지 — 프론트에서 작은 빨간 표시
     is_new              = serializers.SerializerMethodField()
 
+    # ─────────────────────────────────────────────────────
+    # 🏢 관련 부동산 — 글쓰기 모달의 브로커 검색·선택 결과
+    # ─────────────────────────────────────────────────────
+    # 입출력: related_agent_id (INT) — JS 의 payload 키와 일치 (source 로 모델 필드 매핑)
+    #   - 쓰기: 클라이언트 → DRF 자동 검증(존재 여부) + Post.related_agent FK 저장
+    #   - 읽기: 응답에 부동산 ID 노출
+    # 읽기 전용: 부동산 표시 정보 (게시판/모달 별도 호출 없이 카드에 바로 표시)
+    # ─────────────────────────────────────────────────────
+    related_agent_id = serializers.PrimaryKeyRelatedField(
+        source="related_agent",
+        queryset=RealEstateAgent.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="brokers.RealEstateAgent.id (선택)",
+    )
+    related_agent_name   = serializers.SerializerMethodField()
+    related_agent_rep    = serializers.SerializerMethodField()
+    related_agent_region = serializers.SerializerMethodField()
+
     class Meta:
         model  = Post
         fields = [
@@ -66,6 +86,11 @@ class PostSerializer(serializers.ModelSerializer):
             "ribbons",
             "is_bookmarked",
             "is_new",
+            # 🏢 관련 부동산 (write: related_agent_id / read: id + 표시 3종)
+            "related_agent_id",
+            "related_agent_name",
+            "related_agent_rep",
+            "related_agent_region",
         ]
         read_only_fields = [
             "author",
@@ -104,6 +129,28 @@ class PostSerializer(serializers.ModelSerializer):
         from datetime import timedelta
         from django.utils import timezone
         return obj.created_at >= timezone.now() - timedelta(hours=24)
+
+    # ─── 🏢 관련 부동산 표시 필드 (모두 read-only) ───
+    # 게시판 카드/모달 복원에 사용 — 별도 brokers API 호출 없이 한 번에 표시.
+    # related_agent_id 가 None 이면 모두 None 반환.
+
+    def get_related_agent_name(self, obj):
+        # 상호명 (bsnm_cmpnm) — "세로공인중개사사무소"
+        return obj.related_agent.bsnm_cmpnm if obj.related_agent_id else None
+
+    def get_related_agent_rep(self, obj):
+        # 대표자명 (brkr_nm) — "김희영"
+        return obj.related_agent.brkr_nm if obj.related_agent_id else None
+
+    def get_related_agent_region(self, obj):
+        # 지역 — "서울특별시 송파구" 의 마지막 "구"/"시"/"군" 토큰만 추출
+        if not obj.related_agent_id:
+            return None
+        name = obj.related_agent.ld_code_nm or ""
+        for token in reversed(name.split()):
+            if token.endswith(("구", "시", "군")):
+                return token
+        return name or None
 
     # ─── 단일 필드 검증 ───
 

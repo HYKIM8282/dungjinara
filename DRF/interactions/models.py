@@ -131,16 +131,30 @@ class Image(Attachable):
 # DRY: Attachable 상속으로 GFK 인프라(content_type/object_id/index) 자동.
 # ─────────────────────────────────────────────────────────
 class Ribbon(Attachable):
-    """글(Post) 또는 중개사(RealEstateAgent)에 붙는 3단계 리본 — 사람한테 절대 X.
+    """🏷️ 글·댓글 단위 리본 (GFK) — 호명 감지·메타용.
+
+    ⚠️ AgentRibbon 과 헷갈리지 말 것:
+    ┌─────────────────┬───────────────────────────────────────────────┐
+    │ Ribbon (이 모델) │ 글(Post)·댓글(Review) 1개에 GFK 로 붙음        │
+    │                 │ 호명/감정 분석 결과 메타 표시. 1글당 여러 개 가능 │
+    ├─────────────────┼───────────────────────────────────────────────┤
+    │ AgentRibbon     │ 부동산(RealEstateAgent) 1곳에 1:1 캐시          │
+    │  (아래 클래스)  │ 부동산 종합 신뢰 점수 — brokers 페이지 표시용   │
+    └─────────────────┴───────────────────────────────────────────────┘
+
+    역사 (2026-05-27): 처음엔 Ribbon 하나로 글·중개사 모두 처리하려 했으나,
+    중개사 종합 점수는 캐시(1:1)가 더 효율적이라 AgentRibbon 으로 분리.
+    Ribbon 의 RealEstateAgent 매칭은 더 이상 사용 안 함 — 부동산 점수는 AgentRibbon 단일 출처.
 
     단계 정의는 interactions/constants.py RIBBON_LEVELS 단일 출처.
     색 진할수록 높은 등급: top(짙은남색) > gem(라벤더) > rich(하늘).
     DB 저장값: 'top' / 'gem' / 'rich' (코드키).
 
-    글용 vs 중개사용 구분:
-    - 글용:      score 가 -1~+1 (sentiment), review_count/penalty 는 0 (사용 X)
-    - 중개사용:  score 가 0~100 (집계+패널티), review_count 와 penalty 채워짐
-    구분 기준: content_type 이 Post 면 글용, RealEstateAgent 면 중개사용.
+    필드:
+    - score:   sentiment 점수 (-1~+1)
+    - confidence/model_name/model_version: AI 판정 메타
+    - is_manual: 운영자 수동 부여 여부
+    - User 객체에는 절대 부여 금지 (clean() 에서 차단 — 법적 안전)
     """
 
     # choices 는 constants.py 에서 import — 단계 추가/변경 시 그 파일 1곳만 수정
@@ -211,7 +225,32 @@ class Ribbon(Attachable):
 #   - 공공데이터(V-WORLD NED API) 로 갱신되는 RealEstateAgent 본체에는 손대지 않음
 # ─────────────────────────────────────────────────────────
 class AgentRibbon(models.Model):
-    """중개사 1명당 1개의 리본 캐시 — 리뷰가 갱신될 때마다 재계산."""
+    """🎀 부동산(중개사) 단위 종합 신뢰 점수 리본 — 메인 리본 시스템.
+
+    ⚠️ 위의 Ribbon 클래스와 헷갈리지 말 것 — 두 모델 비교는 Ribbon docstring 참고.
+
+    이 모델 = 부동산 종합 점수:
+    - 부동산 1곳 ↔ AgentRibbon 1개 (OneToOne)
+    - score (0~100) 가 핵심. 등급(level)은 score 임계값으로 자동 결정.
+    - brokers 목록 페이지에 표시되는 리본의 데이터 원천.
+
+    점수 공식 (sentiment/services.py:update_agent_ribbon):
+      ┌─ Review sentiment 평균 (그 부동산 댓글들 긍정 점수)
+      ├─ Post sentiment 평균   (Post.related_agent FK 로 묶인 글들 긍정 점수)
+      └─ 인터랙션 정규화      ((view+like+bookmark) 합산 / 임계값 × 100)
+      → 있는 신호만 평균 → 0~100 → 등급 매핑
+
+    등급 임계값 (사용자 사양):
+      91~100 → LEVEL_BLUE  → ribbon_key='top'  (최상위, 짙은남색)
+      81~ 90 → LEVEL_GREEN → ribbon_key='gem'  (중간, 라벤더)
+      61~ 80 → LEVEL_RED   → ribbon_key='rich' (최하위, 하늘)
+      0~ 60 → LEVEL_NONE  → 리본 표시 안 함
+
+    재계산 트리거:
+    - Review 작성/수정 → sentiment/signals.py → analyze_review_task → update_agent_ribbon
+    - Post 작성/수정 (related_agent 있을 때) → community/tasks.py → update_agent_ribbon
+    - PostLike/PostBookmark 변동 → community/signals.py → update_agent_ribbon
+    """
 
     # 리본 단계: 0=없음(0~60점), 1=블루(91~100), 2=녹색(81~90), 3=빨강(61~80)
     # 1단계가 가장 높은 등급 (블루) — 사용자 요청 사양

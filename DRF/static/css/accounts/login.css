@@ -11,9 +11,9 @@
   justify-content: center;
   padding: 60px 20px 80px;
   background:
-    radial-gradient(circle at 15% 20%, rgba(201, 169, 97, .06) 0%, transparent 40%),
-    radial-gradient(circle at 85% 80%, rgba(26, 42, 68, .04) 0%, transparent 40%),
-    #FAF6EF;
+    radial-gradient(circle at 15% 20%, rgba(232, 137, 107, .06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(67, 53, 43, .04) 0%, transparent 40%),
+    var(--ivory);
   position: relative;
   margin: -1.5rem -12px 0;
   width: calc(100% + 24px);
@@ -25,17 +25,17 @@
   transform: translateX(-50%);
   width: 60px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, #C9A961, transparent);
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 
 /* ── 카드 ── */
 .auth-card {
   width: 100%;
   max-width: 460px;
-  background: #FDFBF6;
-  border: 1px solid #DCD6CB;
+  background: var(--paper);
+  border: 1px solid var(--slate-200);
   border-radius: 8px;
-  box-shadow: 0 24px 60px rgba(26, 42, 68, .14);
+  box-shadow: 0 24px 60px rgba(67, 53, 43, .14);
   overflow: hidden;
   position: relative;
 }
@@ -44,15 +44,15 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #C9A961 0%, #B8924A 50%, #C9A961 100%);
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-deep) 50%, var(--gold) 100%);
 }
 
 /* ── 카드 헤더 ── */
 .auth-card__head {
-  background: linear-gradient(180deg, #1A2A44 0%, #243B5E 100%);
+  background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
   padding: 44px 40px 38px;
   text-align: center;
-  color: #FAF6EF;
+  color: var(--ivory);
   position: relative;
   overflow: hidden;
 }
@@ -60,14 +60,14 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 70% 50%, rgba(201, 169, 97, .08) 0%, transparent 60%);
+  background-image: radial-gradient(circle at 70% 50%, rgba(232, 137, 107, .08) 0%, transparent 60%);
   pointer-events: none;
 }
 .auth-card__tag {
   display: inline-block;
   font-size: 11px;
   font-weight: 700;
-  color: #C9A961;
+  color: var(--gold);
   letter-spacing: .35em;
   margin-bottom: 14px;
   position: relative;
@@ -77,7 +77,7 @@
   font-family: "Nanum Myeongjo", Georgia, serif;
   font-size: 32px;
   font-weight: 800;
-  color: #FAF6EF;
+  color: var(--ivory);
   margin: 0 0 10px;
   letter-spacing: -.5px;
   position: relative;
@@ -113,7 +113,7 @@
   font-family: "Nanum Myeongjo", Georgia, serif;
   font-size: 13px;
   font-weight: 700;
-  color: #1A2A44;
+  color: var(--navy-900);
   margin-bottom: 8px;
   letter-spacing: -.2px;
 }
@@ -123,9 +123,9 @@
   padding: 0 16px;
   font-size: 15px;
   font-family: "Pretendard", sans-serif;
-  color: #1A2A44;
+  color: var(--navy-900);
   background: #FFFFFF;
-  border: 1.5px solid #DCD6CB;
+  border: 1.5px solid var(--slate-200);
   border-radius: 4px;
   transition: all .25s cubic-bezier(.4,0,.2,1);
 }
@@ -135,9 +135,9 @@
 }
 .auth-input:focus {
   outline: none;
-  border-color: #C9A961;
-  background: #FAF6EF;
-  box-shadow: 0 0 0 4px rgba(201, 169, 97, .15);
+  border-color: var(--gold);
+  background: var(--ivory);
+  box-shadow: 0 0 0 4px rgba(232, 137, 107, .15);
 }
 
 .auth-fielderr,
@@ -157,9 +157,9 @@
 .auth-submit {
   margin-top: 8px;
   height: 52px;
-  background: #1A2A44;
-  color: #C9A961;
-  border: 1.5px solid #1A2A44;
+  background: var(--navy-900);
+  color: var(--gold);
+  border: 1.5px solid var(--navy-900);
   border-radius: 4px;
   font-family: "Nanum Myeongjo", Georgia, serif;
   font-size: 16px;
@@ -180,23 +180,23 @@
   top: 0; left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(201, 169, 97, .25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(232, 137, 107, .25), transparent);
   transition: left .8s cubic-bezier(.4,0,.2,1);
 }
 .auth-submit:hover {
-  background: #C9A961;
-  color: #1A2A44;
-  border-color: #C9A961;
+  background: var(--gold);
+  color: var(--navy-900);
+  border-color: var(--gold);
   transform: translateY(-1px);
-  box-shadow: 0 10px 28px rgba(201, 169, 97, .35);
+  box-shadow: 0 10px 28px rgba(232, 137, 107, .35);
 }
 .auth-submit:hover::before { left: 100%; }
 .auth-submit svg { transition: transform .35s cubic-bezier(.4,0,.2,1); }
 .auth-submit:hover svg { transform: translateX(3px); }
 .auth-submit:disabled {
-  background: #DCD6CB;
+  background: var(--slate-200);
   color: #999999;
-  border-color: #DCD6CB;
+  border-color: var(--slate-200);
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
@@ -216,7 +216,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background: #DCD6CB;
+  background: var(--slate-200);
 }
 .auth-divider span {
   padding: 0 16px;
@@ -241,7 +241,7 @@
   font-family: "Nanum Myeongjo", Georgia, serif;
   font-size: 15px;
   font-weight: 700;
-  color: #B8924A;
+  color: var(--gold-deep);
   text-decoration: none;
   padding: 6px 4px;
   border-bottom: 1.5px solid transparent;
@@ -249,8 +249,8 @@
   letter-spacing: -.2px;
 }
 .auth-foot__link:hover {
-  color: #1A2A44;
-  border-bottom-color: #C9A961;
+  color: var(--navy-900);
+  border-bottom-color: var(--gold);
 }
 .auth-foot__link svg {
   transition: transform .3s ease;
