@@ -11,14 +11,14 @@
 /* ── 디자인 토큰: .gw-root 안에서만 쓰는 지역 변수 ──
    (전역 변수 --ivory 등과 섞이지 않게 gw- 접두어로 분리) */
 .gw-root {
-  --gw-cream:    #F5F4EF;   /* 메인 배경 (DFY 크림) */
-  --gw-cream-2:  #FBFAF6;   /* 살짝 밝은 패널/호버 */
-  --gw-ink:      #16150F;   /* 먹색 (제트 블랙) */
-  --gw-ink-2:    #3A3833;   /* 본문 보조 먹색 */
-  --gw-ink-soft: rgba(22, 21, 15, .58);
-  --gw-line:     rgba(22, 21, 15, .14);  /* 얇은 구분선 */
-  --gw-accent:      #F5B400;   /* 유일한 포인트 컬러 (노랑) */
-  --gw-accent-2:    #D89A00;   /* 노랑 호버(더 진하게) */
+  --gw-cream:    #FDF8F0;   /* 메인 배경 (따뜻한 크림) */
+  --gw-cream-2:  #FBF2E6;   /* 살짝 진한 패널/호버 */
+  --gw-ink:      #43352B;   /* 따뜻한 브라운 잉크 */
+  --gw-ink-2:    #6F5F52;   /* 본문 보조 */
+  --gw-ink-soft: rgba(67, 53, 43, .55);
+  --gw-line:     rgba(67, 53, 43, .14);  /* 얇은 구분선 */
+  --gw-accent:      #E8896B;   /* 포인트 컬러 (코랄) */
+  --gw-accent-2:    #CE6F54;   /* 코랄 호버(더 진하게) */
   --gw-sans: "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
 
   width: 100vw;

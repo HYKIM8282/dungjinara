@@ -9,63 +9,70 @@
 @import url('accounts/signup.css');
 
 :root {
-  /* ── 🟡 Yellow (메인 브랜드 컬러 #FFAD00 기준) ── */
-  --yellow:        #FFAD00;  /* 메인 찐노랑 — 강조·CTA */
-  --yellow-deep:   #CC8A00;  /* 호버·진한 강조 */
-  --yellow-soft:   #FFC34D;  /* 라이트, 라인 */
-  --yellow-pale:   #FFEAB8;  /* 배경 박스 */
-  --yellow-faint:  #FFF7E0;  /* 페이지 배경 톤 */
+  /* ================================================================
+     꼬띠샵풍 따뜻한 팔레트 — 2026-05-28 리브랜드
+     코랄 + 크림 + 따뜻한 브라운 + 파스텔. 변수명은 유지(전 페이지 자동 반영).
+     ================================================================ */
 
-  /* ── ⚫ Black (텍스트·헤더·푸터·강조 배경) ── */
-  --black:         #1A1A1A;  /* 메인 검정 */
-  --black-soft:    #2C2C2C;
-  --black-light:   #404040;
+  /* ── 🟠 메인 악센트 (코랄/테라코타) — 이름은 yellow지만 코랄로 재매핑 ── */
+  --yellow:        #E8896B;  /* 메인 코랄 — 강조·CTA */
+  --yellow-deep:   #CE6F54;  /* 호버·진한 강조 */
+  --yellow-soft:   #F2A98E;  /* 라이트, 라인 */
+  --yellow-pale:   #F8D9CB;  /* 배경 박스 */
+  --yellow-faint:  #FBF1E9;  /* 페이지 배경 톤 */
 
-  /* ── Navy (기존 유지 — 점진 폐기 예정) ── */
-  --navy-950: #0B1628;
-  --navy-900: #1A1A1A;  /* ★ 검정으로 재매핑 (네이비 → 블랙) */
-  --navy-800: #2C2C2C;
-  --navy-700: #404040;
-  --navy-500: #595959;
-  --navy-400: #757575;
-  --navy-300: #8AA3C6;
-  --navy-200: #B8C8DE;
-  --navy-100: #DCE4EF;
-  --navy-50:  #EEF2F8;
+  /* ── 🟤 잉크 (텍스트·헤더·푸터) — 따뜻한 브라운 ── */
+  --black:         #43352B;  /* 메인 브라운 잉크 */
+  --black-soft:    #5A4A3E;
+  --black-light:   #75655A;
 
-  /* ── Gold / Amber (★ 노랑으로 재매핑) ── */
+  /* ── Navy (→ 따뜻한 브라운/토프로 재매핑) ── */
+  --navy-950: #2E2620;
+  --navy-900: #43352B;  /* ★ 브라운 잉크 */
+  --navy-800: #5A4A3E;
+  --navy-700: #75655A;
+  --navy-500: #8A7A6D;
+  --navy-400: #A89788;
+  --navy-300: #C7B6A6;
+  --navy-200: #E0D3C4;
+  --navy-100: #EFE6D9;
+  --navy-50:  #F7F1E8;
+
+  /* ── Gold / Amber (→ 코랄로 재매핑) ── */
   --amber:      var(--yellow-deep);
   --amber-lt:   var(--yellow);
   --amber-pale: var(--yellow-pale);
-  --gold:       var(--yellow);       /* 기존 --gold 참조 코드가 자동으로 노랑 */
+  --gold:       var(--yellow);       /* 기존 --gold 참조가 자동으로 코랄 */
   --gold-deep:  var(--yellow-deep);
 
-  /* ── Beige / Ivory (배경, 카드) — 노랑 톤으로 살짝 조정 ── */
-  --beige:      #FFF7E0;  /* 메인 — 노랑 faint */
-  --beige-deep: #FFEAB8;
-  --ivory:      #FFFCF3;  /* 페이지 배경 — 거의 흰색 */
-  --cream:      #FFF9EA;
-  --paper:      #FFFFFF;  /* 카드 배경 — 순백 */
+  /* ── Beige / Ivory (배경, 카드) — 따뜻한 크림 ── */
+  --beige:      #F8E9D8;  /* 메인 베이지 */
+  --beige-deep: #F2D9C2;
+  --ivory:      #FDF8F0;  /* 페이지 배경 — 따뜻한 크림 */
+  --cream:      #FBF2E6;
+  --paper:      #FFFDF8;  /* 카드 배경 — 따뜻한 화이트 */
   --brown:      var(--yellow-deep);
   --brown-soft: var(--yellow-soft);
 
-  /* ── Semantic ── */
-  --green:      #4A7C59;
-  --green-pale: #DCE8DD;
-  --red:        #8B3A3A;
-  --red-pale:   #EBD4D4;
+  /* ── Semantic (파스텔) ── */
+  --green:      #7E9B6B;  /* 세이지 */
+  --green-pale: #E3EAD9;
+  --red:        #C25D4B;  /* 따뜻한 레드 */
+  --red-pale:   #F4DAD2;
+  --blue:       #7FA8C9;  /* 더스티 블루 (추가) */
+  --blue-pale:  #DCE8F1;
 
-  /* ── Slate (중립 텍스트) — 검정 강화 ── */
-  --slate-900: #1A1A1A;  /* ★ 메인 검정 */
-  --slate-800: #2C2C2C;
-  --slate-700: #404040;
-  --slate-600: #595959;
-  --slate-500: #757575;
-  --slate-400: #999999;
-  --slate-300: #BFBFBF;
-  --slate-200: #DCD6CB;  /* 베이지 톤의 보더 */
-  --slate-100: #ECE5D6;
-  --slate-50:  #F5EFE6;
+  /* ── Slate (중립 텍스트) — 따뜻한 토프 ── */
+  --slate-900: #43352B;  /* ★ 브라운 잉크 */
+  --slate-800: #5A4A3E;
+  --slate-700: #6F5F52;
+  --slate-600: #8A7A6D;
+  --slate-500: #A09084;
+  --slate-400: #B8A99C;
+  --slate-300: #D0C3B5;
+  --slate-200: #E3D7C8;  /* 따뜻한 보더 */
+  --slate-100: #EFE6D9;
+  --slate-50:  #F8F2E9;
   --white:     #FFFFFF;
 
   /* ── Semantic Aliases ── */
@@ -76,23 +83,23 @@
   --bg-page:        var(--ivory);
   --bg-white:       var(--paper);
 
-  /* ── Typography (★ Noto Sans KR 우선) ── */
+  /* ── Typography (헤딩은 명조로 정감 있게, 본문은 고딕) ── */
   --ff-sans:    "Noto Sans KR", "Pretendard", "Apple SD Gothic Neo", sans-serif;
-  --ff-serif:   "Noto Sans KR", sans-serif;  /* 명조 폐기 → 산세리프로 통일 */
-  --ff-display: "Noto Sans KR", sans-serif;  /* 큰 헤딩도 산세리프 */
+  --ff-serif:   "Nanum Myeongjo", "Noto Sans KR", serif;   /* 정감 있는 명조 */
+  --ff-display: "Nanum Myeongjo", "Noto Sans KR", serif;   /* 큰 헤딩 명조 */
 
-  /* ── Border Radius (너무 둥글지 않게, 클래식 느낌) ── */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
-  --radius-xl: 14px;
+  /* ── Border Radius (동글동글 친근하게) ── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
 
-  /* ── Shadows (★ 검정 기반으로 진하게) ── */
-  --shadow-xs:    0 1px 2px  rgba(0, 0, 0, .08);
-  --shadow-card:  0 4px 18px rgba(0, 0, 0, .10);
-  --shadow-hover: 0 12px 32px rgba(0, 0, 0, .18);
-  --shadow-deep:  0 20px 50px rgba(0, 0, 0, .25);
-  --shadow-yellow: 0 8px 24px rgba(255, 173, 0, .35);  /* 노랑 글로우 — 호버 강조용 */
+  /* ── Shadows (따뜻한 브라운 톤, 부드럽게) ── */
+  --shadow-xs:    0 1px 2px  rgba(67, 53, 43, .08);
+  --shadow-card:  0 6px 22px rgba(67, 53, 43, .10);
+  --shadow-hover: 0 14px 34px rgba(67, 53, 43, .16);
+  --shadow-deep:  0 22px 50px rgba(67, 53, 43, .22);
+  --shadow-yellow: 0 8px 24px rgba(232, 137, 107, .32);  /* 코랄 글로우 — 호버 강조용 */
 
   /* ── Transition ── */
   --transition:      .25s cubic-bezier(.4, 0, .2, 1);

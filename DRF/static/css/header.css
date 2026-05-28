@@ -1,184 +1,185 @@
 /* ================================================================
-   header.css — 단일 DFY풍 상단 바
+   header.css — 메인 헤더 & 서브 네비게이션 [꼬띠샵풍 따뜻 버전]
    ----------------------------------------------------------------
-   크림(#F5F4EF) + 먹색 + 빨강 / Pretendard 헤비
-   (전 페이지 공통 헤더이므로 색은 여기서 직접 지정)
+   크림 바탕 + 코랄 악센트 + 브라운 잉크 / 명조 로고 / 동글동글
+   색은 base.css 공통 토큰(var)을 사용해 전 페이지와 톤 통일.
    ================================================================ */
 
-:root {
-  --hd-cream: #F5F4EF;
-  --hd-ink:   #16150F;
-  --hd-ink-soft: rgba(22, 21, 15, .55);
-  --hd-accent:   #F5B400;
-  --hd-sans:  "Noto Sans KR", "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-/* ── 메인 바 ───────────────────────────── */
+/* ── 1. 메인 헤더 ───────────────────────── */
 .main-header {
+  background: var(--cream);
   position: sticky;
   top: 0;
   z-index: 200;
-  background: var(--hd-cream);
-  border-bottom: 1px solid var(--hd-ink);
+  border-bottom: 1.5px solid var(--slate-200);
   transition: box-shadow .35s ease;
 }
 .main-header.is-scrolled {
-  box-shadow: 0 6px 24px rgba(22, 21, 15, .10);
+  box-shadow: var(--shadow-card);
 }
 
 .main-header .mh-inner {
-  max-width: 1480px;
+  max-width: 1240px;
   margin: 0 auto;
-  height: 68px;
+  height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 0 40px;
-  transition: height .35s ease;
+  padding: 0 28px;
 }
-.main-header.is-scrolled .mh-inner { height: 58px; }
 
-
-/* ── 브랜드 워드마크 ──────────────────── */
+/* ── 브랜드 로고 ────────────────────────── */
 .main-header .mh-brand {
-  font-family: var(--hd-sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.main-header .mh-brand__icon {
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -.03em;
-  color: var(--hd-ink);
-  text-decoration: none;
   line-height: 1;
-  white-space: nowrap;
-  transition: color .25s ease;
-}
-.main-header .mh-brand sup {
-  font-size: .5em;
-  color: var(--hd-accent);
-  margin-left: 1px;
-  top: -.7em;
-}
-.main-header .mh-brand:hover { color: var(--hd-accent); }
-
-
-/* ── 네비게이션 ───────────────────────── */
-.main-header .mh-nav {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  flex: 1;
-  justify-content: flex-end;   /* 카테고리 오른쪽 정렬 */
-  margin-right: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.main-header .mh-nav::-webkit-scrollbar { display: none; }
-
-.main-header .mh-nav__link {
-  position: relative;
-  z-index: 0;
-  flex-shrink: 0;
-  font-family: var(--hd-sans);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -.01em;
-  color: var(--hd-ink);
-  text-decoration: none;
-  padding: 12px 18px;
-  white-space: nowrap;
-  transition: color .3s ease;
-}
-/* 영문 보조 라벨은 원형 효과로 대체 → 숨김 */
-.main-header .mh-nav__link span { display: none; }
-
-/* 커지는 동그라미: 글자 뒤에서 확대 (클릭/호버 시) — DFY식 */
-.main-header .mh-nav__link::before {
-  content: "";
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 2.8em; height: 2.8em;
-  background: var(--hd-accent);
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0);
-  transition: transform .45s cubic-bezier(.34,1.56,.64,1);
-  z-index: -1;
+  background: var(--yellow-pale);
+  border: 2px solid var(--gold);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .3s ease;
 }
-.main-header .mh-nav__link:hover::before,
-.main-header .mh-nav__link.active::before {
-  transform: translate(-50%, -50%) scale(1);
+.main-header .mh-brand:hover .mh-brand__icon {
+  background: var(--gold);
+  transform: rotate(-8deg) scale(1.06);   /* 장난스럽게 까딱 */
 }
-/* 동그라미가 뜨면 글자는 먹색 유지(노랑 위에서 또렷) */
-.main-header .mh-nav__link:hover,
-.main-header .mh-nav__link.active { color: var(--hd-ink); }
+.main-header .mh-brand__text { display: flex; flex-direction: column; gap: 1px; }
+.main-header .mh-brand__name {
+  font-family: var(--ff-display);
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--black);
+  letter-spacing: -.3px;
+  line-height: 1.15;
+}
+.main-header .mh-brand__sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-deep);
+  letter-spacing: .4px;
+}
 
-
-/* ── 우측: 메타 + 인증 ───────────────── */
-.main-header .mh-auth {
+/* ── 인증 영역 ──────────────────────────── */
+.main-header .mh-auth { display: flex; align-items: center; gap: 12px; }
+.main-header .mh-auth__user {
   display: flex;
   align-items: center;
-  gap: 16px;
-  white-space: nowrap;
-}
-.main-header .mh-meta {
-  font-family: var(--hd-sans);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .22em;
-  color: var(--hd-ink-soft);
-}
-.main-header .mh-auth__user {
-  font-family: var(--hd-sans);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--hd-ink);
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--slate-700);
   letter-spacing: -.2px;
 }
+.main-header .mh-auth__user svg { color: var(--gold-deep); }
 
 .main-header .mh-auth__btn {
   display: inline-flex;
   align-items: center;
-  font-family: var(--hd-sans);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .04em;
-  padding: 10px 22px;
-  border-radius: 2px;
+  gap: 6px;
+  font-family: var(--ff-sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 999px;          /* 동글동글 알약 버튼 */
   text-decoration: none;
   cursor: pointer;
-  transition: all .25s cubic-bezier(.4,0,.2,1);
+  transition: var(--transition);
+  letter-spacing: -.2px;
 }
 .main-header .mh-auth__btn--login {
-  background: var(--hd-ink);
-  color: var(--hd-cream);
-  border: 1.5px solid var(--hd-ink);
+  background: var(--gold);
+  border: 2px solid var(--gold);
+  color: #FFFFFF;
 }
 .main-header .mh-auth__btn--login:hover {
-  background: var(--hd-accent);
-  border-color: var(--hd-accent);
-  color: var(--hd-ink);
+  background: var(--gold-deep);
+  border-color: var(--gold-deep);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-yellow);
 }
 .main-header .mh-auth__btn--logout {
   background: transparent;
-  color: var(--hd-ink);
-  border: 1.5px solid var(--hd-ink);
+  border: 2px solid var(--slate-300);
+  color: var(--slate-700);
 }
 .main-header .mh-auth__btn--logout:hover {
-  background: var(--hd-ink);
-  color: var(--hd-cream);
+  border-color: var(--black);
+  color: var(--black);
+  background: var(--beige);
 }
 
+/* ── 2. 서브 네비게이션 ─────────────────── */
+.sub-nav {
+  background: var(--paper);
+  border-bottom: 1.5px solid var(--slate-200);
+  position: sticky;
+  top: 72px;
+  z-index: 199;
+}
+.sub-nav .sn-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sub-nav .sn-inner::-webkit-scrollbar { display: none; }
+
+.sub-nav .sn-link {
+  flex-shrink: 0;
+  font-family: var(--ff-sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--slate-700);
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 999px;          /* 알약형 호버 */
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  letter-spacing: -.2px;
+  transition: var(--transition);
+}
+.sub-nav .sn-link svg { opacity: .8; transition: opacity .25s ease; }
+.sub-nav .sn-link:hover {
+  color: var(--black);
+  background: var(--yellow-pale);   /* 파스텔 알약 */
+}
+.sub-nav .sn-link:hover svg { opacity: 1; }
+.sub-nav .sn-link.active {
+  color: #FFFFFF;
+  background: var(--gold);           /* 활성 = 코랄 알약 */
+}
+.sub-nav .sn-link.active svg { opacity: 1; }
+
+.sub-nav .sn-sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--slate-200);
+  margin: 0 2px;
+}
 
 /* ── 반응형 ───────────────────────────── */
-@media (max-width: 980px) {
-  .main-header .mh-inner { padding: 0 20px; gap: 14px; }
-  .main-header .mh-nav { justify-content: flex-start; }
-  .main-header .mh-meta { display: none; }
-  .main-header .mh-nav__link span { display: none; }   /* 영문 보조 라벨 숨김 */
-  .main-header .mh-nav__link { padding: 20px 12px; font-size: 14px; }
-}
-@media (max-width: 640px) {
-  .main-header .mh-inner { height: 60px; }
-  .main-header .mh-brand { font-size: 19px; }
-  .main-header .mh-auth__user { display: none; }
-  .main-header .mh-auth__btn { padding: 9px 16px; }
+@media (max-width: 720px) {
+  .main-header .mh-inner { height: 64px; padding: 0 18px; }
+  .sub-nav { top: 64px; }
+  .sub-nav .sn-inner { padding: 0 14px; height: 48px; }
+  .main-header .mh-brand__sub { display: none; }
+  .main-header .mh-brand__icon { width: 38px; height: 38px; font-size: 19px; }
+  .main-header .mh-brand__name { font-size: 18px; }
 }
