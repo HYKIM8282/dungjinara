@@ -114,10 +114,9 @@
     if (!intro) return;
     var countEl = document.getElementById("gwIntroCount");
 
-    if (reduceMotion || sessionStorage.getItem("gwIntroSeen")) {
-      intro.parentNode && intro.parentNode.removeChild(intro);
-      return;
-    }
+    // 인트로 로더 미사용(CSS로 숨김) → 즉시 제거하고 스크롤 잠금 안 함
+    intro.parentNode && intro.parentNode.removeChild(intro);
+    return;
 
     document.body.style.overflow = "hidden";
     var duration = 1600, start = null;
@@ -270,8 +269,22 @@
   }
 
 
+  /* 숨긴 임시 영상이 계속 다운로드되며 탭이 로딩 도는 것 방지 → 소스 제거 후 중단 */
+  function killHeroVideo() {
+    var v = document.querySelector(".gw-hero__video");
+    if (!v) return;
+    try {
+      v.pause();
+      v.removeAttribute("autoplay");
+      while (v.firstChild) v.removeChild(v.firstChild);   // <source> 제거
+      v.removeAttribute("src");
+      v.load();                                           // 진행 중 다운로드 중단
+    } catch (e) {}
+  }
+
   /* ── 실행 ── */
   function run() {
+    killHeroVideo();
     initIntro();
     initCursor();
     initSoundToggle();
