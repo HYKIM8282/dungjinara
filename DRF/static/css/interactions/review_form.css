@@ -25,7 +25,7 @@
   bottom: -1px; left: 0;
   width: 60px;
   height: 2.5px;
-  background: linear-gradient(90deg, #C9A961, transparent);
+  background: linear-gradient(90deg, var(--gold), transparent);
 }
 
 .ix-back {
@@ -35,7 +35,7 @@
   padding: 8px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: #1A2A44;
+  color: var(--navy-900);
   background: #FDFBF6;
   border: 1.5px solid #DCD6CB;
   border-radius: 4px;
@@ -43,9 +43,9 @@
   transition: all .25s cubic-bezier(.4,0,.2,1);
 }
 .ix-back:hover {
-  background: #1A2A44;
-  color: #C9A961;
-  border-color: #1A2A44;
+  background: var(--navy-900);
+  color: var(--gold);
+  border-color: var(--navy-900);
   text-decoration: none;
 }
 
@@ -53,21 +53,21 @@
   font-family: "Nanum Myeongjo", Georgia, serif;
   font-size: 26px;
   font-weight: 800;
-  color: #1A2A44;
+  color: var(--navy-900);
   margin: 0;
   letter-spacing: -.5px;
 }
 
 /* ── 대상 안내 박스 ── */
 .ix-target {
-  background: linear-gradient(135deg, #1A2A44 0%, #243B5E 100%);
-  color: #FAF6EF;
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  color: var(--ivory);
   padding: 22px 26px;
   border-radius: 6px;
   margin-bottom: 24px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(26, 42, 68, .14);
+  box-shadow: 0 8px 24px rgba(67, 53, 43, .14);
 }
 .ix-target::before {
   content: "";
@@ -75,12 +75,12 @@
   top: 0; left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #C9A961, transparent);
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 .ix-target__label {
   font-size: 11px;
   font-weight: 700;
-  color: #C9A961;
+  color: var(--gold);
   letter-spacing: .25em;
   text-transform: uppercase;
   margin-bottom: 6px;
@@ -89,7 +89,7 @@
   font-family: "Nanum Myeongjo", serif;
   font-size: 20px;
   font-weight: 800;
-  color: #FAF6EF;
+  color: var(--ivory);
   margin: 0;
   letter-spacing: -.3px;
 }
@@ -98,10 +98,10 @@
 .ix-card {
   background: #FDFBF6;
   border: 1px solid #DCD6CB;
-  border-top: 3px solid #C9A961;
+  border-top: 3px solid var(--gold);
   border-radius: 6px;
   padding: 32px 30px;
-  box-shadow: 0 6px 22px rgba(26, 42, 68, .08);
+  box-shadow: 0 6px 22px rgba(67, 53, 43, .08);
 }
 
 /* ── 폼 필드 ── */
@@ -118,7 +118,7 @@
   font-family: "Nanum Myeongjo", serif;
   font-size: 14px;
   font-weight: 700;
-  color: #1A2A44;
+  color: var(--navy-900);
   margin-bottom: 10px;
   letter-spacing: -.2px;
 }
@@ -136,9 +136,9 @@
   gap: 14px;
   flex-wrap: wrap;
   padding: 12px 14px;
-  background: rgba(201, 169, 97, .06);
+  background: rgba(232, 137, 107, .06);
   border-radius: 4px;
-  border-left: 3px solid #C9A961;
+  border-left: 3px solid var(--gold);
 }
 .ix-stars label {
   display: inline-flex;
@@ -146,12 +146,12 @@
   gap: 4px;
   font-family: "Nanum Myeongjo", serif;
   font-weight: 700;
-  color: #1A2A44;
+  color: var(--navy-900);
   cursor: pointer;
   font-size: 15px;
 }
 .ix-stars input[type="radio"] {
-  accent-color: #C9A961;
+  accent-color: var(--gold);
   width: 18px;
   height: 18px;
   cursor: pointer;
@@ -167,7 +167,7 @@
   padding: 12px 14px;
   font-size: 15px;
   font-family: "Pretendard", sans-serif;
-  color: #1A2A44;
+  color: var(--navy-900);
   background: #FFFFFF;
   border: 1.5px solid #DCD6CB;
   border-radius: 4px;
@@ -177,15 +177,15 @@
 .ix-card textarea { min-height: 140px; resize: vertical; }
 .ix-card input[type="file"] {
   padding: 9px 12px;
-  background: #FAF6EF;
+  background: var(--ivory);
   cursor: pointer;
 }
 .ix-card input:focus,
 .ix-card textarea:focus {
   outline: none;
-  border-color: #C9A961;
-  background: #FAF6EF;
-  box-shadow: 0 0 0 4px rgba(201, 169, 97, .15);
+  border-color: var(--gold);
+  background: var(--ivory);
+  box-shadow: 0 0 0 4px rgba(232, 137, 107, .15);
 }
 
 .ix-err {
@@ -203,7 +203,7 @@
   margin-bottom: 12px;
   display: inline-block;
   padding: 8px;
-  background: #FAF6EF;
+  background: var(--ivory);
   border: 1.5px solid #DCD6CB;
   border-radius: 4px;
 }
@@ -217,7 +217,7 @@
   display: block;
   margin-top: 6px;
   font-size: 12px;
-  color: #B8924A;
+  color: var(--gold-deep);
   font-weight: 600;
   letter-spacing: -.2px;
 }
@@ -248,26 +248,26 @@
   text-decoration: none;
 }
 .ix-btn--primary {
-  background: #1A2A44;
-  color: #C9A961;
-  border-color: #1A2A44;
+  background: var(--navy-900);
+  color: var(--gold);
+  border-color: var(--navy-900);
 }
 .ix-btn--primary:hover {
-  background: #C9A961;
-  color: #1A2A44;
-  border-color: #C9A961;
+  background: var(--gold);
+  color: var(--navy-900);
+  border-color: var(--gold);
   transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(201, 169, 97, .35);
+  box-shadow: 0 10px 24px rgba(232, 137, 107, .35);
 }
 .ix-btn--ghost {
   background: transparent;
-  color: #1A2A44;
+  color: var(--navy-900);
   border-color: #DCD6CB;
 }
 .ix-btn--ghost:hover {
-  background: #1A2A44;
-  color: #C9A961;
-  border-color: #1A2A44;
+  background: var(--navy-900);
+  color: var(--gold);
+  border-color: var(--navy-900);
   text-decoration: none;
 }
 
@@ -290,13 +290,13 @@
   bottom: -1.5px; left: 0;
   width: 60px;
   height: 2.5px;
-  background: linear-gradient(90deg, #C9A961, transparent);
+  background: linear-gradient(90deg, var(--gold), transparent);
 }
 .ix-section__title {
   font-family: "Nanum Myeongjo", serif;
   font-size: 20px;
   font-weight: 800;
-  color: #1A2A44;
+  color: var(--navy-900);
   margin: 0;
   letter-spacing: -.3px;
 }
@@ -304,26 +304,26 @@
   margin-left: auto;
   font-size: 13px;
   color: #595959;
-  background: rgba(201, 169, 97, .12);
+  background: rgba(232, 137, 107, .12);
   padding: 4px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(201, 169, 97, .3);
+  border: 1px solid rgba(232, 137, 107, .3);
 }
-.ix-section__avg strong { color: #B8924A; font-weight: 800; }
+.ix-section__avg strong { color: var(--gold-deep); font-weight: 800; }
 
 .ix-rv-list { display: flex; flex-direction: column; gap: 12px; }
 
 .ix-rv {
   background: #FDFBF6;
   border: 1px solid #DCD6CB;
-  border-left: 3px solid #C9A961;
+  border-left: 3px solid var(--gold);
   border-radius: 4px;
   padding: 16px 20px;
   transition: all .25s ease;
 }
 .ix-rv:hover {
-  border-left-color: #B8924A;
-  box-shadow: 0 4px 14px rgba(26, 42, 68, .08);
+  border-left-color: var(--gold-deep);
+  box-shadow: 0 4px 14px rgba(67, 53, 43, .08);
 }
 .ix-rv__head {
   display: flex;
@@ -335,11 +335,11 @@
 .ix-rv__author {
   font-family: "Nanum Myeongjo", serif;
   font-weight: 800;
-  color: #1A2A44;
+  color: var(--navy-900);
   font-size: 14.5px;
 }
-.ix-rv__stars { color: #C9A961; font-size: 13px; letter-spacing: 1px; }
-.ix-rv__score { color: #B8924A; font-size: 12.5px; font-weight: 700; }
+.ix-rv__stars { color: var(--gold); font-size: 13px; letter-spacing: 1px; }
+.ix-rv__score { color: var(--gold-deep); font-size: 12.5px; font-weight: 700; }
 .ix-rv__date { margin-left: auto; color: #999999; font-size: 12.5px; }
 .ix-rv__content { color: #404040; line-height: 1.7; margin: 0; font-size: 14.5px; }
 .ix-rv__del {
@@ -359,7 +359,7 @@
 }
 .ix-rv__del button:hover {
   background: #8B3A3A;
-  color: #FAF6EF;
+  color: var(--ivory);
   border-color: #8B3A3A;
 }
 
@@ -368,7 +368,7 @@
   padding: 40px 20px;
   color: #999999;
   font-size: 14px;
-  background: rgba(201, 169, 97, .04);
+  background: rgba(232, 137, 107, .04);
   border-radius: 4px;
   border: 1px dashed #DCD6CB;
 }

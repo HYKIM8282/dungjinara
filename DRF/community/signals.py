@@ -17,7 +17,7 @@ Post 저장 시 자동으로 감정분석 task 를 Celery 큐에 등록 (비동�
 import logging
 
 from django.db import transaction
-from django.db.models.signals import post_save
+from django.db.models.signals import post_delete, post_save
 from django.dispatch import receiver
 
 logger = logging.getLogger(__name__)
@@ -51,3 +51,51 @@ def analyze_on_post_save(sender, instance, created, **kwargs):
     # 트랜잭션 커밋 후 큐 등록
     # → worker 가 즉시 Post 조회해도 DB 에 이미 있음 보장
     transaction.on_commit(enqueue)
+
+
+# ─────────────────────────────────────────────────────────
+# 🎀 PostLike / PostBookmark 변동 시 AgentRibbon 점수 재계산 (2026-05-28 신규)
+# ─────────────────────────────────────────────────────────
+# 흐름:
+#   [좋아요/북마크 추가·취소] → PostLike/PostBookmark post_save / post_delete
+#       → 이 시그널 → instance.post.related_agent 가 있으면 그 부동산 점수 재계산
+# 정책:
+#   - PostView (조회수) 는 트래픽 많아 별도 시그널 두지 않음.
+#     좋아요/북마크 클릭 시점에 view_count 도 함께 합산되므로 자연스럽게 반영됨.
+#   - post_delete 도 받음 — 취소가 점수에 반영되어야 정확 (떨어지면 떨어지는 게 맞음)
+#   - 동기 호출 — 가벼운 SQL 몇 개, ~50ms. 트래픽 늘면 Celery 로 전환 가능.
+# ─────────────────────────────────────────────────────────
+
+def _update_agent_for_post(post):
+    """그 글의 related_agent 가 있으면 AgentRibbon 재계산 (안전 격리).
+
+    실패해도 좋아요/북마크 저장 자체는 영향 받지 않음 — try/except 로 분리.
+    """
+    if not post or not post.related_agent_id:
+        return
+    try:
+        from sentiment.services import update_agent_ribbon
+        update_agent_ribbon(post.related_agent)
+        logger.info(
+            "[AgentRibbon] Post #%s → agent #%s 인터랙션 변동으로 재계산",
+            post.id, post.related_agent_id,
+        )
+    except Exception as e:
+        logger.warning(
+            "[AgentRibbon] Post #%s → agent #%s 재계산 실패: %s",
+            post.id, post.related_agent_id, e,
+        )
+
+
+@receiver(post_save, sender="community.PostLike")
+@receiver(post_delete, sender="community.PostLike")
+def update_agent_on_like_change(sender, instance, **kwargs):
+    """좋아요 추가·취소 시 그 글의 부동산 점수 재계산."""
+    _update_agent_for_post(instance.post)
+
+
+@receiver(post_save, sender="community.PostBookmark")
+@receiver(post_delete, sender="community.PostBookmark")
+def update_agent_on_bookmark_change(sender, instance, **kwargs):
+    """북마크 추가·취소 시 그 글의 부동산 점수 재계산."""
+    _update_agent_for_post(instance.post)

@@ -31,7 +31,7 @@
   // 2) 활성 nav 링크 자동 표시 (현재 path와 매칭)
   function highlightActiveNav() {
     const path = window.location.pathname;
-    document.querySelectorAll('.sub-nav .sn-link').forEach((link) => {
+    document.querySelectorAll('.main-header .mh-nav__link').forEach((link) => {
       const href = link.getAttribute('href');
       if (!href || href === '/') return;
       if (path.startsWith(href)) link.classList.add('active');

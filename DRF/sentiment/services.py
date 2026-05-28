@@ -159,84 +159,180 @@ def analyze_text(
 #   81~90  → 2 (녹색)    ← 평균 sentiment ≥ +0.62
 #   91~100 → 1 (블루)    ← 평균 sentiment ≥ +0.82
 # ─────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────
+# 🎀 AgentRibbon 점수 공식 상수 (2026-05-28 — 3신호 가중평균)
+# ─────────────────────────────────────────────────────────
+# 그 agent 에 묶인 글들의 (view+like+bookmark) 합산이 이 값 이상이면 인터랙션 100점.
+# 초기 서비스 calibration — 사용자 늘면 상향 조정 (예: 100, 300).
+INTERACTION_THRESHOLD = 30
+
+
 def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-defined]
-    """중개사의 AgentRibbon 캐시를 최신 sentiment 결과로 갱신.
+    """🎀 AgentRibbon (부동산 종합 점수) 을 3신호 가중평균으로 갱신.
+
+    ⚠️ 글에 붙는 Ribbon (호명 메타) 과는 별개 — interactions/models.py 의 모델 docstring 참고.
+
+    새 공식 (2026-05-28):
+      ┌─ ① Review sentiment 평균 (그 agent 의 댓글들 긍정 점수, 0~100)
+      ├─ ② Post sentiment 평균   (Post.related_agent=agent 인 글들 긍정 점수, 0~100)
+      └─ ③ 인터랙션 정규화       ((view+like+bookmark) 합산 / INTERACTION_THRESHOLD × 100)
+      → 있는 신호만 평균 (None 인 신호는 가중치 재분배)
+      → mention_bonus (호명 가산) 는 별도 가산 — 호환성 유지
+      → 0~100 → 등급 매핑 (91+ BLUE / 81+ GREEN / 61+ RED / 그 미만 NONE)
 
     Args:
         agent: brokers.RealEstateAgent 인스턴스
 
     Returns:
-        AgentRibbon 인스턴스 (성공) 또는 None (분석된 리뷰 0건 → 캐시 갱신 안 함)
+        AgentRibbon 인스턴스, 또는 모든 신호 0 이면 None.
     """
-    # 늦은 import — sentiment ↔ interactions 순환 import 방지
-    from django.contrib.contenttypes.models import ContentType
-    from interactions.models import Review, AgentRibbon
+    from interactions.models import AgentRibbon
 
-    # 1) 해당 중개사의 모든 Review ID 모으기
-    review_ids = list(Review.objects.filter(agent=agent).values_list('id', flat=True))
+    # 0~100 점수 리스트 — None 인 신호는 평균에서 자동 제외 (가중치 재분배 효과)
+    parts: list[float] = []
 
-    # 2) 해당 Review 들의 최신 SentimentResult 만 필터링
-    #    - 동일 Review 재분석 시 row 가 여러 개라 'ai' 우선 + 최신 1건만 채택
-    latest_per_review = {}
-    if review_ids:
-        review_ct = ContentType.objects.get_for_model(Review)
-        results = (
-            SentimentResult.objects
-            .filter(target_type=review_ct, target_id__in=review_ids)
-            .exclude(label='error')               # 분석 실패는 집계에서 제외
-            .order_by('target_id', '-created_at') # Review별 최신순
-        )
-        # Review 1개당 최신 결과 1건만 (Python 측 dedupe — DB independent)
-        for r in results:
-            if r.target_id not in latest_per_review:
-                latest_per_review[r.target_id] = r
+    # ① 부동산 댓글(Review) sentiment 평균 — 기존 신호 유지
+    review_part, review_count = _calc_review_sentiment_part(agent)
+    if review_part is not None:
+        parts.append(review_part)
 
-    # 3) Review 평균 → 0~100 환산 (review 0건이면 review_part=0, mention 만으로 매김)
-    if latest_per_review:
-        scores        = [r.score for r in latest_per_review.values()]
-        avg_sentiment = sum(scores) / len(scores)
-        total         = len(scores)
-        review_part   = (avg_sentiment + 1) / 2 * 100   # -1~+1 → 0~100
-    else:
-        avg_sentiment = None
-        total         = 0
-        review_part   = 0.0
+    # ② 커뮤니티 글(Post) sentiment 평균 — 신규 (Post.related_agent FK 매칭)
+    post_part = _calc_post_sentiment_part(agent)
+    if post_part is not None:
+        parts.append(post_part)
 
-    # 4) 글 호명 가산점 (C안 — stateless 동적 합산)
-    #    Ribbon(target=Post, reason='positive') 중 본문에 bsnm_cmpnm 포함된 글들의
-    #    Σ min(언급횟수, MAX_MENTIONS_PER_POST) × AGENT_SCORE_PER_MENTION
+    # ③ 인터랙션 점수 — 신규 (글들 view+like+bookmark 합산을 임계값으로 정규화)
+    interaction_part = _calc_interaction_part(agent, threshold=INTERACTION_THRESHOLD)
+    if interaction_part is not None:
+        parts.append(interaction_part)
+
+    # ④ 기존 mention_bonus 가산 — 호환성 유지 (다음 sprint 에서 post_part 흡수 예정)
     mention_bonus = _compute_mention_bonus(agent)
 
-    # 5) Review 도 0건 + 호명 가산도 0 → 캐시 갱신할 가치 없음 (None 반환)
-    if not latest_per_review and mention_bonus == 0.0:
+    # 신호 0 + mention 0 → 캐시 만들 가치 없음
+    if not parts and mention_bonus == 0.0:
         return None
 
-    # 핵심 공식 — Review 평균 + 호명 가산을 0~100 안에서 합산
-    final = max(0.0, min(100.0, review_part + mention_bonus))
+    # 핵심: 있는 신호만 평균 → mention_bonus 더해 0~100 cap
+    base  = sum(parts) / len(parts) if parts else 0.0
+    final = max(0.0, min(100.0, base + mention_bonus))
 
-    # 4) 점수 → 단계 매핑 (사용자 사양 그대로)
+    # 점수 → 등급 (사용자 사양 — interactions/models.py AgentRibbon docstring 참조)
     if final >= 91:
-        level = AgentRibbon.LEVEL_BLUE
+        level = AgentRibbon.LEVEL_BLUE      # top  (짙은남색)
     elif final >= 81:
-        level = AgentRibbon.LEVEL_GREEN
+        level = AgentRibbon.LEVEL_GREEN     # gem  (라벤더)
     elif final >= 61:
-        level = AgentRibbon.LEVEL_RED
+        level = AgentRibbon.LEVEL_RED       # rich (하늘)
     else:
         level = AgentRibbon.LEVEL_NONE
 
-    # 5) 1:1 캐시 row 생성/갱신
-    #    penalty 필드는 0.0 으로 채움 — 컬럼은 보존(향후 다른 패널티 도입 시 재활용)
-    #    neg_count 는 admin 에서 직접 보고 싶으면 reason 같은 필드를 따로 두는 게 깔끔
+    # 1:1 캐시 row 생성/갱신
     ribbon, _created = AgentRibbon.objects.update_or_create(
         agent=agent,
         defaults={
             'level':        level,
             'score':        round(final, 1),
-            'penalty':      0.0,            # 현재 공식에서는 사용 안 함
-            'review_count': total,
+            'penalty':      0.0,
+            'review_count': review_count,
         },
     )
     return ribbon
+
+
+# ─────────────────────────────────────────────────────────
+# 점수 헬퍼 — update_agent_ribbon() 의 3신호 계산 (2026-05-28)
+# ─────────────────────────────────────────────────────────
+# 규약: "신호 없음" 은 None 반환 → 호출부에서 평균 가중치에서 자동 제외 (재분배).
+# Review/Post 모두 GFK 로 SentimentResult 와 연결 — ContentType 으로 분기.
+# ─────────────────────────────────────────────────────────
+
+def _calc_review_sentiment_part(agent):
+    """그 agent 의 Review 들의 최신 SentimentResult 평균 → 0~100.
+
+    Returns:
+        (score_0_to_100, review_count) — 분석된 리뷰 0건이면 (None, 0)
+    """
+    from django.contrib.contenttypes.models import ContentType
+    from interactions.models import Review
+
+    review_ids = list(Review.objects.filter(agent=agent).values_list('id', flat=True))
+    if not review_ids:
+        return None, 0
+
+    review_ct = ContentType.objects.get_for_model(Review)
+    latest = _pick_latest_per_target(review_ct, review_ids)
+    if not latest:
+        return None, 0
+
+    avg = sum(r.score for r in latest.values()) / len(latest)
+    return (avg + 1) / 2 * 100, len(latest)
+
+
+def _calc_post_sentiment_part(agent):
+    """그 agent 에 매칭된 community Post 들의 최신 SentimentResult 평균 → 0~100.
+
+    대상: Post.related_agent FK 가 이 agent 를 가리키는 글들.
+    Returns:
+        0~100 점수, 또는 None (글 0건이거나 분석 결과 0건)
+    """
+    from django.contrib.contenttypes.models import ContentType
+    from community.models import Post
+
+    post_ids = list(Post.objects.filter(related_agent=agent).values_list('id', flat=True))
+    if not post_ids:
+        return None
+
+    post_ct = ContentType.objects.get_for_model(Post)
+    latest = _pick_latest_per_target(post_ct, post_ids)
+    if not latest:
+        return None
+
+    avg = sum(r.score for r in latest.values()) / len(latest)
+    return (avg + 1) / 2 * 100
+
+
+def _calc_interaction_part(agent, threshold: int = INTERACTION_THRESHOLD):
+    """그 agent 에 매칭된 Post 들의 (view+like+bookmark) 합산을 0~100 으로 정규화.
+
+    공식: min(100, 합산 / threshold × 100)
+    Returns:
+        0~100 점수, 또는 None (매칭된 글 0건)
+    """
+    from django.db.models import Sum
+    from community.models import Post, PostBookmark
+
+    posts = Post.objects.filter(related_agent=agent)
+    if not posts.exists():
+        return None
+
+    # view_count / like_count 는 Post 컬럼, bookmark 는 별도 테이블 count
+    agg = posts.aggregate(v=Sum('view_count'), l=Sum('like_count'))
+    bookmark_total = PostBookmark.objects.filter(post__related_agent=agent).count()
+    total = (agg['v'] or 0) + (agg['l'] or 0) + bookmark_total
+    if total <= 0:
+        return 0.0
+
+    return min(100.0, total / threshold * 100)
+
+
+def _pick_latest_per_target(content_type, target_ids):
+    """(content_type, target_id) 별 최신 SentimentResult 1건씩 추출.
+
+    재분석 시 row 가 여러 개 쌓일 수 있어 target 별 최근만 남김.
+    label='error' (분석 실패) 는 집계 제외.
+    """
+    results = (
+        SentimentResult.objects
+        .filter(target_type=content_type, target_id__in=target_ids)
+        .exclude(label='error')
+        .order_by('target_id', '-created_at')
+    )
+    latest = {}
+    for r in results:
+        if r.target_id not in latest:
+            latest[r.target_id] = r
+    return latest
 
 
 # ─────────────────────────────────────────────────────────

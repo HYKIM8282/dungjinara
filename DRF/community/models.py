@@ -75,6 +75,28 @@ class Post(models.Model):
         help_text="피해유형·계약유형 등 서브별 dict — REQUIRED_EXTRA_FIELDS 참조",
     )
 
+    # ─────────────────────────────────────────────────────────
+    # 🏢 관련 부동산 — 2026-05-28 추가
+    # ─────────────────────────────────────────────────────────
+    # 역할: 글이 특정 부동산 중개사에 대한 것이면 매칭. 선택사항(부동산 무관한 글 허용).
+    # 영향:
+    #   - serializers.PostSerializer: related_agent_id(write) + related_agent_*(read)
+    #   - views.PostViewSet.list(): ?agent=<id> 필터로 "이 부동산 관련 글" 추출
+    #   - frontend(board.js): 글쓰기 모달 안 브로커 검색·선택 UI → payload 동봉
+    # 정책: SET_NULL — 부동산이 삭제돼도 글은 살림 (작성자 글 유실 방지).
+    # 인덱스: db_index=True — ?agent=<id> 필터 조회 최적화 (게시판 부동산별 필터 빈번 예상).
+    # ─────────────────────────────────────────────────────────
+    related_agent = models.ForeignKey(
+        "brokers.RealEstateAgent",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        db_index=True,
+        related_name="community_posts",
+        verbose_name="관련 부동산",
+        help_text="이 글이 관련된 부동산 중개사 (선택)",
+    )
+
     # ─── 레거시 (deprecated, 다음 sprint 제거 예정) ───
     category = models.CharField(
         max_length=20,

@@ -56,6 +56,30 @@ def _score_to_ribbon_level(score: float) -> str | None:
     return "rich"
 
 
+def _maybe_update_related_agent_ribbon(post):
+    """🏢 Post.related_agent 가 있으면 그 agent 의 AgentRibbon 재계산.
+
+    label(긍정/부정/중립) 무관 호출 — 부정 글이 추가되어 부동산 점수가
+    떨어지는 것도 반영해야 정확한 종합 점수가 됨.
+
+    한 부동산 재계산 실패가 다른 작업(글 본인의 Ribbon 생성)에 영향 주지 않도록 격리.
+    """
+    if not post.related_agent_id:
+        return
+    try:
+        from sentiment.services import update_agent_ribbon
+        update_agent_ribbon(post.related_agent)
+        logger.info(
+            "[AgentRibbon] Post #%s → related_agent #%s 점수 재계산 완료",
+            post.id, post.related_agent_id,
+        )
+    except Exception as e:
+        logger.warning(
+            "[AgentRibbon] Post #%s → related_agent #%s 재계산 실패: %s",
+            post.id, post.related_agent_id, e,
+        )
+
+
 @shared_task(
     bind=True,                      # self 인자 받기 (재시도/요청 정보 접근용)
     autoretry_for=(Exception,),     # 예외 시 자동 재시도 (FastAPI 일시 다운 등)
@@ -130,7 +154,10 @@ def analyze_post_task(self, post_id: int):
                 "[Ribbon] Post #%s 재분석 결과 score=%.2f (≤0) — 기존 리본 %s개 삭제",
                 post.id, score, deleted,
             )
-        # 부정/중립 글 → mention 가산도 의미 없음. 여기서 종료.
+        # 🏢 부정/중립 글이라도 명시적 매칭(Post.related_agent) 부동산은 점수 재계산
+        #    부정 신호가 들어왔으니 부동산 점수가 떨어지는 게 정확한 동작.
+        _maybe_update_related_agent_ribbon(post)
+        # 부정/중립 글 → mention 가산은 의미 없음. 여기서 종료.
         return None
 
     #    unique_ribbon_per_target 제약: (content_type, object_id, ribbon_type, model_name)
@@ -172,5 +199,9 @@ def analyze_post_task(self, post_id: int):
                     "[Ribbon] Post #%s → agent #%s 캐시 갱신 실패: %s",
                     post.id, agent.id, e,
                 )
+
+    # 🏢 명시적 매칭(Post.related_agent FK)된 부동산 점수 재계산 — label 무관
+    #    위 mention 가산(본문 호명) 과는 별도 경로 — 형이 글쓰기 모달에서 선택한 그 부동산.
+    _maybe_update_related_agent_ribbon(post)
 
     return ribbon.id

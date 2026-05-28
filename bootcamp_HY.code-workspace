@@ -14,7 +14,8 @@
         }
     ],
     "settings": {
-        "python.terminal.activateEnvironment": true,
+        "python.terminal.activateEnvironment": false,
+        "python.terminal.activateEnvInCurrentTerminal": false,
         "files.exclude": {
             "**/__pycache__": true,
             "**/.pytest_cache": true

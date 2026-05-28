@@ -212,7 +212,7 @@
 
 .board-bookmark-btn.is-on {
   filter: none;
-  text-shadow: 0 0 4px rgba(201, 169, 97, .35);
+  text-shadow: 0 0 4px rgba(232, 137, 107, .35);
 }
 
 /* 상세 모달 큰 버튼 — board-btn 기반 + is-on 시 노랑 배경 */
@@ -829,7 +829,7 @@
    ================================================================ */
 
 .board-wrap {
-  background: #FAF6EF;
+  background: var(--ivory);
   padding: 30px 20px;
   border-radius: 8px;
   margin-top: 30px;
@@ -850,14 +850,14 @@
   left: 0;
   width: 80px;
   height: 2.5px;
-  background: linear-gradient(90deg, #C9A961 0%, transparent 100%);
+  background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
 }
 
 .board-title {
   font-family: "Nanum Myeongjo", Georgia, serif !important;
   font-size: 26px !important;
   font-weight: 800 !important;
-  color: #1A2A44 !important;
+  color: var(--navy-900) !important;
   letter-spacing: -.5px;
 }
 
@@ -877,49 +877,49 @@
 }
 
 .board-tab:hover {
-  color: #1A2A44 !important;
+  color: var(--navy-900) !important;
 }
 
 .board-tab.is-active {
-  color: #1A2A44 !important;
-  border-bottom-color: #C9A961 !important;
+  color: var(--navy-900) !important;
+  border-bottom-color: var(--gold) !important;
   border-bottom-width: 3px !important;
   font-weight: 800 !important;
 }
 
 /* 글쓰기 버튼 골드 */
 .board-btn--primary {
-  background: #1A2A44 !important;
-  color: #C9A961 !important;
-  border-color: #1A2A44 !important;
+  background: var(--navy-900) !important;
+  color: var(--gold) !important;
+  border-color: var(--navy-900) !important;
   font-weight: 700 !important;
   transition: all .3s cubic-bezier(.4, 0, .2, 1) !important;
 }
 
 .board-btn--primary:hover {
-  background: #C9A961 !important;
-  color: #1A2A44 !important;
+  background: var(--gold) !important;
+  color: var(--navy-900) !important;
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(201, 169, 97, .35);
+  box-shadow: 0 6px 18px rgba(232, 137, 107, .35);
 }
 
 /* 게시판 테이블 */
 .board-table-wrap {
   background: #FDFBF6 !important;
   border: 1px solid #DCD6CB !important;
-  border-top: 2px solid #C9A961 !important;
+  border-top: 2px solid var(--gold) !important;
   border-radius: 6px !important;
   overflow: hidden;
-  box-shadow: 0 4px 18px rgba(26, 42, 68, .08);
+  box-shadow: 0 4px 18px rgba(67, 53, 43, .08);
 }
 
 .board-table thead th {
-  background: linear-gradient(180deg, #1A2A44 0%, #243B5E 100%) !important;
-  color: #C9A961 !important;
+  background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%) !important;
+  color: var(--gold) !important;
   font-family: "Nanum Myeongjo", serif !important;
   font-weight: 700 !important;
   font-size: 13.5px !important;
-  border-bottom: 2px solid #C9A961 !important;
+  border-bottom: 2px solid var(--gold) !important;
   padding: 14px 10px !important;
 }
 
@@ -928,7 +928,7 @@
 }
 
 .board-row--data:hover {
-  background: rgba(201, 169, 97, .08) !important;
+  background: rgba(232, 137, 107, .08) !important;
 }
 
 .board-row--data:nth-child(even) {
@@ -936,29 +936,29 @@
 }
 
 .board-row--data:nth-child(even):hover {
-  background: rgba(201, 169, 97, .1) !important;
+  background: rgba(232, 137, 107, .1) !important;
 }
 
 /* 페이저 */
 .board-pager {
   margin-top: 22px;
   padding: 12px 16px;
-  background: rgba(201, 169, 97, .08);
+  background: rgba(232, 137, 107, .08);
   border-radius: 4px;
-  border-left: 3px solid #C9A961;
+  border-left: 3px solid var(--gold);
 }
 
 .board-page-info {
   font-family: "Nanum Myeongjo", serif !important;
   font-weight: 700 !important;
-  color: #1A2A44 !important;
+  color: var(--navy-900) !important;
 }
 
 /* 모달 */
 .board-modal__dialog {
   background: #FDFBF6 !important;
   border: 1px solid #DCD6CB !important;
-  border-top: 3px solid #C9A961 !important;
+  border-top: 3px solid var(--gold) !important;
   border-radius: 6px !important;
 }
 
@@ -969,18 +969,18 @@
 .board-modal__title {
   font-family: "Nanum Myeongjo", serif !important;
   font-weight: 800 !important;
-  color: #1A2A44 !important;
+  color: var(--navy-900) !important;
 }
 
 .bd-title {
   font-family: "Nanum Myeongjo", serif !important;
   font-weight: 800 !important;
-  color: #1A2A44 !important;
+  color: var(--navy-900) !important;
 }
 
 .bd-cat {
-  background: rgba(201, 169, 97, .15) !important;
-  color: #B8924A !important;
+  background: rgba(232, 137, 107, .15) !important;
+  color: var(--gold-deep) !important;
   font-weight: 700 !important;
 }
 
@@ -989,6 +989,268 @@
 .board-field textarea:focus,
 .board-field select:focus {
   outline: none !important;
-  border-color: #C9A961 !important;
-  box-shadow: 0 0 0 3px rgba(201, 169, 97, .15) !important;
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 3px rgba(232, 137, 107, .15) !important;
+}
+
+/* =====================================================
+ * 🏢 글쓰기 모달 내 부동산 검색·선택 (broker-pick)
+ * - 글 ↔ brokers.RealEstateAgent 매칭 UI
+ * - 위치: #boardModal > #boardForm 첫 .board-field
+ * - 동작: 입력 → 검색 → 라디오 카드 → 선택 → "✓ 선택됨" 배지
+ * ===================================================== */
+.broker-pick {
+  padding: 14px 16px;
+  background: rgba(232, 137, 107, .06);
+  border: 1.5px solid rgba(232, 137, 107, .35);
+  border-radius: var(--radius-sm);
+}
+.broker-pick > label {
+  font-weight: 700;
+  color: #6B5A2B;
+}
+.broker-pick > label small {
+  font-weight: 500;
+  color: #888;
+  margin-left: 4px;
+}
+
+/* ─── 검색바 (input + 버튼) ─── */
+.broker-pick__search {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.broker-pick__input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid var(--slate-300);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  font-family: var(--ff-sans);
+  font-size: 14px;
+  color: var(--black);
+  transition: border-color .2s, box-shadow .2s;
+}
+.broker-pick__input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(232, 137, 107, .15);
+}
+.broker-pick__input::placeholder { color: #9b9b9b; }
+.broker-pick__btn { flex-shrink: 0; }
+
+/* ─── 선택됨 배지 ─── */
+.broker-pick__selected {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: var(--yellow-faint);
+  border: 1.5px solid var(--yellow);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+.broker-pick__selected-badge {
+  font-weight: 800;
+  color: #6B5A2B;
+  background: rgba(232, 137, 107, .25);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+.broker-pick__selected-text {
+  flex: 1;
+  color: var(--black);
+  font-weight: 600;
+}
+.broker-pick__clear {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--red);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  transition: background .15s;
+}
+.broker-pick__clear:hover { background: rgba(139, 58, 58, .1); }
+
+/* ─── 검색 결과 영역 ─── */
+.broker-pick__results {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--white);
+  border: 1px solid rgba(232, 137, 107, .3);
+  border-radius: var(--radius-sm);
+  max-height: 320px;
+  overflow-y: auto;
+  animation: broker-pick-pop .2s ease-out;
+}
+@keyframes broker-pick-pop {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.broker-pick__hint {
+  font-size: 12.5px;
+  color: #777;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(232, 137, 107, .3);
+}
+.broker-pick__hint em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--gold-deep);
+}
+.broker-pick__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.broker-pick__empty,
+.broker-pick__loading,
+.broker-pick__error {
+  padding: 18px 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #777;
+}
+.broker-pick__error { color: var(--red); }
+
+/* ─── 결과 한 행 (라디오 + 정보) ─── */
+.broker-pick__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 1.5px solid var(--slate-300);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all .15s cubic-bezier(.4, 0, .2, 1);
+  flex-wrap: wrap;
+}
+.broker-pick__row:hover {
+  border-color: var(--yellow);
+  background: var(--yellow-faint);
+}
+.broker-pick__row input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.broker-pick__row:has(input[type="radio"]:checked) {
+  border-color: var(--gold);
+  background: rgba(232, 137, 107, .12);
+  box-shadow: 0 0 0 2px rgba(232, 137, 107, .15);
+}
+.broker-pick__row-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, .8fr);
+  gap: 10px;
+  align-items: center;
+  font-size: 13.5px;
+  min-width: 0;
+}
+.broker-pick__row-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  color: var(--black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.broker-pick__row-cell em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--gold-deep);
+  background: rgba(232, 137, 107, .15);
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.broker-pick__row-addr {
+  flex-basis: 100%;
+  margin-left: 30px;       /* 라디오 폭 + gap 만큼 들여쓰기 */
+  font-size: 12px;
+  color: #777;
+}
+
+/* ─── 모바일 — 라디오 + 1열 카드 ─── */
+@media (max-width: 640px) {
+  .broker-pick__row-grid {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .broker-pick__row-addr {
+    margin-left: 30px;
+  }
+}
+
+/* =====================================================
+ * 🏢 상세 모달 — 제목 라인 + 관련 부동산 배지
+ * - .bd-title 옆 우측에 작은 배지로 부동산 정보 표시
+ * - 매칭된 부동산 없는 글은 #bdBroker[hidden] 으로 숨김
+ * ===================================================== */
+.bd-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;        /* 좁은 화면에선 자동 줄바꿈 */
+  margin: 8px 0 14px;
+}
+.bd-title-row .bd-title {
+  margin: 0;              /* row 가 margin 가져감 */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.bd-broker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(232, 137, 107, .08);
+  border: 1.5px solid rgba(232, 137, 107, .35);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.bd-broker__cell {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--black);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bd-broker__cell em {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--gold-deep);
+  background: rgba(232, 137, 107, .18);
+  padding: 2px 7px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+/* 모바일 — 배지가 제목 아래로 떨어지고 폭 100% */
+@media (max-width: 640px) {
+  .bd-broker { width: 100%; }
+  .bd-broker__cell { font-size: 12px; }
 }

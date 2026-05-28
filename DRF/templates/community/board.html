@@ -94,6 +94,50 @@
     <div class="board-modal__body" id="boardModalBody">
       {# 작성/수정 폼 #}
       <div id="boardForm">
+
+        {# 🏢 관련 부동산 검색·선택 — 글 ↔ brokers.RealEstateAgent 매칭 (선택사항) #}
+        {# 데이터: GET /brokers/api/agents/?q=...  (brokers/views.py:list) #}
+        {# 저장: POST /api/posts/ body 에 related_agent_id 함께 전송 (community/serializers.py) #}
+        {# 용도: 16게시판 글이 어떤 부동산에 관한 것인지 표시 → 향후 부동산별 필터링 가능 #}
+        <div class="board-field broker-pick">
+          <label>
+            🏢 관련 부동산 검색
+            <small>(선택 — 부동산에 관한 글이면 하나 선택)</small>
+          </label>
+          <div class="broker-pick__search">
+            <input type="search"
+                   id="bfBrokerQuery"
+                   class="broker-pick__input"
+                   placeholder="상호명 · 주소 · 대표자명 중 하나만 입력해도 검색됩니다"
+                   maxlength="50"
+                   autocomplete="off"
+                   aria-label="관련 부동산 검색">
+            <button type="button"
+                    id="bfBrokerSearch"
+                    class="board-btn board-btn--primary broker-pick__btn">
+              검색
+            </button>
+          </div>
+
+          {# 선택된 부동산 표시 — 라디오 선택 후 활성화. 해제 시 input 으로 돌아감 #}
+          <div id="bfBrokerSelected" class="broker-pick__selected" hidden>
+            <span class="broker-pick__selected-badge">✓ 선택됨</span>
+            <span id="bfBrokerSelectedText" class="broker-pick__selected-text">—</span>
+            <button type="button" id="bfBrokerClear" class="broker-pick__clear" aria-label="선택 해제">✕ 해제</button>
+          </div>
+
+          {# 검색 결과 목록 — JS 가 라디오 + 카드 채움. 빈 상태/로딩/에러도 같은 영역에 표시 #}
+          <div id="bfBrokerResults" class="broker-pick__results" hidden aria-live="polite">
+            <div id="bfBrokerResultsHint" class="broker-pick__hint">
+              총 <em id="bfBrokerResultsCount">0</em>건 — 이 글과 관련된 부동산을 선택하세요.
+            </div>
+            <div id="bfBrokerResultsList" class="broker-pick__list" role="radiogroup" aria-label="부동산 선택"></div>
+            <div id="bfBrokerResultsEmpty" class="broker-pick__empty" hidden>
+              검색 결과가 없습니다. 다른 검색어를 시도해 보세요.
+            </div>
+          </div>
+        </div>
+
         <div class="board-field">
           <label>제목</label>
           <input type="text" id="bfTitle" maxlength="80" placeholder="제목을 입력하세요">
@@ -153,7 +197,15 @@
           <span class="bd-view">조회 <em id="bdView">0</em></span>
           <span class="bd-like">좋아요 <em id="bdLike">0</em></span>
         </div>
-        <h3 class="bd-title" id="bdTitle">—</h3>
+        {# 제목 + 관련 부동산 배지 — 같은 라인에 좌(제목) / 우(부동산) 배치. 부동산 없는 글이면 배지 숨김. #}
+        <div class="bd-title-row">
+          <h3 class="bd-title" id="bdTitle">—</h3>
+          <div class="bd-broker" id="bdBroker" hidden aria-label="관련 부동산">
+            <span class="bd-broker__cell"><em>상호명</em><span id="bdBrokerName">—</span></span>
+            <span class="bd-broker__cell"><em>대표명</em><span id="bdBrokerRep">—</span></span>
+            <span class="bd-broker__cell"><em>지역</em><span id="bdBrokerRegion">—</span></span>
+          </div>
+        </div>
         <pre class="bd-content" id="bdContent">—</pre>
 
         {# 첨부 이미지 갤러리 — JS 가 채움 #}

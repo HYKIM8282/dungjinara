@@ -67,8 +67,7 @@
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span id="districtLabel">{% if request.GET.ldcode %}{{ request.GET.ldcode }}{% else %}구 선택{% endif
-                %}</span>
+              <span id="districtLabel">{% if request.GET.ldcode %}{{ request.GET.ldcode }}{% else %}구 선택{% endif %}</span>
               <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2.5">
                 <polyline points="6 9 12 15 18 9" />
@@ -255,7 +254,7 @@
     <table class="al-table">
       <thead>
         <tr>
-          <th class="al-th al-th--ribbon" title="AI 후기 분석 기반 등급">리본</th>
+          <th class="al-th al-th--ribbon" title="AI 종합 신뢰 점수 — 댓글 sentiment + 커뮤니티 글 sentiment + 인기도(조회·좋아요·북마크) 가중평균">리본</th>
           <th class="al-th al-th--num">No.</th>
           <th class="al-th">등록번호</th>
           <th class="al-th al-th--name">상호명</th>
@@ -277,7 +276,7 @@
           <td class="al-td al-td--ribbon">
             {% if agent.ribbon_cache and agent.ribbon_cache.svg_url %}
             <img class="al-ribbon" src="{{ agent.ribbon_cache.svg_url }}" alt="중개사 신뢰 등급"
-              title="AI 후기 분석 점수 {{ agent.ribbon_cache.score }}점 / 리뷰 {{ agent.ribbon_cache.review_count }}건">
+              title="AI 종합 점수 {{ agent.ribbon_cache.score }}점 (댓글·커뮤니티 글·인기도 합산) / 분석 댓글 {{ agent.ribbon_cache.review_count }}건">
             {% endif %}
           </td>
           <td class="al-td al-td--num">{{ forloop.counter }}</td>
