@@ -1,114 +1,154 @@
 /* ================================================================
-   header.css — 메인 헤더 & 서브 네비게이션 [꼬띠샵풍 따뜻 버전]
+   header.css — 단일 바 헤더 [따뜻한 꼬띠샵풍]
    ----------------------------------------------------------------
-   크림 바탕 + 코랄 악센트 + 브라운 잉크 / 명조 로고 / 동글동글
-   색은 base.css 공통 토큰(var)을 사용해 전 페이지와 톤 통일.
+   현재 header.html(.main-header > .mh-brand + .mh-nav + .mh-auth) 구조에 맞춤.
+   각 메뉴 탭 = 로그아웃 버튼처럼 동글 알약(pill).
+   색은 base.css 공통 토큰(var) 사용해 전 페이지와 톤 통일.
    ================================================================ */
 
-/* ── 1. 메인 헤더 ───────────────────────── */
+/* ── 메인 바 ───────────────────────────── */
 .main-header {
-  background: var(--cream);
   position: sticky;
   top: 0;
   z-index: 200;
+  background: var(--cream);
   border-bottom: 1.5px solid var(--slate-200);
   transition: box-shadow .35s ease;
 }
-.main-header.is-scrolled {
-  box-shadow: var(--shadow-card);
-}
+.main-header.is-scrolled { box-shadow: var(--shadow-card); }
 
 .main-header .mh-inner {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
-  height: 72px;
+  height: 72px;                 /* 헤더 높이 고정 → 본문이 바로 시작 */
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   padding: 0 28px;
 }
 
-/* ── 브랜드 로고 ────────────────────────── */
+/* ── 브랜드 워드마크 ───────────────────── */
 .main-header .mh-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-}
-.main-header .mh-brand__icon {
+  font-family: var(--ff-display);    /* 명조 — 정감 있게 */
   font-size: 22px;
-  line-height: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--yellow-pale);
-  border: 2px solid var(--gold);
-  transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .3s ease;
-}
-.main-header .mh-brand:hover .mh-brand__icon {
-  background: var(--gold);
-  transform: rotate(-8deg) scale(1.06);   /* 장난스럽게 까딱 */
-}
-.main-header .mh-brand__text { display: flex; flex-direction: column; gap: 1px; }
-.main-header .mh-brand__name {
-  font-family: var(--ff-display);
-  font-size: 21px;
   font-weight: 800;
+  letter-spacing: -.02em;
   color: var(--black);
-  letter-spacing: -.3px;
-  line-height: 1.15;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .25s ease;
 }
-.main-header .mh-brand__sub {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--gold-deep);
-  letter-spacing: .4px;
+.main-header .mh-brand sup {
+  font-size: .5em;
+  color: var(--gold);
+  margin-left: 2px;
+  top: -.7em;
 }
+.main-header .mh-brand:hover { color: var(--gold-deep); }
 
-/* ── 인증 영역 ──────────────────────────── */
-.main-header .mh-auth { display: flex; align-items: center; gap: 12px; }
-.main-header .mh-auth__user {
+/* ── 네비게이션 (탭 = 알약) ───────────── */
+.main-header .mh-nav {
   display: flex;
   align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.main-header .mh-nav::-webkit-scrollbar { display: none; }
+
+/* 탭 하나하나가 로그아웃 버튼 같은 알약 */
+.main-header .mh-nav__link {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  font-size: 13.5px;
-  font-weight: 600;
+  flex-shrink: 0;
+  font-family: var(--ff-sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--slate-700);
+  text-decoration: none;
+  padding: 9px 18px;
+  border: 1.8px solid var(--slate-300);    /* 로그아웃 버튼과 동일한 외곽선 */
+  border-radius: 999px;                    /* 알약 */
+  background: var(--paper);
+  white-space: nowrap;
+  letter-spacing: -.1px;
+  transition: var(--transition);
+}
+/* 한국어 옆에 붙는 영문 보조(<span>HOME</span>) — 작은 코랄 라벨 */
+.main-header .mh-nav__link span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: var(--gold);
+  margin-left: 2px;
+}
+.main-header .mh-nav__link:hover {
+  background: var(--yellow-pale);          /* 파스텔 호버 */
+  border-color: var(--gold);
+  color: var(--black);
+  transform: translateY(-1px);
+}
+.main-header .mh-nav__link:hover span { color: var(--gold-deep); }
+.main-header .mh-nav__link.active {
+  background: var(--gold);                  /* 활성 = 코랄 채움 */
+  border-color: var(--gold);
+  color: #FFFFFF;
+}
+.main-header .mh-nav__link.active span { color: #FFFDF8; }
+
+/* ── 우측: 메타 + 인증 ───────────────── */
+.main-header .mh-auth {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+.main-header .mh-meta {
+  font-family: var(--ff-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  color: var(--text-muted);
+}
+.main-header .mh-auth__user {
+  font-family: var(--ff-sans);
+  font-size: 13px;
+  font-weight: 700;
   color: var(--slate-700);
   letter-spacing: -.2px;
 }
-.main-header .mh-auth__user svg { color: var(--gold-deep); }
 
+/* 로그인/로그아웃 — 탭과 동일한 알약 스타일 */
 .main-header .mh-auth__btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
   font-family: var(--ff-sans);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   padding: 9px 20px;
-  border-radius: 999px;          /* 동글동글 알약 버튼 */
+  border-radius: 999px;
   text-decoration: none;
   cursor: pointer;
   transition: var(--transition);
-  letter-spacing: -.2px;
 }
 .main-header .mh-auth__btn--login {
   background: var(--gold);
-  border: 2px solid var(--gold);
+  border: 1.8px solid var(--gold);
   color: #FFFFFF;
 }
 .main-header .mh-auth__btn--login:hover {
   background: var(--gold-deep);
   border-color: var(--gold-deep);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: var(--shadow-yellow);
 }
 .main-header .mh-auth__btn--logout {
-  background: transparent;
-  border: 2px solid var(--slate-300);
+  background: var(--paper);
+  border: 1.8px solid var(--slate-300);
   color: var(--slate-700);
 }
 .main-header .mh-auth__btn--logout:hover {
@@ -117,69 +157,17 @@
   background: var(--beige);
 }
 
-/* ── 2. 서브 네비게이션 ─────────────────── */
-.sub-nav {
-  background: var(--paper);
-  border-bottom: 1.5px solid var(--slate-200);
-  position: sticky;
-  top: 72px;
-  z-index: 199;
-}
-.sub-nav .sn-inner {
-  max-width: 1240px;
-  margin: 0 auto;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 24px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.sub-nav .sn-inner::-webkit-scrollbar { display: none; }
-
-.sub-nav .sn-link {
-  flex-shrink: 0;
-  font-family: var(--ff-sans);
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--slate-700);
-  text-decoration: none;
-  padding: 8px 16px;
-  border-radius: 999px;          /* 알약형 호버 */
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  letter-spacing: -.2px;
-  transition: var(--transition);
-}
-.sub-nav .sn-link svg { opacity: .8; transition: opacity .25s ease; }
-.sub-nav .sn-link:hover {
-  color: var(--black);
-  background: var(--yellow-pale);   /* 파스텔 알약 */
-}
-.sub-nav .sn-link:hover svg { opacity: 1; }
-.sub-nav .sn-link.active {
-  color: #FFFFFF;
-  background: var(--gold);           /* 활성 = 코랄 알약 */
-}
-.sub-nav .sn-link.active svg { opacity: 1; }
-
-.sub-nav .sn-sep {
-  flex-shrink: 0;
-  width: 1px;
-  height: 16px;
-  background: var(--slate-200);
-  margin: 0 2px;
-}
-
 /* ── 반응형 ───────────────────────────── */
-@media (max-width: 720px) {
-  .main-header .mh-inner { height: 64px; padding: 0 18px; }
-  .sub-nav { top: 64px; }
-  .sub-nav .sn-inner { padding: 0 14px; height: 48px; }
-  .main-header .mh-brand__sub { display: none; }
-  .main-header .mh-brand__icon { width: 38px; height: 38px; font-size: 19px; }
-  .main-header .mh-brand__name { font-size: 18px; }
+@media (max-width: 980px) {
+  .main-header .mh-inner { padding: 0 18px; gap: 10px; }
+  .main-header .mh-nav { justify-content: flex-start; }
+  .main-header .mh-meta { display: none; }
+  .main-header .mh-nav__link span { display: none; }   /* 영문 보조 라벨 숨김 */
+  .main-header .mh-nav__link { padding: 8px 14px; font-size: 13px; }
+}
+@media (max-width: 640px) {
+  .main-header .mh-inner { height: 60px; }
+  .main-header .mh-brand { font-size: 19px; }
+  .main-header .mh-auth__user { display: none; }
+  .main-header .mh-auth__btn { padding: 8px 16px; }
 }
