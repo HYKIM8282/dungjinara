@@ -282,8 +282,15 @@
     } catch (e) {}
   }
 
+  /* 브라우저가 이전 스크롤 위치를 복원하지 않도록 막고, 페이지 시작 시 맨 위로 강제 이동.
+     → 브랜드 로고 클릭 후 /gateway/ 가 빈 영역으로 시작하는 문제 해결. */
+  if ('scrollRestoration' in window.history) {
+    window.history.scrollRestoration = 'manual';
+  }
+
   /* ── 실행 ── */
   function run() {
+    window.scrollTo(0, 0);          // 항상 맨 위에서 시작
     killHeroVideo();
     initIntro();
     initCursor();
