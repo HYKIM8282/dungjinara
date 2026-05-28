@@ -42,6 +42,22 @@ main.container:has(.gw-root) {
 .gw-grain { opacity: .04; }               /* 종이 질감만 살짝 */
 .gw-cursor-trail polyline { stroke: var(--gw-accent); stroke-width: 2.5; opacity: .7; }
 
+/* 홈 내용이 reveal(JS 옵저버) 미작동 시 투명하게 멈추는 문제 방지 →
+   CSS만으로 항상 보이게 + 부드러운 등장 애니메이션 */
+.gw-root .reveal {
+  opacity: 1;
+  transform: none;
+  animation: gwReveal .7s cubic-bezier(.4,0,.2,1) both;
+}
+.gw-root .reveal-delay-1 { animation-delay: .08s; }
+.gw-root .reveal-delay-2 { animation-delay: .16s; }
+.gw-root .reveal-delay-3 { animation-delay: .24s; }
+.gw-root .reveal-delay-4 { animation-delay: .32s; }
+@keyframes gwReveal {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+
 
 /* ================================================================
    상단 마퀴 — 따뜻한 코랄 띠
