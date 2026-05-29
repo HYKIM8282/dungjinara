@@ -77,6 +77,7 @@
     var svg = document.createElementNS(NS, "svg");
     svg.setAttribute("class", "gw-cursor-trail");
     var poly = document.createElementNS(NS, "polyline");
+    poly.setAttribute("fill", "none");   // SVG polyline 기본 fill 이 검정이라 그림자 블롭으로 보이는 것 방지
     svg.appendChild(poly);
     document.body.appendChild(svg);
 

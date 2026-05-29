@@ -67,7 +67,7 @@
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
-              <span id="districtLabel">{% if request.GET.ldcode %}{{ request.GET.ldcode }}{% else %}구 선택{% endif %}</span>
+              <span id="districtLabel">{% if request.GET.ldcode %}{{ request.GET.ldcode }}{% else %}구 선택{% endif%}</span>
               <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2.5">
                 <polyline points="6 9 12 15 18 9" />
@@ -186,8 +186,7 @@
         href="?ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">전체</a>
       {% for dong in dong_list %}
       <a class="al-dong-btn {% if selected_dong == dong %}is-active{% endif %}"
-        href="?ldcode={{ request.GET.ldcode }}&dong={{ dong }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">{{
-        dong }}</a>
+        href="?ldcode={{ request.GET.ldcode }}&dong={{ dong }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">{{ dong }}</a>
       {% endfor %}
     </div>
   </div>
@@ -254,7 +253,8 @@
     <table class="al-table">
       <thead>
         <tr>
-          <th class="al-th al-th--ribbon" title="AI 종합 신뢰 점수 — 댓글 sentiment + 커뮤니티 글 sentiment + 인기도(조회·좋아요·북마크) 가중평균">리본</th>
+          <th class="al-th al-th--ribbon" title="AI 종합 신뢰 점수 — 댓글 sentiment + 커뮤니티 글 sentiment + 인기도(조회·좋아요·북마크) 가중평균">
+            리본</th>
           <th class="al-th al-th--num">No.</th>
           <th class="al-th">등록번호</th>
           <th class="al-th al-th--name">상호명</th>
@@ -328,22 +328,23 @@
     {% for num in page_obj.paginator.page_range %}
     {% if num == page_obj.number %}
     <span class="al-page-btn al-page-btn--active">{{ num }}</span>
-    {% elif num >= page_obj.number|add:"-3" and num <= page_obj.number|add:"3" %} <a class="al-page-btn"
+    {% elif num >= page_obj.number|add:"-3" and num <= page_obj.number|add:"3" %}
+    <a class="al-page-btn"
       href="?page={{ num }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
       {{ num }}
-      </a>
-      {% endif %}
-      {% endfor %}
+    </a>
+    {% endif %}
+    {% endfor %}
 
-      {% if page_obj.has_next %}
-      <a class="al-page-btn al-page-btn--nav"
-        href="?page={{ page_obj.next_page_number }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
-        다음
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-      </a>
-      {% endif %}
+    {% if page_obj.has_next %}
+    <a class="al-page-btn al-page-btn--nav"
+      href="?page={{ page_obj.next_page_number }}&ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}&ld_code_nm={{ request.GET.ld_code_nm }}&dong={{ request.GET.dong }}">
+      다음
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+    </a>
+    {% endif %}
   </nav>
 
 </div>

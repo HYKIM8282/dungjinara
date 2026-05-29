@@ -9,6 +9,11 @@
   border-bottom: 1px solid rgba(217, 119, 6, .15) !important;
   padding: 2.25rem 0 2rem !important;
   margin-bottom: 0 !important;
+
+  /* viewport 풀폭 확장 — footer 처럼 양 끝까지 펼침 (al-table-wrap 과 동일 패턴) */
+  width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
 }
 
 .al-hero__inner {
@@ -17,6 +22,11 @@
   justify-content: space-between !important;
   gap: 1rem !important;
   flex-wrap: wrap !important;
+
+  /* 풀폭 al-hero 안에서 콘텐츠는 container 폭으로 가운데 정렬 */
+  max-width: 1296px !important;
+  margin: 0 auto !important;
+  padding: 0 1.5rem !important;
 }
 
 .al-hero__breadcrumb {
@@ -549,14 +559,39 @@
   overflow: hidden !important;
   overflow-x: auto !important;
   margin-bottom: 1.5rem !important;
+
+  /* viewport 풀폭 확장 — container 의 max-width 제약을 뚫고 화면 끝까지 펼침
+     margin: calc(50% - 50vw) 패턴으로 좌/우 정확 정렬 */
+  width: 100vw !important;
+  margin-left: calc(50% - 50vw) !important;
+  margin-right: calc(50% - 50vw) !important;
 }
 
 .al-table {
   width: 100% !important;
+  min-width: 100% !important;
+  table-layout: fixed !important;       /* 컬럼 폭을 첫 행(thead) 기준으로 고정 → wrap 폭 정확히 채움 */
   border-collapse: collapse !important;
   font-family: var(--ff-sans) !important;
   margin: 0 !important;
 }
+
+/* ─────────────────────────────────────────────
+ * 컬럼별 명시 폭 (2026-05-29)
+ * table-layout: fixed 와 함께 — 헤더/바디 동일 컬럼 폭 강제 정렬
+ * 5번 컬럼(소재지) 은 width 미지정 → 남은 폭 모두 차지하여 우측 빈 공간 채움
+ * ───────────────────────────────────────────── */
+/* ⚠️ 강제 명시 — auto 폐기, 모든 컬럼 픽셀 고정 + min-width/max-width 무력화 */
+.al-table th:nth-child(1),  .al-table td:nth-child(1)  { width: 50px  !important; min-width: 50px  !important; max-width: 50px  !important; }   /* 리본 */
+.al-table th:nth-child(2),  .al-table td:nth-child(2)  { width: 55px  !important; min-width: 55px  !important; max-width: 55px  !important; }   /* NO. */
+.al-table th:nth-child(3),  .al-table td:nth-child(3)  { width: 150px !important; min-width: 150px !important; max-width: 150px !important; }   /* 등록번호 */
+.al-table th:nth-child(4),  .al-table td:nth-child(4)  { width: 180px !important; min-width: 180px !important; max-width: 180px !important; }   /* 상호명 */
+.al-table th:nth-child(5),  .al-table td:nth-child(5)  { width: 400px !important; min-width: 400px !important; max-width: 400px !important; }   /* 소재지 — 명시 픽셀로 강제 */
+.al-table th:nth-child(6),  .al-table td:nth-child(6)  { width: 70px  !important; min-width: 70px  !important; max-width: 70px  !important; }   /* 대표자 */
+.al-table th:nth-child(7),  .al-table td:nth-child(7)  { width: 110px !important; min-width: 110px !important; max-width: 110px !important; }   /* 등록일 */
+.al-table th:nth-child(8),  .al-table td:nth-child(8)  { width: 80px  !important; min-width: 80px  !important; max-width: 80px  !important; }   /* 상태 */
+.al-table th:nth-child(9),  .al-table td:nth-child(9)  { width: 110px !important; min-width: 110px !important; max-width: 110px !important; }   /* 시작일 */
+.al-table th:nth-child(10), .al-table td:nth-child(10) { width: 110px !important; min-width: 110px !important; max-width: 110px !important; }   /* 종료일 */
 
 .al-table thead { background: var(--n900) !important; }
 
@@ -575,8 +610,8 @@
   white-space: nowrap !important;
 }
 .al-th--num  { width: 48px !important; }
-.al-th--name { text-align: left !important; padding-left: 1.1rem !important; min-width: 160px !important; }
-.al-th--addr { text-align: left !important; min-width: 200px !important; }
+.al-th--name { text-align: left !important; padding-left: 1.1rem !important; }
+.al-th--addr { text-align: left !important; }
 .al-th--status { width: 78px !important; }
 
 /* ─────────────────────────────────────────────
@@ -722,7 +757,7 @@
 .al-td--num  { color: var(--s400) !important; font-size: .72rem !important; }
 .al-td--code { font-size: .72rem !important; color: var(--s400) !important; font-family: "Consolas", monospace !important; }
 .al-td--name { text-align: left !important; padding-left: 1.1rem !important; }
-.al-td--addr { text-align: left !important; white-space: normal !important; max-width: 240px !important; font-size: .77rem !important; line-height: 1.55 !important; }
+.al-td--addr { text-align: left !important; white-space: normal !important; font-size: .77rem !important; line-height: 1.55 !important; }
 .al-td--date { font-size: .73rem !important; color: var(--s400) !important; white-space: nowrap !important; }
 
 .al-name-link {

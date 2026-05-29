@@ -39,7 +39,23 @@ main.container:has(.gw-root) {
 
 /* ── DFY 잔재 정리 ── */
 .gw-intro { display: none !important; }   /* 어두운 인트로 로더 제거 */
-.gw-grain { opacity: .04; }               /* 종이 질감만 살짝 */
+.gw-grain {
+  position: fixed;          /* 레이아웃 흐름에서 빼서 빈 공간 제거 */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .04;             /* 종이 질감만 살짝 */
+  z-index: 9999;
+}
+.gw-cursor-trail {
+  position: fixed;          /* body 끝에 append 되면서 footer 아래 빈 공간 만드는 것 방지 */
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10000;
+}
 .gw-cursor-trail polyline { stroke: var(--gw-accent); stroke-width: 2.5; opacity: .7; }
 
 /* 홈 콘텐츠는 첫 로드부터 즉시 보이게(애니메이션 제거) — 빈 화면 방지 */
