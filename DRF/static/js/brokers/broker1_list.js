@@ -12,14 +12,14 @@
 // ─────────────────────────────────────
 // 전역 변수
 // ─────────────────────────────────────
-var detailBaseUrl  = "/brokers/detail1/";  // 상세 페이지 URL 베이스
-var mapAgents      = null;         // 지도용 마커 데이터
-var mapAgentsAddr  = null;         // 주소 기반 마커 데이터
-var mapInstance    = null;         // Kakao Maps 인스턴스
+var detailBaseUrl = "/brokers/detail1/";  // 상세 페이지 URL 베이스
+var mapAgents = null;         // 지도용 마커 데이터
+var mapAgentsAddr = null;         // 주소 기반 마커 데이터
+var mapInstance = null;         // Kakao Maps 인스턴스
 var mapInitialized = false;        // 지도 초기화 여부
-var markerMap      = {};           // 마커 ID 매핑
+var markerMap = {};           // 마커 ID 매핑
 var openInfoWindow = null;         // 열린 정보 윈도우
-var tempMarker     = null;         // 임시 마커
+var tempMarker = null;         // 임시 마커
 
 
 // ─────────────────────────────────────
@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
   }
   // 초기 렌더된 동 아이템들에 바인딩
   document.querySelectorAll("#dongDropdownMenu .al-dropdown-item")
-          .forEach(bindDongItem);
+    .forEach(bindDongItem);
 
   // ── 시군구 변경 시 동 드롭다운 옵션 재렌더 ──────────
   function rebuildDongMenu(ldcode) {
@@ -117,11 +117,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
       dongs.forEach(function (d) {
         var li = document.createElement("li");
-        var a  = document.createElement("a");
-        a.className     = "al-dropdown-item";
-        a.href          = "#";
-        a.dataset.dong  = d;
-        a.textContent   = d;
+        var a = document.createElement("a");
+        a.className = "al-dropdown-item";
+        a.href = "#";
+        a.dataset.dong = d;
+        a.textContent = d;
         li.appendChild(a);
         menu.appendChild(li);
       });
@@ -137,17 +137,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // 시군구 드롭다운 선택 이벤트
   document.querySelectorAll("#districtDropdownBtn ~ .al-dropdown-menu .al-dropdown-item")
-          .forEach(function (link) {
-    link.addEventListener("click", function (e) {
-      e.preventDefault();
-      var code = this.dataset.code || "";
-      document.getElementById("ldcode").value = code;
-      document.getElementById("districtLabel").textContent =
-        code ? this.textContent.trim() : "구 선택";
-      // 구가 바뀌면 동 드롭다운 자동 갱신
-      rebuildDongMenu(code);
+    .forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        var code = this.dataset.code || "";
+        document.getElementById("ldcode").value = code;
+        document.getElementById("districtLabel").textContent =
+          code ? this.textContent.trim() : "구 선택";
+        // 구가 바뀌면 동 드롭다운 자동 갱신
+        rebuildDongMenu(code);
+      });
     });
-  });
 
   // URL에 ld_code_nm이 있으면 지도 자동 로드
   if (new URLSearchParams(window.location.search).get("ld_code_nm")) {
@@ -205,7 +205,7 @@ var RIBBON_LABEL_BY_LEVEL = { 1: '으뜸 (top)', 2: '보석 (gem)', 3: '알찬 (
 // 정보 윈도우 HTML 생성
 // ─────────────────────────────────────
 function makeInfoContent(agent) {
-  var url    = detailBaseUrl + agent.id + "/";
+  var url = detailBaseUrl + agent.id + "/";
   var status = agent.sttus_se_code === "1"
     ? '<span style="color:#1A7C5E;font-weight:700;">● 영업중</span>'
     : '<span style="color:#94A3B8;">● 폐업</span>';
@@ -213,8 +213,8 @@ function makeInfoContent(agent) {
   // 리본 정보 블록 — ribbon_level 있을 때만 추가 (Phase B)
   var ribbonHtml = '';
   if (agent.ribbon_level && agent.ribbon_svg_url) {
-    var ribbonName  = RIBBON_LABEL_BY_LEVEL[agent.ribbon_level] || '';
-    var scoreText   = (agent.ribbon_score != null) ? (' (' + agent.ribbon_score.toFixed(1) + '점)') : '';
+    var ribbonName = RIBBON_LABEL_BY_LEVEL[agent.ribbon_level] || '';
+    var scoreText = (agent.ribbon_score != null) ? (' (' + agent.ribbon_score.toFixed(1) + '점)') : '';
     ribbonHtml = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;'
       + 'padding:6px 10px;background:#F5F7FB;border-radius:6px;">'
       + '<img src="' + agent.ribbon_svg_url + '" alt="" style="width:18px;height:18px;">'
@@ -241,10 +241,10 @@ function makeInfoContent(agent) {
 var DOT_MARKER_SRC =
   'data:image/svg+xml;utf8,'
   + encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
-      + '<circle cx="5" cy="5" r="3.5" fill="#C9952A" stroke="white" stroke-width="1"/>'
-      + '</svg>'
-    );
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+    + '<circle cx="5" cy="5" r="3.5" fill="#C9952A" stroke="white" stroke-width="1"/>'
+    + '</svg>'
+  );
 
 
 // ─────────────────────────────────────
@@ -271,7 +271,7 @@ function openIw(entry) {
 // ─────────────────────────────────────
 function createMarker(lat, lng, agent) {
   var position = new kakao.maps.LatLng(lat, lng);
-  var iw       = new kakao.maps.InfoWindow({ content: makeInfoContent(agent), removable: true });
+  var iw = new kakao.maps.InfoWindow({ content: makeInfoContent(agent), removable: true });
   var entry;   // markerMap 에 저장될 통일 구조
 
   if (agent.ribbon_svg_url) {
@@ -286,19 +286,19 @@ function createMarker(lat, lng, agent) {
       + 'title="' + (agent.bsnm_cmpnm || '') + '">';
 
     var overlay = new kakao.maps.CustomOverlay({
-      map:       mapInstance,
-      position:  position,
-      content:   contentEl,
-      yAnchor:   0.5,    // 좌표 = overlay 중앙 (점이 아니라 SVG 가운데에 위치)
+      map: mapInstance,
+      position: position,
+      content: contentEl,
+      yAnchor: 0.5,    // 좌표 = overlay 중앙 (점이 아니라 SVG 가운데에 위치)
       clickable: true,
     });
     entry = { agent: agent, marker: overlay, iw: iw, position: position };
     contentEl.addEventListener('click', function () { openIw(entry); });
   } else {
     // ───── 리본 없는 broker: 작은 점 마커 ─────
-    var dotSize   = new kakao.maps.Size(10, 10);
-    var dotImage  = new kakao.maps.MarkerImage(DOT_MARKER_SRC, dotSize, { offset: new kakao.maps.Point(5, 5) });
-    var marker    = new kakao.maps.Marker({
+    var dotSize = new kakao.maps.Size(10, 10);
+    var dotImage = new kakao.maps.MarkerImage(DOT_MARKER_SRC, dotSize, { offset: new kakao.maps.Point(5, 5) });
+    var marker = new kakao.maps.Marker({
       map: mapInstance, position: position, image: dotImage, title: agent.bsnm_cmpnm || "",
     });
     entry = { agent: agent, marker: marker, iw: iw, position: position };
@@ -331,7 +331,7 @@ function renderAllMarkers() {
 // ─────────────────────────────────────
 function focusSingleMarker(agentId, addr, name, sttus) {
   if (openInfoWindow) { openInfoWindow.close(); openInfoWindow = null; }
-  if (tempMarker)     { tempMarker.setMap(null); tempMarker = null; }
+  if (tempMarker) { tempMarker.setMap(null); tempMarker = null; }
   Object.keys(markerMap).forEach(function (id) { markerMap[id].marker.setMap(null); });
 
   if (markerMap[String(agentId)]) {
@@ -359,9 +359,9 @@ function focusSingleMarker(agentId, addr, name, sttus) {
     tempMarker = new kakao.maps.Marker({ map: mapInstance, position: pos, title: name });
     var tmpIw = new kakao.maps.InfoWindow({
       content: '<div style="padding:14px 16px;font-family:Pretendard,Noto Sans KR,sans-serif;min-width:200px;">'
-             + '<div style="font-size:14px;font-weight:700;color:#0B1D3A;margin-bottom:4px;">' + name + '</div>'
-             + '<div style="font-size:12px;color:#7090B8;margin-bottom:6px;">' + addr + '</div>'
-             + '<div style="font-size:12px;">' + statusHtml + '</div></div>',
+        + '<div style="font-size:14px;font-weight:700;color:#0B1D3A;margin-bottom:4px;">' + name + '</div>'
+        + '<div style="font-size:12px;color:#7090B8;margin-bottom:6px;">' + addr + '</div>'
+        + '<div style="font-size:12px;">' + statusHtml + '</div></div>',
       removable: true,
     });
     tmpIw.open(mapInstance, tempMarker);
@@ -400,15 +400,15 @@ function closePreview() {
 // 주소 기반 지오코딩 큐
 // ─────────────────────────────────────
 function geocodeQueue(queue) {
-  var total      = queue.length;
-  var statusDiv  = document.getElementById("geocode-status");
+  var total = queue.length;
+  var statusDiv = document.getElementById("geocode-status");
   var progressEl = document.getElementById("geocode-progress");
   statusDiv.style.display = "flex";
   function processBatch(remaining) {
     if (!remaining || remaining.length === 0) { statusDiv.style.display = "none"; return; }
-    var batch    = remaining.splice(0, 5);
+    var batch = remaining.splice(0, 5);
     var geocoder = new kakao.maps.services.Geocoder();
-    var done     = 0;
+    var done = 0;
     batch.forEach(function (agent) {
       if (!agent.rdnmadr) { done++; return; }
       geocoder.addressSearch(agent.rdnmadr, function (result, status) {
