@@ -173,6 +173,7 @@
 .b2-table tbody tr {
   border-bottom: 1px solid #ECE5D6;
   transition: background .2s ease;
+  cursor: pointer;   /* 행 클릭 → 상세 이동 (broker2_list.js) */
 }
 .b2-table tbody tr:hover {
   background: rgba(232, 137, 107, .06);
