@@ -121,6 +121,29 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ── Flower : Celery Task 모니터링 웹 (redis 큐/worker 를 들여다봄) ────────
+  #   celery 와 동일 이미지(build context ./DRF). command 만 flower 로 다름.
+  #   entrypoint.sh 가 "첫 인자=celery" 면 migrate/collectstatic 스킵
+  #   → DB(postgres) 무관. redis 브로커만 보면 되므로 depends_on 도 redis 하나.
+  #   접속: 호스트 브라우저에서 http://localhost:5555
+  flower:
+    build:
+      context: ./DRF
+      dockerfile: Dockerfile
+    container_name: bootcamp_flower
+    command: celery -A config flower --port=5555
+    env_file:
+      - .env
+    environment:
+      CELERY_BROKER_URL:     redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    ports:
+      - "5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
   # ── FastAPI : KoELECTRA 감정분석 (모델 캐시 볼륨으로 재다운로드 방지) ────
   fastapi:
     build:
