@@ -63,6 +63,7 @@ pyparsing==3.1.1
 pyrsistent==0.20.0
 python-dateutil==2.9.0.post0
 python-dotenv==1.0.1
+psycopg2-binary==2.9.9
 pytz==2024.1
 PyYAML==6.0.1
 redis==5.3.1
@@ -84,5 +85,6 @@ vine==5.1.0
 virtualenv==20.25.0
 wcwidth==0.7.0
 wheel==0.42.0
+whitenoise==6.6.0
 wsproto==1.2.0
 zope.interface==6.1

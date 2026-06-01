@@ -32,7 +32,10 @@ SECRET_KEY = os.getenv("SECRET_KEY")
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# env 로 콤마구분 호스트 주입 (컨테이너는 web/0.0.0.0 등 추가 필요). 없으면 빈 리스트.
+ALLOWED_HOSTS = [
+    h.strip() for h in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if h.strip()
+]
 
 
 # Application definition
@@ -56,6 +59,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',   # gunicorn 정적 서빙 (admin/CSS 404 방지)
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -89,12 +93,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+# POSTGRES_DB 가 env 로 들어오면 Postgres, 아니면 기존 sqlite (로컬 .venv 개발 호환).
+# 컨테이너(web/celery)는 docker-compose 가 POSTGRES_* 를 주입하므로 자동으로 Postgres 사용.
+if os.getenv("POSTGRES_DB"):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME':     os.getenv("POSTGRES_DB"),
+            'USER':     os.getenv("POSTGRES_USER"),
+            'PASSWORD': os.getenv("POSTGRES_PASSWORD"),
+            'HOST':     os.getenv("POSTGRES_HOST", "db"),
+            'PORT':     os.getenv("POSTGRES_PORT", "5432"),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -161,12 +179,7 @@ LOGOUT_REDIRECT_URL = '/'
 LOGIN_URL = '/accounts/login/'
 
 
-# 프로젝트 공용 static 폴더가 있다면
-STATICFILES_DIRS = [
-    BASE_DIR / 'static',
-]
-
-# collectstatic이 모아둘 최종 폴더
+# collectstatic 이 모아둘 최종 폴더 (위 STATICFILES_DIRS 중복 정의 제거)
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
