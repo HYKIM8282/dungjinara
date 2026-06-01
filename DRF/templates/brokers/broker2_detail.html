@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# ───────────────────────────────────────────── #}
+{# 중개사 상세 (broker2) — detail1 디자인 통일      #}
+{# 렌더: brokers.views.EBBrokerDetailView           #}
+{# 변수: broker(중개사) · office(사무소,None) · colleagues(동료) #}
+{# 디자인: brokers_base.css (@import broker_detail.css) 재활용 #}
+{# 순서: ① 중개사 → ② 같은 사무소 중개사 → ③ 소속 사무소 #}
+{# ───────────────────────────────────────────── #}
+
+{% block title %}{{ broker.brkr_nm }} · 중개사 상세{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
+<link rel="stylesheet" href="{% static 'css/brokers/broker2_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+  <a href="{% url 'brokers:broker2_list' %}" class="back-btn">← 목록으로</a>
+
+  {# ① 중개사 본인 #}
+  <div class="detail-header detail-header--solo">
+    <div class="header-right">
+      <div class="header-top">
+        <h1 class="broker-name">👤 {{ broker.brkr_nm|default:"-" }}</h1>
+        <span class="status-badge open">{{ broker.ofcps_se_code_nm|default:"-" }}</span>
+        <span class="status-badge closed">{{ broker.brkr_asort_code_nm|default:"-" }}</span>
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="lbl">자격증번호</span>
+          <span class="val">{{ broker.crqfc_no|default:"-" }}</span>
+        </div>
+        <div class="info-item">
+          <span class="lbl">자격취득일</span>
+          <span class="val">{{ broker.crqfc_acqdt|default:"-" }}</span>
+        </div>
+        <div class="info-item full-width">
+          <span class="lbl">시군구</span>
+          <span class="val">{{ broker.ld_code_nm|default:"-" }}</span>
+        </div>
+      </div>
+      {# 🎀 리본 자리 — 향후 EBBrokerInfo 신뢰점수 (지금은 표시 안 함) #}
+    </div>
+  </div>
+
+  {# ② 같은 사무소 중개사 (동료) #}
+  {% if colleagues %}
+  <h2 class="review-title">👥 같은 사무소 중개사 <span class="count-chip">{{ colleagues|length }}명</span></h2>
+  {% for c in colleagues %}
+  <div class="review-card">
+    <div class="d-flex justify-content-between align-items-center">
+      <span>
+        <a class="rv-author" href="{% url 'brokers:broker2_detail' c.pk %}">{{ c.brkr_nm }}</a>
+        <span class="rv-date">· {{ c.brkr_asort_code_nm|default:"-" }}</span>
+      </span>
+      <span class="status-badge closed">{{ c.ofcps_se_code_nm|default:"-" }}</span>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {# ③ 소속 사무소 #}
+  {% if office %}
+    {% include "brokers/_office_summary.html" with office=office %}
+  {% else %}
+    <div class="no-review">
+      <span class="icon">🏢</span>
+      <p class="fw-semibold">등록된 사무소 정보가 없습니다</p>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

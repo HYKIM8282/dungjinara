@@ -1,0 +1,18 @@
+/* ================================================================
+   broker2_detail.css — 중개사 상세 (broker2) 전용
+   ─────────────────────────────────────────────────────────────
+   brokers_base.css(@import broker_detail.css) 위에 broker2 전용 규칙만.
+   detail1 자산은 안 건드리고, 여기서 차이점만 정의.
+   ================================================================ */
+
+/* 사진 없는 1열 헤더
+   (detail1 = 사진 220px + 정보 1fr / broker2 = 사진 없음 → 1열) */
+.detail-header--solo {
+  grid-template-columns: 1fr;
+}
+
+/* 사무소 상세 링크 버튼 여백 (info-grid 아래) */
+.office-link {
+  margin-top: 1.2rem;
+  margin-bottom: 0;
+}

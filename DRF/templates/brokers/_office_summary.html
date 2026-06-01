@@ -1,0 +1,31 @@
+{# ───────────────────────────────────────────── #}
+{# 사무소 요약 조각 (partial) — detail1 디자인 통일  #}
+{# 역할: 소속 사무소(RealEstateAgent) 요약 카드     #}
+{# 사용: {% include "brokers/_office_summary.html" with office=office %} #}
+{# 주의: 호출 측에서 {% if office %} 로 감쌀 것      #}
+{# ───────────────────────────────────────────── #}
+<h2 class="review-title">🏢 소속 사무소 <span class="count-chip">OFFICE</span></h2>
+<div class="detail-header detail-header--solo">
+  <div class="header-right">
+    <div class="header-top">
+      <h1 class="broker-name">{{ office.bsnm_cmpnm|default:"-" }}</h1>
+    </div>
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="lbl">등록번호</span>
+        <span class="val">{{ office.jurirno|default:"-" }}</span>
+      </div>
+      <div class="info-item">
+        <span class="lbl">대표자</span>
+        <span class="val">{{ office.brkr_nm|default:"-" }}</span>
+      </div>
+      <div class="info-item full-width">
+        <span class="lbl">주소</span>
+        <span class="val">{{ office.rdnmadr|default:office.mnnmadr|default:"-" }}</span>
+      </div>
+    </div>
+    <a href="{% url 'brokers:broker1_detail' office.pk %}" class="back-btn office-link">
+      사무소 상세 보기 →
+    </a>
+  </div>
+</div>

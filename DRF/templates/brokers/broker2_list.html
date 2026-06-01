@@ -85,7 +85,7 @@
       </thead>
       <tbody>
         {% for broker in page_obj %}
-        <tr>
+        <tr class="b2-row" data-href="{% url 'brokers:broker2_detail' broker.pk %}">
           <td>{{ forloop.counter }}</td>
           <td>{{ broker.jurirno|default:"-" }}</td>
           <td class="b2-name">{{ broker.bsnm_cmpnm|default:"-" }}</td>
@@ -127,4 +127,9 @@
 
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script src="{% static 'js/brokers/broker2_list.js' %}"></script>
 {% endblock %}

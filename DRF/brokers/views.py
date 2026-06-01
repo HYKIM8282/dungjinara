@@ -430,6 +430,50 @@ class Broker2ListView(LoginRequiredMixin, View):
 
 
 # =========================================================
+# 중개사 상세 View (B방법: 사람 중심 + 소속 사무소 + 동료)
+# ─────────────────────────────────────────────────────────
+# 역할: 중개사(EBBrokerInfo) 1명 상세 — 자격/직위 + jurirno 로 소속 사무소 연결
+# 영향: brokers/urls.py(detail2 연결), templates/brokers/broker2_detail.html(렌더)
+# 주의: 두 모델은 FK 아님 → jurirno(등록번호) "문자열"로 수동 매칭.
+#       office 는 .first() (없으면 None — 미연결 중개사 존재, get_404 쓰면 500 에러!)
+# =========================================================
+
+class EBBrokerDetailView(LoginRequiredMixin, View):
+    login_url = "/accounts/login/"
+
+    def get(self, request, pk):
+        # ① 클릭한 중개사 본인
+        broker = get_object_or_404(EBBrokerInfo, pk=pk)
+
+        # ② 같은 등록번호(jurirno)의 소속 사무소 — 없을 수 있어 .first() (★ None 허용)
+        office = None
+        colleagues = []
+        if broker.jurirno:
+            office = (
+                RealEstateAgent.objects
+                .filter(jurirno=broker.jurirno)
+                .first()
+            )
+            # ③ 같은 사무소 동료 중개사 (자기 자신 제외)
+            colleagues = (
+                EBBrokerInfo.objects
+                .filter(jurirno=broker.jurirno)
+                .exclude(pk=broker.pk)
+                .order_by("ofcps_se_code_nm", "brkr_nm")
+            )
+
+        return render(
+            request,
+            "brokers/broker2_detail.html",
+            {
+                "broker": broker,          # 👤 중개사 본인
+                "office": office,          # 🏢 소속 사무소 (None 가능)
+                "colleagues": colleagues,  # 👥 동료 명단
+            },
+        )
+
+
+# =========================================================
 # 이미지 업로드 View
 # ─────────────────────────────────────────────────────────
 # [변경] Django View + redirect() → DRF APIView + Response
