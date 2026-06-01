@@ -1,0 +1,21 @@
+# 빌드 컨텍스트에서 제외 — 이미지 비대화/비밀 유출 방지
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.log
+
+# 로컬 sqlite·백업 (Postgres 로 가므로 이미지에 넣을 필요 없음)
+db.sqlite3
+db.sqlite3.bak*
+db.sqlite3-journal
+
+# 업로드 미디어는 named volume 으로 마운트 → 이미지에 굽지 않음
+media/
+
+# 비밀 파일 (env_file 로 런타임 주입)
+.env
+
+.vscode/
+.idea/
+.git/

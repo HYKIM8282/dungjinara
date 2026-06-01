@@ -1,0 +1,155 @@
+# ============================================================================
+# bootcamp_HY — 통합 docker compose (4차 발표/평가용)
+# ============================================================================
+# 실행 위치: 프로젝트 루트 /home/heeyo/bootcamp_HY/ (이 파일이 있는 곳)
+#   docker compose up --build        # 전체 5서비스 기동 (최초 1회 --build)
+#   docker compose ps                # 상태 확인
+#   docker compose logs -f web       # web 로그
+#   docker compose down              # 종료 (볼륨은 유지)
+#   docker compose down -v           # 볼륨까지 삭제 (DB·모델캐시 날아감, 주의)
+#
+# 서비스 5개:
+#   redis    : Celery 큐/결과 저장소 (기존 DRF/docker-compose.yml 에서 승격)
+#   db       : Postgres 16 (sqlite → postgres 전환, 영구 볼륨)
+#   web      : Django + DRF (gunicorn, 마이그레이션·collectstatic 후 기동)
+#   celery   : Celery worker (web 과 동일 이미지, 같은 env)
+#   fastapi  : KoELECTRA 감정분석 서비스 (모델 캐시 볼륨)
+#
+# env 매핑(검증 완료, settings.py os.getenv 키와 1:1 일치):
+#   FASTAPI_URL           -> http://fastapi:8001     (settings.py L21)
+#   CELERY_BROKER_URL     -> redis://redis:6379/0    (settings.py L182)
+#   CELERY_RESULT_BACKEND -> redis://redis:6379/1    (settings.py L183)
+#   POSTGRES_*            -> settings.py 패치 필요(아래 footgun 참고)
+# ============================================================================
+
+services:
+  # ── Redis : Celery 브로커(/0) + 결과 백엔드(/1) ─────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: bootcamp_redis
+    # 평가용이라 호스트 노출 유지(로컬 redis-cli 디버깅용). 운영이면 제거 권장.
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ── Postgres : 영구 DB (sqlite 대체) ───────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: bootcamp_db
+    # 아래 3개는 .env 에서 주입 (없으면 우측 기본값). settings.py 와 키 동일해야 함.
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-bootcamp}
+      POSTGRES_USER:     ${POSTGRES_USER:-bootcamp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bootcamp}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # 호스트에서 DBeaver 등으로 붙음 (평가/개발용)
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      # pg_isready 로 "쿼리 받을 준비됨" 확인 → web/celery 가 이걸 기다림
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bootcamp} -d ${POSTGRES_DB:-bootcamp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Web : Django + DRF (gunicorn) ──────────────────────────────────────
+  web:
+    build:
+      context: ./DRF
+      dockerfile: Dockerfile
+    container_name: bootcamp_web
+    # 컨테이너 안에서 서비스명으로 통신 (localhost 아님!)
+    env_file:
+      - .env
+    environment:
+      # ── DB 접속 (settings.py 패치 후 사용됨) ──
+      POSTGRES_DB:       ${POSTGRES_DB:-bootcamp}
+      POSTGRES_USER:     ${POSTGRES_USER:-bootcamp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bootcamp}
+      POSTGRES_HOST:     db
+      POSTGRES_PORT:     "5432"
+      # ── 서비스 간 통신 (컨테이너 네트워크 DNS = 서비스명) ──
+      FASTAPI_URL:           http://fastapi:8001
+      CELERY_BROKER_URL:     redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      # DEBUG=True 라도 컨테이너는 외부 host 로 들어오므로 ALLOWED_HOSTS 필요
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,web,0.0.0.0"
+    volumes:
+      # 업로드 미디어는 컨테이너 재생성에도 살아남게 named volume
+      - media_data:/app/media
+      - static_data:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Celery worker : web 과 동일 이미지/동일 env, command 만 다름 ─────────
+  celery:
+    build:
+      context: ./DRF
+      dockerfile: Dockerfile
+    container_name: bootcamp_celery
+    command: celery -A config worker --loglevel=info
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-bootcamp}
+      POSTGRES_USER:     ${POSTGRES_USER:-bootcamp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bootcamp}
+      POSTGRES_HOST:     db
+      POSTGRES_PORT:     "5432"
+      FASTAPI_URL:           http://fastapi:8001
+      CELERY_BROKER_URL:     redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── FastAPI : KoELECTRA 감정분석 (모델 캐시 볼륨으로 재다운로드 방지) ────
+  fastapi:
+    build:
+      context: ./fastapi_ai
+      dockerfile: Dockerfile
+    container_name: bootcamp_fastapi
+    environment:
+      # DRF 와 동일해야 인증 통과 (core/config.py INTERNAL_API_KEY)
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-key-change-me}
+      USE_DUMMY:        ${USE_DUMMY:-false}
+      # transformers/huggingface 캐시를 볼륨 경로로 고정 → 매 기동 420MB 재다운 방지
+      HF_HOME: /models
+    volumes:
+      - model_cache:/models
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    healthcheck:
+      # 모델 로딩(수십초~분) 완료 전엔 / 가 안 뜸 → start_period 길게
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/')\""]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 120s
+
+# ── named volumes : docker compose down 으로 안 지워짐(-v 줘야 삭제) ───────
+volumes:
+  redis_data:       # Redis AOF/RDB
+  postgres_data:    # Postgres 데이터 (DB 본체)
+  media_data:       # Django 업로드 미디어
+  static_data:      # collectstatic 결과
+  model_cache:      # HuggingFace/KoELECTRA 모델 가중치 캐시
