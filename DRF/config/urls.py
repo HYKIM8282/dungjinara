@@ -27,6 +27,9 @@ from django.views.generic import RedirectView, TemplateView
 urlpatterns = [
     path("admin/", admin.site.urls),
 
+    # Prometheus 메트릭 (/metrics) — django-prometheus 가 자동 노출
+    path("", include("django_prometheus.urls")),
+
     # 회원 관련
     path("accounts/", include("accounts.urls")),
 

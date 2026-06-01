@@ -55,9 +55,11 @@ INSTALLED_APPS = [
     'community',
     'sentiment',
 
+    'django_prometheus',   # 앱 메트릭(요청수/응답시간/DB) 수집
 ]
 
 MIDDLEWARE = [
+    'django_prometheus.middleware.PrometheusBeforeMiddleware',   # ★맨 위: 메트릭 측정 시작
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',   # gunicorn 정적 서빙 (admin/CSS 404 방지)
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -66,6 +68,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django_prometheus.middleware.PrometheusAfterMiddleware',    # ★맨 아래: 메트릭 측정 끝
 ]
 
 ROOT_URLCONF = 'config.urls'

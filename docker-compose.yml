@@ -146,6 +146,51 @@ services:
       retries: 5
       start_period: 120s
 
+  # ── cAdvisor : 컨테이너 리소스(CPU/메모리/네트워크) 메트릭 노출 ──────────
+  # WSL2 권한 이슈 회피용 privileged. 컨테이너들을 '밖에서' 관찰만 함.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    container_name: bootcamp_cadvisor
+    privileged: true
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    restart: unless-stopped
+
+  # ── Prometheus : 메트릭 수집·저장 (시계열 DB) ───────────────────────────
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: bootcamp_prometheus
+    volumes:
+      # 위에서 만든 수집 설정을 컨테이너 안으로 마운트(읽기전용)
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - cadvisor
+    restart: unless-stopped
+
+  # ── Grafana : 시각화 대시보드 ───────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:latest
+    container_name: bootcamp_grafana
+    environment:
+      # 첫 로그인 계정 (.env 에서 덮어쓰기 가능, 기본 admin/admin)
+      GF_SECURITY_ADMIN_USER:     ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 # ── named volumes : docker compose down 으로 안 지워짐(-v 줘야 삭제) ───────
 volumes:
   redis_data:       # Redis AOF/RDB
@@ -153,3 +198,5 @@ volumes:
   media_data:       # Django 업로드 미디어
   static_data:      # collectstatic 결과
   model_cache:      # HuggingFace/KoELECTRA 모델 가중치 캐시
+  prometheus_data:  # Prometheus 시계열 데이터
+  grafana_data:     # Grafana 대시보드·설정

@@ -1,0 +1,26 @@
+# ============================================================================
+# Prometheus 수집 설정 — "누구의 메트릭을 얼마나 자주 긁을지" 정의
+# ============================================================================
+# 컨테이너 안에서 서비스명(cadvisor/web)으로 통신 (localhost 아님)
+# 변경 후: docker compose restart prometheus 로 반영
+# ============================================================================
+
+global:
+  scrape_interval: 15s        # 15초마다 메트릭 수집
+
+scrape_configs:
+  # ── Prometheus 자기 자신 ──
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # ── cAdvisor : 컨테이너 5개의 CPU/메모리/네트워크 ──
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+
+  # ── Django(web) : 앱 메트릭 (요청수/응답시간/DB) ──
+  #    django-prometheus 연동(2차) 후 /metrics 노출되면 UP 으로 바뀜
+  - job_name: 'django'
+    static_configs:
+      - targets: ['web:8000']
