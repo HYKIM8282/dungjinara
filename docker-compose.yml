@@ -84,6 +84,11 @@ services:
       # DEBUG=True 라도 컨테이너는 외부 host 로 들어오므로 ALLOWED_HOSTS 필요
       DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,web,0.0.0.0"
     volumes:
+      # 개발용: 호스트 소스(./DRF)를 컨테이너에 즉시 반영
+      #   - 의존성은 /usr/local(site-packages)이라 마운트로 안 덮임
+      #   - /entrypoint.sh 도 /app 밖이라 영향 없음
+      #   - 아래 named volume(/app/media·/app/staticfiles)이 더 구체적 경로라 그대로 유지됨
+      - ./DRF:/app
       # 업로드 미디어는 컨테이너 재생성에도 살아남게 named volume
       - media_data:/app/media
       - static_data:/app/staticfiles
