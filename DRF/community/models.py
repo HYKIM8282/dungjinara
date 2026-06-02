@@ -117,13 +117,18 @@ class Post(models.Model):
         verbose_name="익명 닉네임",
         help_text="입력 시 이 닉네임으로 표시. 비우면 회원 username 사용.",
     )
-    like_count = models.PositiveIntegerField(default=0, verbose_name="좋아요수")
-    view_count = models.PositiveIntegerField(default=0, verbose_name="조회수")
+    like_count    = models.PositiveIntegerField(default=0, verbose_name="좋아요수")
+    view_count    = models.PositiveIntegerField(default=0, verbose_name="조회수")
+    # 💬 댓글 수 비정규화 캐시 — Comment 생성/삭제 시 +/- (like_count 패턴).
+    #    목록에서 매번 COUNT 쿼리 안 날리려고 미리 세어둠.
+    comment_count = models.PositiveIntegerField(default=0, verbose_name="댓글수")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일")
     updated_at = models.DateTimeField(auto_now=True,     verbose_name="수정일")
 
     # 통합 이미지(GFK) 역방향 — post.images.all() 가능. DB 스키마 변경 없음.
     images = GenericRelation("interactions.Image")
+    # 댓글(GFK) 역방향 — post.comments.all() 가능. DB 스키마 변경 없음.
+    comments = GenericRelation("interactions.Comment")
 
     class Meta:
         db_table            = "community_post"

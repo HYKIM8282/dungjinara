@@ -1,5 +1,6 @@
+from django.utils.timesince import timesince
 from rest_framework import serializers
-from .models import Review, Image, Ribbon
+from .models import Review, Image, Ribbon, Comment, CommentLike, CommentBookmark
 from .constants import RIBBON_SVG_PATH, RIBBON_SVG_FILENAMES
 
 
@@ -67,6 +68,85 @@ class ReviewSerializer(serializers.ModelSerializer):
         ]
         # ✅ author, agent 는 자동 처리 (직접 입력 불필요)
         read_only_fields = ['author', 'agent', 'created_at', 'updated_at']
+
+
+# ─────────────────────────────────────────────────────────
+# CommentSerializer: 범용 댓글 직렬화 (2026-06-02 신규)
+# ─────────────────────────────────────────────────────────
+# 역할: 댓글 JSON 응답 + 입력 검증. ReviewSerializer 패턴 차용.
+# write: content 만 (author·GFK 대상은 뷰에서 .save(**kwargs)로 주입)
+# read : id, author_name, content, like_count, is_liked, is_bookmarked, time_ago ...
+# context['request'] 필수 — is_liked/is_bookmarked 가 로그인 사용자를 참조.
+# 주의(N+1): is_liked/is_bookmarked 가 댓글마다 쿼리 1번씩 → 현 규모(글당 댓글 수십)
+#            에선 무시 가능. 트래픽 늘면 뷰에서 liked/bookmarked id 집합 prefetch 로 전환.
+# ─────────────────────────────────────────────────────────
+class CommentSerializer(serializers.ModelSerializer):
+    """💬 댓글 직렬화 — 응답 + 입력 검증."""
+
+    author_name   = serializers.CharField(source="author.username", read_only=True)
+    is_liked      = serializers.SerializerMethodField()
+    is_bookmarked = serializers.SerializerMethodField()
+    # 본인 댓글 여부 — 프론트 삭제버튼 노출 판정을 문자열 비교 대신 서버 권위값으로.
+    is_mine       = serializers.SerializerMethodField()
+    time_ago      = serializers.SerializerMethodField()
+
+    class Meta:
+        model  = Comment
+        fields = [
+            "id",
+            "author",
+            "author_name",
+            "content",
+            "like_count",
+            "is_liked",
+            "is_bookmarked",
+            "is_mine",
+            "created_at",
+            "updated_at",
+            "time_ago",
+        ]
+        read_only_fields = ["author", "like_count", "created_at", "updated_at"]
+
+    def validate_content(self, value):
+        # Comment.content max_length=300 과 동일 기준
+        v = (value or "").strip()
+        if not v:
+            raise serializers.ValidationError("댓글 내용을 입력해주세요.")
+        if len(v) > 300:
+            raise serializers.ValidationError("댓글은 300자 이내여야 합니다.")
+        return v
+
+    def get_is_liked(self, obj):
+        # 비로그인은 항상 False (프론트가 클릭 시 로그인 안내).
+        # 목록 뷰가 context['liked_comment_ids'] 집합을 넘기면 O(1) in-set 조회로 N+1 회피.
+        # 단건(작성 응답 등) context 에 집합이 없으면 단일 .exists() 폴백.
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        ids = self.context.get("liked_comment_ids")
+        if ids is not None:
+            return obj.id in ids
+        return CommentLike.objects.filter(comment=obj, user=request.user).exists()
+
+    def get_is_bookmarked(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        ids = self.context.get("bookmarked_comment_ids")
+        if ids is not None:
+            return obj.id in ids
+        return CommentBookmark.objects.filter(comment=obj, user=request.user).exists()
+
+    def get_is_mine(self, obj):
+        # 로그인 사용자가 이 댓글의 작성자인가 — 삭제 권한(뷰에서 한 번 더 검증)과 동일 기준
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        return obj.author_id == request.user.id
+
+    def get_time_ago(self, obj):
+        # 예) "1분 전", "3시간 전" — PostSerializer 와 동일 포맷
+        return f"{timesince(obj.created_at).split(',')[0]} 전"
 
 
 # ─────────────────────────────────────────────────────────

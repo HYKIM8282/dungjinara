@@ -79,6 +79,7 @@ class PostSerializer(serializers.ModelSerializer):
             "nickname",
             "like_count",
             "view_count",
+            "comment_count",   # 💬 댓글 수 (서버 관리, read-only)
             "created_at",
             "updated_at",
             "time_ago",
@@ -97,6 +98,7 @@ class PostSerializer(serializers.ModelSerializer):
             "category",   # 레거시 — 새 글은 tab/subcategory 로만 받음
             "like_count",
             "view_count",
+            "comment_count",
             "created_at",
             "updated_at",
         ]

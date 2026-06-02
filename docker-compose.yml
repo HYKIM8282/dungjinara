@@ -119,6 +119,14 @@ services:
       FASTAPI_URL:           http://fastapi:8001
       CELERY_BROKER_URL:     redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      # 개발용: web 과 동일하게 호스트 소스(./DRF)를 즉시 반영.
+      #   이게 없으면 celery 는 빌드 시점 이미지(옛 코드)로 돌아
+      #   새로 추가한 tasks.py 가 "unregistered task" 로 실패한다.
+      #   web 과 같은 named volume 을 써서 코드·미디어를 완전히 일치시킴.
+      - ./DRF:/app
+      - media_data:/app/media
+      - static_data:/app/staticfiles
     depends_on:
       db:
         condition: service_healthy

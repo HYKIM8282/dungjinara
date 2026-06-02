@@ -11,8 +11,8 @@ from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
-from interactions.models import Image
-from interactions.serializers import ImageSerializer
+from interactions.models import Image, Comment, CommentLike, CommentBookmark
+from interactions.serializers import ImageSerializer, CommentSerializer
 
 from .models import Post, PostLike, PostBookmark, PostView
 from .serializers import PostSerializer
@@ -59,6 +59,10 @@ class PostViewSet(viewsets.ModelViewSet):
         # ⚠️ get_permissions 가 override 되면 @action(permission_classes=...) 데코레이터가
         # 무시되므로 여기에 action 이름을 명시해야 한다.
         if self.action in ("list", "retrieve", "hot", "recent"):
+            return [permissions.AllowAny()]
+        # 댓글 목록(GET)은 비로그인도 읽기 가능 — 작성(POST)부터 로그인 필요.
+        # 같은 action 이름이라 메서드로 분기.
+        if self.action == "comments" and self.request.method == "GET":
             return [permissions.AllowAny()]
         return [permissions.IsAuthenticated()]
 
@@ -438,6 +442,192 @@ class PostViewSet(viewsets.ModelViewSet):
         img.image.delete(save=False)
         img.delete()
         return Response({"success": True}, status=status.HTTP_200_OK)
+
+    # =========================================================
+    # 💬 댓글 (interactions.Comment — GFK 로 이 글에 붙음)
+    # =========================================================
+    # 모델은 interactions 에 범용으로 두고(향후 중개사 댓글 재사용), API 입구는
+    # 이미지(upload_image)와 동일하게 PostViewSet @action 으로 노출 — 프론트가
+    # 글 상세 모달에서 그대로 호출. GFK 대상: content_type=Post, object_id=글 pk.
+    # =========================================================
+
+    # ─────────────────────────────────────────────────────
+    # 댓글 목록(GET) + 작성(POST)
+    #   GET  /community/api/posts/<pk>/comments/   (비로그인 가능)
+    #   POST /community/api/posts/<pk>/comments/   (로그인 필요)
+    # 목록은 오래된→최신 순(Comment.Meta.ordering). 현 규모에선 전체 반환.
+    # ─────────────────────────────────────────────────────
+    @action(detail=True, methods=["get", "post"], url_path="comments")
+    def comments(self, request, pk=None):
+        post = self.get_object()
+
+        if request.method == "GET":
+            # GenericRelation 역참조 — post.comments.all() (작성자 미리 JOIN)
+            comments = list(post.comments.select_related("author").all())
+            # is_liked/is_bookmarked 의 댓글당 쿼리(N+1) 제거 —
+            #   로그인 시 좋아요/북마크한 댓글 id 집합을 '한 번에' 로드해 context 로 넘김.
+            #   CommentSerializer 가 context 집합이 있으면 O(1) in-set 조회로 처리.
+            liked_ids, bookmarked_ids = set(), set()
+            if request.user.is_authenticated and comments:
+                ids = [c.id for c in comments]
+                liked_ids = set(
+                    CommentLike.objects.filter(comment_id__in=ids, user=request.user)
+                    .values_list("comment_id", flat=True)
+                )
+                bookmarked_ids = set(
+                    CommentBookmark.objects.filter(comment_id__in=ids, user=request.user)
+                    .values_list("comment_id", flat=True)
+                )
+            data = CommentSerializer(
+                comments,
+                many=True,
+                context={
+                    "request": request,
+                    "liked_comment_ids": liked_ids,
+                    "bookmarked_comment_ids": bookmarked_ids,
+                },
+            ).data
+            return Response(
+                {"success": True, "data": data, "meta": {"total": len(data)}},
+                status=status.HTTP_200_OK,
+            )
+
+        # POST — 댓글 작성
+        serializer = CommentSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            return Response(
+                {"success": False, "error": {"code": "VALIDATION", "message": _first_error(serializer.errors)}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # author + GFK 대상(content_type/object_id)은 뷰에서 주입 (ImageSerializer 와 동일 패턴)
+        comment = serializer.save(
+            author=request.user,
+            content_type=ContentType.objects.get_for_model(Post),
+            object_id=post.pk,
+        )
+        # 💬 comment_count +1 과 감정분석 task 등록은 interactions/signals.py on_comment_created 가 처리.
+        #    (모든 생성 경로에서 일관되게 — 뷰에서 직접 세지 않음)
+        return Response(
+            {"success": True, "data": CommentSerializer(comment, context={"request": request}).data},
+            status=status.HTTP_201_CREATED,
+        )
+
+    # ─────────────────────────────────────────────────────
+    # 댓글 삭제 — 작성자 본인 또는 staff 만
+    #   DELETE /community/api/posts/<pk>/comments/<comment_pk>/
+    # ─────────────────────────────────────────────────────
+    @action(
+        detail=True,
+        methods=["delete"],
+        url_path=r"comments/(?P<comment_pk>[^/.]+)",
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def delete_comment(self, request, pk=None, comment_pk=None):
+        post = self.get_object()
+        comment = self._get_post_comment(post, comment_pk)
+        if not comment:
+            return Response(
+                {"success": False, "error": {"code": "NOT_FOUND", "message": "댓글을 찾을 수 없습니다."}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        # 본인 댓글 또는 staff 만 삭제
+        if not (comment.author_id == request.user.id or request.user.is_staff):
+            return Response(
+                {"success": False, "error": {"code": "FORBIDDEN", "message": "삭제 권한이 없습니다."}},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        comment.delete()  # CommentLike/CommentBookmark 는 FK CASCADE 로 함께 삭제.
+        #   comment_count -1 + SentimentResult(GFK) 정리는 interactions/signals.py on_comment_deleted 가 처리.
+        return Response({"success": True}, status=status.HTTP_200_OK)
+
+    # ─────────────────────────────────────────────────────
+    # 댓글 좋아요 토글 — 1인 1회 (PostViewSet.like 패턴 그대로)
+    #   POST /community/api/posts/<pk>/comments/<comment_pk>/like/
+    # AI 점수 신호용 별도 테이블(CommentLike)에 기록.
+    # ─────────────────────────────────────────────────────
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=r"comments/(?P<comment_pk>[^/.]+)/like",
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def like_comment(self, request, pk=None, comment_pk=None):
+        post = self.get_object()
+        comment = self._get_post_comment(post, comment_pk)
+        if not comment:
+            return Response(
+                {"success": False, "error": {"code": "NOT_FOUND", "message": "댓글을 찾을 수 없습니다."}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        user = request.user
+
+        # atomic 안 IntegrityError → outer 트랜잭션 broken 방지 위해 try 를 바깥에 둠 (like 패턴)
+        try:
+            with transaction.atomic():
+                CommentLike.objects.create(comment=comment, user=user)
+                Comment.objects.filter(pk=comment.pk).update(like_count=F("like_count") + 1)
+            liked = True
+        except IntegrityError:
+            with transaction.atomic():
+                CommentLike.objects.filter(comment=comment, user=user).delete()
+                Comment.objects.filter(pk=comment.pk, like_count__gt=0).update(
+                    like_count=F("like_count") - 1
+                )
+            liked = False
+
+        comment.refresh_from_db()
+        return Response(
+            {"success": True, "data": {"like_count": comment.like_count, "liked": liked}},
+            status=status.HTTP_200_OK,
+        )
+
+    # ─────────────────────────────────────────────────────
+    # 댓글 북마크 토글 — 1인 1회 (PostViewSet.bookmark 패턴 그대로)
+    #   POST /community/api/posts/<pk>/comments/<comment_pk>/bookmark/
+    # AI 점수 신호용 별도 테이블(CommentBookmark)에 기록.
+    # ─────────────────────────────────────────────────────
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=r"comments/(?P<comment_pk>[^/.]+)/bookmark",
+        permission_classes=[permissions.IsAuthenticated],
+    )
+    def bookmark_comment(self, request, pk=None, comment_pk=None):
+        post = self.get_object()
+        comment = self._get_post_comment(post, comment_pk)
+        if not comment:
+            return Response(
+                {"success": False, "error": {"code": "NOT_FOUND", "message": "댓글을 찾을 수 없습니다."}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        user = request.user
+
+        try:
+            with transaction.atomic():
+                CommentBookmark.objects.create(comment=comment, user=user)
+            bookmarked = True
+        except IntegrityError:
+            with transaction.atomic():
+                CommentBookmark.objects.filter(comment=comment, user=user).delete()
+            bookmarked = False
+
+        return Response(
+            {"success": True, "data": {"bookmarked": bookmarked}},
+            status=status.HTTP_200_OK,
+        )
+
+    # ─────────────────────────────────────────────────────
+    @staticmethod
+    def _get_post_comment(post, comment_pk):
+        """이 글(post)에 실제로 달린 댓글만 조회 — 다른 글의 댓글 pk 위조 차단.
+
+        GFK(content_type=Post, object_id=post.pk) 로 소속을 검증해 None/객체 반환.
+        """
+        return Comment.objects.filter(
+            pk=comment_pk,
+            content_type=ContentType.objects.get_for_model(Post),
+            object_id=post.pk,
+        ).select_related("author").first()
 
     # ─────────────────────────────────────────────────────
     @staticmethod
