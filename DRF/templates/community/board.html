@@ -56,12 +56,13 @@
           <th class="col-date">작성일</th>
           <th class="col-view">조회수</th>
           <th class="col-like">좋아요</th>
+          <th class="col-comment" data-tip="댓글 수">댓글</th>
           <th class="col-bookmark" data-tip="저장한 글만 모아보기">북마크</th>
         </tr>
       </thead>
       <tbody id="boardTbody">
         {# JS 가 채워 넣음. 초기엔 로딩 표시 #}
-        <tr class="board-row board-row--empty"><td colspan="7">불러오는 중…</td></tr>
+        <tr class="board-row board-row--empty"><td colspan="8">불러오는 중…</td></tr>
       </tbody>
     </table>
   </div>
@@ -218,6 +219,27 @@
           <button type="button" id="bdDeleteBtn" class="board-btn board-btn--danger" style="display:none;">삭제</button>
           <button type="button" class="board-btn" data-board-close>닫기</button>
         </div>
+
+        {# ───────── 💬 댓글 영역 (2026-06-02) ───────── #}
+        {# 데이터: GET/POST /community/api/posts/<pk>/comments/  (community/views.py PostViewSet) #}
+        {# 댓글별: .../comments/<id>/like|bookmark (POST 토글), .../comments/<id>/ (DELETE) #}
+        <section class="bd-comments" id="bdComments">
+          <h4 class="bd-comments__title">💬 댓글 <em id="bdCommentCount">0</em></h4>
+
+          {# 댓글 목록 — board.js renderComments() 가 채움 #}
+          <ul class="bd-comments__list" id="bdCommentList"></ul>
+          <div class="bd-comments__empty" id="bdCommentEmpty" hidden>첫 댓글을 남겨보세요.</div>
+
+          {# 작성 폼 — 로그인 시 노출 / 비로그인 시 안내로 교체 #}
+          <div class="bd-comments__form" id="bdCommentForm">
+            <textarea id="bdCommentInput" class="bd-comments__input" rows="2" maxlength="300"
+                      placeholder="댓글을 입력하세요 (최대 300자)"></textarea>
+            <button type="button" id="bdCommentSubmit" class="board-btn board-btn--primary">등록</button>
+          </div>
+          <div class="bd-comments__login" id="bdCommentLogin" hidden>
+            댓글을 쓰려면 <a href="#" id="bdCommentLoginLink">로그인</a>이 필요합니다.
+          </div>
+        </section>
       </div>
     </div>
   </div>

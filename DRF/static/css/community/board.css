@@ -324,6 +324,10 @@
   width: 80px;
 }
 
+.col-comment {
+  width: 80px;
+}
+
 .board-row {
   height: 46px;
   background: var(--white);
@@ -1253,4 +1257,146 @@
 @media (max-width: 640px) {
   .bd-broker { width: 100%; }
   .bd-broker__cell { font-size: 12px; }
+}
+
+/* ─────────────────────────────────────────────
+ * 💬 댓글 영역 (2026-06-02)
+ * 상세 모달 하단. board.js renderComments() 가 채움.
+ * 색/모서리/그림자 토큰은 기존 .bd-* 와 동일하게 재사용.
+ * ───────────────────────────────────────────── */
+.bd-comments {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px solid var(--slate-200);
+}
+.bd-comments__title {
+  font-family: var(--ff-sans);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--black);
+  margin: 0 0 14px;
+}
+.bd-comments__title em {
+  font-style: normal;
+  color: var(--gold-deep);
+  margin-left: 4px;
+}
+
+.bd-comments__list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bd-comment {
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+.bd-comment--loading {
+  color: var(--slate-500);
+  font-size: 13px;
+  text-align: center;
+  border-style: dashed;
+}
+.bd-comment__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.bd-comment__author {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--black);
+}
+.bd-comment__time {
+  font-size: 12px;
+  color: var(--slate-500);
+}
+.bd-comment__content {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--black);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.bd-comment__actions {
+  display: flex;
+  gap: 8px;
+}
+.bd-comment__btn {
+  border: 1px solid var(--slate-300);
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  font-size: 12.5px;
+  color: var(--slate-600);
+  cursor: pointer;
+  transition: all .15s ease;
+}
+.bd-comment__btn:hover {
+  border-color: var(--yellow);
+  background: var(--yellow-faint);
+  color: var(--black);
+}
+.bd-comment__btn em {
+  font-style: normal;
+  font-weight: 700;
+}
+.bd-comment__btn.is-on {
+  border-color: var(--gold-deep);
+  background: rgba(232, 137, 107, .15);
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+.bd-comment__btn--del:hover {
+  border-color: var(--red);
+  background: rgba(220, 53, 69, .08);
+  color: var(--red);
+}
+
+.bd-comments__empty {
+  text-align: center;
+  color: var(--slate-500);
+  font-size: 13px;
+  padding: 14px 0;
+}
+
+.bd-comments__form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.bd-comments__input {
+  flex: 1;
+  border: 1.5px solid var(--slate-300);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-family: var(--ff-sans);
+  font-size: 14px;
+  resize: vertical;
+  color: var(--black);
+}
+.bd-comments__input:focus {
+  outline: none;
+  border-color: var(--yellow);
+  background: var(--yellow-faint);
+}
+.bd-comments__form .board-btn--primary {
+  white-space: nowrap;
+}
+.bd-comments__login {
+  text-align: center;
+  color: var(--slate-600);
+  font-size: 13px;
+  padding: 12px 0;
+}
+.bd-comments__login a {
+  color: var(--gold-deep);
+  font-weight: 700;
 }

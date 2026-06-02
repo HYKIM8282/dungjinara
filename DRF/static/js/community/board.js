@@ -375,6 +375,7 @@
         <td class="col-date">${fmtDate(p.created_at)}</td>
         <td class="col-view">${p.view_count}</td>
         <td class="col-like">${p.like_count}</td>
+        <td class="col-comment">💬 ${p.comment_count}</td>
         <td class="col-bookmark">
           <button type="button" class="board-bookmark-btn ${p.is_bookmarked ? 'is-on' : ''}"
                   data-bookmark-id="${p.id}"
@@ -385,12 +386,12 @@
       tbody.appendChild(tr);
     });
 
-    // 7행까지 빈 행 채우기 (col 7개로 보정)
+    // 7행까지 빈 행 채우기 (col 8개로 보정 — No/제목/작성자/작성일/조회수/좋아요/댓글/북마크)
     const pad = Math.max(0, 7 - rows.length);
     for (let i = 0; i < pad; i++) {
       const tr = document.createElement('tr');
       tr.className = 'board-row board-row--empty';
-      tr.innerHTML = `<td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>`;
+      tr.innerHTML = `<td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>`;
       tbody.appendChild(tr);
     }
 
@@ -420,7 +421,7 @@
     const { ok, data } = await api(url.toString());
     if (!ok || !data || !data.success) {
       $('boardTbody').innerHTML =
-        `<tr class="board-row board-row--empty"><td colspan="7">불러오기 실패</td></tr>`;
+        `<tr class="board-row board-row--empty"><td colspan="8">불러오기 실패</td></tr>`;
       return;
     }
     state.items    = data.data || [];
@@ -606,6 +607,18 @@
     }
 
     renderImages(p);
+
+    // 💬 댓글 — 로그인 여부에 따라 작성폼/안내 토글 + 목록 로드
+    const cForm  = $('bdCommentForm');
+    const cLogin = $('bdCommentLogin');
+    if (cForm)  cForm.hidden  = !CFG.isAuthenticated;   // 비로그인은 폼 숨김
+    if (cLogin) cLogin.hidden =  CFG.isAuthenticated;   // 비로그인만 안내 노출
+    const cInput = $('bdCommentInput');
+    if (cInput) cInput.value = '';
+    const cLoginLink = $('bdCommentLoginLink');
+    if (cLoginLink) cLoginLink.href = CFG.loginUrl;
+    loadComments(p.id);
+
     openModal({ mode: 'detail', post: p });
   }
 
@@ -748,6 +761,128 @@
       // state.items 동기화 — 모달 재오픈 시 정합성
       const item = state.items.find((p) => String(p.id) === String(postId));
       if (item) item.is_bookmarked = on;
+    }
+  });
+
+  // ─────────────────────────────────────────────────────
+  // 💬 댓글 — 목록 로드 / 렌더 / 작성 / 좋아요·북마크·삭제 (2026-06-02)
+  // ─────────────────────────────────────────────────────
+  // 엔드포인트 (community/views.py PostViewSet @action):
+  //   GET/POST  {listUrl}{postId}/comments/
+  //   DELETE    {listUrl}{postId}/comments/{commentId}/
+  //   POST      {listUrl}{postId}/comments/{commentId}/like/
+  //   POST      {listUrl}{postId}/comments/{commentId}/bookmark/
+  // 좋아요/북마크는 AI 점수 신호용 별도 테이블(CommentLike/CommentBookmark)에 기록됨.
+  // ─────────────────────────────────────────────────────
+  function commentsUrl(postId) { return CFG.listUrl + postId + '/comments/'; }
+
+  async function loadComments(postId) {
+    const list = $('bdCommentList');
+    if (!list) return;
+    list.innerHTML = '<li class="bd-comment bd-comment--loading">불러오는 중…</li>';
+    const { ok, data } = await api(commentsUrl(postId));
+    if (!ok || !data || !data.success) {
+      list.innerHTML = '<li class="bd-comment bd-comment--loading">댓글을 불러오지 못했습니다.</li>';
+      return;
+    }
+    renderComments(data.data || []);
+  }
+
+  function renderComments(items) {
+    const list    = $('bdCommentList');
+    const empty   = $('bdCommentEmpty');
+    const countEl = $('bdCommentCount');
+    if (countEl) countEl.textContent = items.length;
+    if (empty)   empty.hidden = items.length > 0;
+    // 현재 글 캐시도 동기화 (모달 재오픈 정합성)
+    if (state.currentDetail) state.currentDetail.comment_count = items.length;
+    if (!list) return;
+    list.innerHTML = items.map(renderCommentRow).join('');
+  }
+
+  function renderCommentRow(c) {
+    // 본인 댓글만 삭제 버튼 노출 — 서버 권위값(is_mine) 사용 (닉네임 문자열 비교 X).
+    // 백엔드 delete_comment 가 한 번 더 author_id 로 검증 (이중 안전망).
+    const mine     = !!c.is_mine;
+    const likedCls = c.is_liked ? ' is-on' : '';
+    const bmCls    = c.is_bookmarked ? ' is-on' : '';
+    const delBtn   = mine
+      ? '<button type="button" class="bd-comment__btn bd-comment__btn--del" data-act="delete">삭제</button>'
+      : '';
+    return `
+      <li class="bd-comment" data-comment-id="${c.id}">
+        <div class="bd-comment__head">
+          <span class="bd-comment__author">${escapeHtml(c.author_name)}</span>
+          <span class="bd-comment__time">${escapeHtml(c.time_ago || '')}</span>
+        </div>
+        <p class="bd-comment__content">${escapeHtml(c.content)}</p>
+        <div class="bd-comment__actions">
+          <button type="button" class="bd-comment__btn${likedCls}" data-act="like" title="좋아요">♡ <em>${c.like_count}</em></button>
+          <button type="button" class="bd-comment__btn${bmCls}" data-act="bookmark" title="북마크">🔖</button>
+          ${delBtn}
+        </div>
+      </li>`;
+  }
+
+  // 댓글 작성
+  $('bdCommentSubmit').addEventListener('click', async () => {
+    if (!CFG.isAuthenticated) {
+      alert('댓글은 로그인이 필요합니다.');
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+    if (!state.currentDetail) return;
+    const input   = $('bdCommentInput');
+    const content = (input.value || '').trim();
+    if (!content) { input.focus(); return; }
+
+    const { ok, data } = await api(commentsUrl(state.currentDetail.id), {
+      method: 'POST',
+      body: JSON.stringify({ content }),
+    });
+    if (!ok || !data || !data.success) {
+      return alert((data && data.error && data.error.message) || '댓글 작성 실패');
+    }
+    input.value = '';
+    await loadComments(state.currentDetail.id);
+  });
+
+  // 댓글 좋아요 / 북마크 / 삭제 — 목록 위임 (행마다 핸들러 안 붙임)
+  $('bdCommentList').addEventListener('click', async (e) => {
+    const btn = e.target.closest('.bd-comment__btn');
+    if (!btn) return;
+    const li        = btn.closest('.bd-comment');
+    const commentId = li && li.dataset.commentId;
+    const postId    = state.currentDetail && state.currentDetail.id;
+    if (!postId || !commentId) return;
+
+    if (!CFG.isAuthenticated) {
+      alert('로그인이 필요합니다.');
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+
+    const act = btn.dataset.act;
+    if (act === 'like') {
+      const { ok, data } = await api(commentsUrl(postId) + commentId + '/like/', { method: 'POST' });
+      if (ok && data && data.success) {
+        btn.classList.toggle('is-on', data.data.liked);
+        const em = btn.querySelector('em');
+        if (em) em.textContent = data.data.like_count;
+      }
+    } else if (act === 'bookmark') {
+      const { ok, data } = await api(commentsUrl(postId) + commentId + '/bookmark/', { method: 'POST' });
+      if (ok && data && data.success) {
+        btn.classList.toggle('is-on', data.data.bookmarked);
+      }
+    } else if (act === 'delete') {
+      if (!confirm('댓글을 삭제할까요?')) return;
+      const { ok, data } = await api(commentsUrl(postId) + commentId + '/', { method: 'DELETE' });
+      if (ok && data && data.success) {
+        await loadComments(postId);
+      } else {
+        alert((data && data.error && data.error.message) || '삭제 실패');
+      }
     }
   });
 

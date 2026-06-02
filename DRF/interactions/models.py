@@ -115,6 +115,112 @@ class Image(Attachable):
 
 
 # ─────────────────────────────────────────────────────────
+# Comment: 범용 댓글 (GFK) — Post·Review 등 어디든 붙음 (2026-06-02 신규)
+# ─────────────────────────────────────────────────────────
+# 역할: 사용자가 커뮤니티 글(Post)에 다는 댓글. Attachable 상속으로 GFK 인프라
+#       (content_type/object_id/index)를 자동 획득 → 지금은 Post, 향후 Review/agent 도 재사용.
+# 영향:
+#   - community/models.py Post.comments (GenericRelation 역참조)
+#   - community/views.py PostViewSet 댓글 @action (목록/작성/삭제/좋아요/북마크)
+#   - interactions/serializers.py CommentSerializer
+#   - interactions/tasks.py analyze_comment_task → sentiment.SentimentResult (AI 긍정점수)
+# 데이터 분산 방지(사용자 의도):
+#   - AI 긍정점수는 새 필드/테이블 X → 기존 sentiment.SentimentResult(GFK)에 저장.
+#   - 좋아요/북마크는 형 요청대로 별도 테이블(CommentLike/CommentBookmark) — AI 신호용.
+# DRY: PostLike/PostBookmark 패턴을 그대로 차용 (1인 1회 DB 제약 + 토글).
+# ─────────────────────────────────────────────────────────
+class Comment(Attachable):
+    """💬 범용 댓글 — 어떤 모델에든 붙음 (GFK).
+
+    필드:
+    - author:     작성자 (User)
+    - content:    댓글 내용 (300자 — 글보다 길게 허용)
+    - like_count: 좋아요 수 캐시 (♡ 표시용, Post.like_count 패턴)
+    - GFK 필드(content_type/object_id): Attachable 에서 자동 → 지금은 Post 를 가리킴
+    """
+
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="comments",
+        verbose_name="작성자",
+    )
+    content = models.CharField(max_length=300, verbose_name="댓글 내용")
+
+    # 좋아요 수 비정규화 캐시 — CommentLike 변동 시 +/- (Post.like_count 패턴)
+    like_count = models.PositiveIntegerField(default=0, verbose_name="좋아요수")
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일")
+    updated_at = models.DateTimeField(auto_now=True,     verbose_name="수정일")
+
+    class Meta(Attachable.Meta):
+        abstract = False
+        db_table = "interactions_comment"
+        ordering = ["created_at"]   # 댓글은 오래된→최신 순(대화 흐름). 글 목록과 반대.
+        # Attachable.Meta.indexes (content_type, object_id) 자동 흡수 → 대상별 댓글 조회 최적화
+        verbose_name        = "댓글"
+        verbose_name_plural = "댓글 목록"
+
+    def __str__(self):
+        return f"댓글#{self.pk} by {self.author_id} → {self.content_type}({self.object_id})"
+
+
+class CommentLike(models.Model):
+    """댓글 좋아요 — 1인 1회 제한 (PostLike 패턴 그대로). AI 신호용 별도 테이블."""
+
+    comment = models.ForeignKey(
+        Comment,
+        on_delete=models.CASCADE,
+        related_name="likes",
+        verbose_name="댓글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="comment_likes",
+        verbose_name="사용자",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일")
+
+    class Meta:
+        db_table        = "interactions_comment_like"
+        unique_together = [("comment", "user")]   # ★ 1인 1좋아요
+        verbose_name        = "댓글 좋아요"
+        verbose_name_plural = "댓글 좋아요 목록"
+
+    def __str__(self):
+        return f"{self.user_id} → 댓글#{self.comment_id}"
+
+
+class CommentBookmark(models.Model):
+    """댓글 북마크 — 1인 1회 제한 (PostBookmark 패턴 그대로). AI 신호용 별도 테이블."""
+
+    comment = models.ForeignKey(
+        Comment,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+        verbose_name="댓글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="comment_bookmarks",
+        verbose_name="사용자",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="저장일")
+
+    class Meta:
+        db_table        = "interactions_comment_bookmark"
+        unique_together = [("comment", "user")]   # ★ 1인 1북마크
+        ordering        = ["-created_at"]
+        verbose_name        = "댓글 북마크"
+        verbose_name_plural = "댓글 북마크 목록"
+
+    def __str__(self):
+        return f"{self.user_id} 🔖 댓글#{self.comment_id}"
+
+
+# ─────────────────────────────────────────────────────────
 # Ribbon: 글·중개사에 붙는 3단계 리본 (2026-05-22 신규, 2026-05-27 AgentRibbon 통합)
 # ─────────────────────────────────────────────────────────
 # 역할: AI 또는 운영자가 글(Post) 또는 중개사(RealEstateAgent)에 "등급"을 표시.
