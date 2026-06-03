@@ -1379,7 +1379,9 @@
   padding: 10px 12px;
   font-family: var(--ff-sans);
   font-size: 14px;
-  resize: vertical;
+  resize: none;            /* 크기조절 손잡이 제거 → 고정 */
+  height: 60px;            /* 약 2줄 고정 높이 */
+  overflow-y: auto;        /* 길어지면 세로 스크롤바 */
   color: var(--black);
 }
 .bd-comments__input:focus {

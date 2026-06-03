@@ -843,8 +843,16 @@
     if (!ok || !data || !data.success) {
       return alert((data && data.error && data.error.message) || '댓글 작성 실패');
     }
-    input.value = '';
+    input.value = ''; 
     await loadComments(state.currentDetail.id);
+  });
+
+  // 댓글 입력창 Enter = 전송 / Shift+Enter = 줄바꿈
+  $('bdCommentInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();             // textarea 기본 줄바꿈 막기
+      $('bdCommentSubmit').click();   // 위의 '등록' 버튼과 똑같이 동작
+    }
   });
 
   // 댓글 좋아요 / 북마크 / 삭제 — 목록 위임 (행마다 핸들러 안 붙임)
