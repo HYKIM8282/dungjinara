@@ -153,6 +153,9 @@ class Comment(Attachable):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일")
     updated_at = models.DateTimeField(auto_now=True,     verbose_name="수정일")
 
+    # 통합 이미지(GFK) 역방향 — comment.images.all() 가능 (Review 패턴 동일)
+    images = GenericRelation('interactions.Image')
+
     class Meta(Attachable.Meta):
         abstract = False
         db_table = "interactions_comment"

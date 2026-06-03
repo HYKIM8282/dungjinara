@@ -617,6 +617,52 @@ class PostViewSet(viewsets.ModelViewSet):
         )
 
     # ─────────────────────────────────────────────────────
+    # 댓글 이미지 업로드 — 댓글에 사진 첨부 (upload_image 패턴, 대상=Comment)
+    #   POST /community/api/posts/<pk>/comments/<comment_pk>/upload_image/
+    #   본인 댓글만 첨부 가능
+    # ─────────────────────────────────────────────────────
+    @action(
+        detail=True,
+        methods=["post"],
+        url_path=r"comments/(?P<comment_pk>[^/.]+)/upload_image",
+        permission_classes=[permissions.IsAuthenticated],
+        parser_classes=[MultiPartParser, FormParser],
+    )
+    def upload_comment_image(self, request, pk=None, comment_pk=None):
+        post = self.get_object()
+        comment = self._get_post_comment(post, comment_pk)
+        if not comment:
+            return Response(
+                {"success": False, "error": {"code": "NOT_FOUND", "message": "댓글을 찾을 수 없습니다."}},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        if comment.author_id != request.user.id:
+            return Response(
+                {"success": False, "error": {"code": "FORBIDDEN", "message": "이미지 추가 권한이 없습니다."}},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        serializer = ImageSerializer(data=request.data, context={"request": request})
+        if not serializer.is_valid():
+            return Response(
+                {"success": False, "error": {"code": "VALIDATION", "message": _first_error(serializer.errors)}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        img = serializer.save(
+            content_type=ContentType.objects.get_for_model(Comment),
+            object_id=comment.pk,
+            uploaded_by=request.user,
+        )
+        return Response(
+            {"success": True, "data": ImageSerializer(img, context={"request": request}).data},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+
+
+    # ─────────────────────────────────────────────────────
     @staticmethod
     def _get_post_comment(post, comment_pk):
         """이 글(post)에 실제로 달린 댓글만 조회 — 다른 글의 댓글 pk 위조 차단.

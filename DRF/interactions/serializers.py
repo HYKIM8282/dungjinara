@@ -89,6 +89,8 @@ class CommentSerializer(serializers.ModelSerializer):
     # 본인 댓글 여부 — 프론트 삭제버튼 노출 판정을 문자열 비교 대신 서버 권위값으로.
     is_mine       = serializers.SerializerMethodField()
     time_ago      = serializers.SerializerMethodField()
+    images        = ImageSerializer(many=True, read_only=True)   # ← 추가: 댓글에 붙은 사진들
+
 
     class Meta:
         model  = Comment
@@ -104,6 +106,7 @@ class CommentSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "time_ago",
+            "images",          # ← 추가
         ]
         read_only_fields = ["author", "like_count", "created_at", "updated_at"]
 

@@ -72,7 +72,8 @@
     existingImages: [],        // 수정 모달에서 보여줄 기존 첨부 ({id, image_url, caption}[])
     lightboxImages: [],        // 라이트박스에 표시할 사진 배열
     lightboxIndex: 0,          // 현재 라이트박스 인덱스
-    selectedExistingIds: new Set(),  // 다중 선택: 기존 사진 id
+    selectedExistingIds: new Set(),  // 다중 선택: 기존 사진 i
+    pendingCommentFiles: [],         // 💬 댓글에 첨부할 사진 (등록 시 업로드)d
     selectedNewIdxs: new Set(),      // 다중 선택: 새 파일 인덱스
     // 🏢 글에 매칭할 brokers 부동산 — 모달에서 검색·선택 시 채워짐, 폼 제출 시 함께 전송
     //   - selectedAgentId: brokers.RealEstateAgent.id (없으면 null)

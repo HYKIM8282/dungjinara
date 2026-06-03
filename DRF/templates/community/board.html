@@ -234,11 +234,13 @@
           <div class="bd-comments__form" id="bdCommentForm">
             <textarea id="bdCommentInput" class="bd-comments__input" rows="2" maxlength="300"
                       placeholder="댓글을 입력하세요 (최대 300자)"></textarea>
+            <button type="button" id="bdCommentImageBtn" class="board-btn" title="사진 첨부">📎</button>
             <button type="button" id="bdCommentSubmit" class="board-btn board-btn--primary">등록</button>
+            <input type="file" id="bdCommentImageInput" accept="image/*" multiple hidden>
           </div>
-          <div class="bd-comments__login" id="bdCommentLogin" hidden>
-            댓글을 쓰려면 <a href="#" id="bdCommentLoginLink">로그인</a>이 필요합니다.
-          </div>
+          {# 선택한 사진 미리보기 — board.js 가 채움 #}
+          <div class="bd-comments__img-preview" id="bdCommentImagePreview" hidden></div>
+
         </section>
       </div>
     </div>
