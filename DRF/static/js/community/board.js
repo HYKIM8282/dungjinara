@@ -805,7 +805,6 @@
     // 백엔드 delete_comment 가 한 번 더 author_id 로 검증 (이중 안전망).
     const mine     = !!c.is_mine;
     const likedCls = c.is_liked ? ' is-on' : '';
-    const bmCls    = c.is_bookmarked ? ' is-on' : '';
     const delBtn   = mine
       ? '<button type="button" class="bd-comment__btn bd-comment__btn--del" data-act="delete">삭제</button>'
       : '';
@@ -818,7 +817,6 @@
         <p class="bd-comment__content">${escapeHtml(c.content)}</p>
         <div class="bd-comment__actions">
           <button type="button" class="bd-comment__btn${likedCls}" data-act="like" title="좋아요">♡ <em>${c.like_count}</em></button>
-          <button type="button" class="bd-comment__btn${bmCls}" data-act="bookmark" title="북마크">🔖</button>
           ${delBtn}
         </div>
       </li>`;
@@ -877,11 +875,6 @@
         btn.classList.toggle('is-on', data.data.liked);
         const em = btn.querySelector('em');
         if (em) em.textContent = data.data.like_count;
-      }
-    } else if (act === 'bookmark') {
-      const { ok, data } = await api(commentsUrl(postId) + commentId + '/bookmark/', { method: 'POST' });
-      if (ok && data && data.success) {
-        btn.classList.toggle('is-on', data.data.bookmarked);
       }
     } else if (act === 'delete') {
       if (!confirm('댓글을 삭제할까요?')) return;
