@@ -94,13 +94,14 @@ class RealEstateAgentViewSet(viewsets.ModelViewSet):
 
     def list(self, request, *args, **kwargs):
         qs = self.get_queryset()
-        # ✅ [추가] 통합 검색(?q=) — 하나만 알아도 4개 필드 OR 매칭
+        # ✅ [추가] 통합 검색(?q=) — 하나만 알아도 5개 필드 OR 매칭
         #   사용처: community/board.html 상단 검색바
-        #   대상: 상호명(bsnm_cmpnm) | 대표자명(brkr_nm) | 도로명주소(rdnmadr) | 지번주소(mnnmadr)
+        #   대상: 상호명(bsnm_cmpnm) | 대표자명(brkr_nm) | 등록번호(jurirno) | 도로명주소(rdnmadr) | 지번주소(mnnmadr)
         if q := request.query_params.get("q", "").strip():
             qs = qs.filter(
                 Q(bsnm_cmpnm__icontains=q)
                 | Q(brkr_nm__icontains=q)
+                | Q(jurirno__icontains=q)
                 | Q(rdnmadr__icontains=q)
                 | Q(mnnmadr__icontains=q)
             )

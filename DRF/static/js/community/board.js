@@ -1125,6 +1125,7 @@
     const parts  = [];
     if (agent.bsnm_cmpnm) parts.push(`상호: ${agent.bsnm_cmpnm}`);
     if (agent.brkr_nm)    parts.push(`대표: ${agent.brkr_nm}`);
+    if (agent.jurirno)    parts.push(`등록번호: ${agent.jurirno}`);
     if (region)           parts.push(`지역: ${region}`);
     state.selectedAgentLabel = parts.join(' · ');
 
@@ -1151,15 +1152,17 @@
     const region  = shortRegion(agent.ld_code_nm);
     const name    = agent.bsnm_cmpnm || '(상호 미상)';
     const rep     = agent.brkr_nm    || '—';
+    const regno   = agent.jurirno    || '—';   // 등록번호 (jurirno)
     const addr    = agent.rdnmadr || agent.mnnmadr || '';
     const checked = state.selectedAgentId === agent.id ? 'checked' : '';
-    // 카드 1줄: [라디오] 상호 X | 대표명 Y | 지역 Z
+    // 카드 1줄: [라디오] 상호 X | 대표명 Y | 등록번호 W | 지역 Z
     return `
       <label class="broker-pick__row">
         <input type="radio" name="bfBrokerPick" value="${agent.id}" ${checked}>
         <span class="broker-pick__row-grid">
           <span class="broker-pick__row-cell"><em>상호</em>${escapeHtml(name)}</span>
           <span class="broker-pick__row-cell"><em>대표명</em>${escapeHtml(rep)}</span>
+          <span class="broker-pick__row-cell"><em>등록번호</em>${escapeHtml(regno)}</span>
           <span class="broker-pick__row-cell"><em>지역</em>${escapeHtml(region || '—')}</span>
         </span>
         ${addr ? `<span class="broker-pick__row-addr">📍 ${escapeHtml(addr)}</span>` : ''}
