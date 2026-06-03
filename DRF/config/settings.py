@@ -30,7 +30,8 @@ USE_DUMMY_ANALYZER = os.getenv("USE_DUMMY", "false").lower() == "true"
 SECRET_KEY = os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False") == "True"
+
 
 # env 로 콤마구분 호스트 주입 (컨테이너는 web/0.0.0.0 등 추가 필요). 없으면 빈 리스트.
 ALLOWED_HOSTS = [
