@@ -23,28 +23,28 @@
   // ─────────────────────────────────────────────────────
   const TAB_TO_SUBS = {
     commune: [
-      ['always_searching',      '늘 구하는 집'],
-      ['viewing_review',        '집 보러 다닌 후기'],
+      ['always_searching', '늘 구하는 집'],
+      ['viewing_review', '집 보러 다닌 후기'],
       ['contract_moving_story', '계약 ~ 이사 경험담'],
     ],
     neighborhood: [
-      ['praise_broker',  '칭찬하고 싶은 부동산'],
+      ['praise_broker', '칭찬하고 싶은 부동산'],
       ['town_pros_cons', '우리 동네 자랑·단점'],
-      ['town_news',      '동네 새로운 소식'],
-      ['redev_channel',  '재건축·재개발 소통방'],
+      ['town_news', '동네 새로운 소식'],
+      ['redev_channel', '재건축·재개발 소통방'],
     ],
     gov_news: [
-      ['policy_announce',       '정책 발표·해석'],
+      ['policy_announce', '정책 발표·해석'],
       ['tax_loan_subscription', '세금·대출·청약'],
-      ['policy_news',           '정책뉴스'],
+      ['policy_news', '정책뉴스'],
     ],
     is_this_normal: [
-      ['owner_normal',  '집주인이 이래도 되나요?'],
+      ['owner_normal', '집주인이 이래도 되나요?'],
       ['broker_normal', '부동산이 이래도 되나요?'],
-      ['damage_share',  '피해 사례 공유'],
+      ['damage_share', '피해 사례 공유'],
     ],
     check_with_me: [
-      ['contract_review',    '계약 전 검토 요청'],
+      ['contract_review', '계약 전 검토 요청'],
       ['contract_follow_up', '계약 후속: 갱신·보증금·중도해지'],
     ],
   };
@@ -78,7 +78,7 @@
     // 🏢 글에 매칭할 brokers 부동산 — 모달에서 검색·선택 시 채워짐, 폼 제출 시 함께 전송
     //   - selectedAgentId: brokers.RealEstateAgent.id (없으면 null)
     //   - selectedAgentLabel: 표시용 "상호: X · 대표: Y · 지역: Z"
-    selectedAgentId:    null,
+    selectedAgentId: null,
     selectedAgentLabel: '',
   };
 
@@ -176,7 +176,7 @@
     }
 
     let data = null;
-    try { data = await res.json(); } catch (_) {}
+    try { data = await res.json(); } catch (_) { }
     return { ok: res.ok, status: res.status, data };
   }
 
@@ -201,7 +201,7 @@
       }
     }
     let data = null;
-    try { data = await res.json(); } catch (_) {}
+    try { data = await res.json(); } catch (_) { }
     return { ok: res.ok, status: res.status, data };
   }
 
@@ -308,8 +308,8 @@
 
   async function deleteSelectedImages() {
     const existingIds = Array.from(state.selectedExistingIds);
-    const newIdxs     = Array.from(state.selectedNewIdxs);
-    const total       = existingIds.length + newIdxs.length;
+    const newIdxs = Array.from(state.selectedNewIdxs);
+    const total = existingIds.length + newIdxs.length;
     if (total === 0) return;
 
     const msg = existingIds.length > 0
@@ -334,7 +334,7 @@
     }
 
     state.selectedExistingIds = new Set();
-    state.selectedNewIdxs     = new Set();
+    state.selectedNewIdxs = new Set();
     renderImagePreview();
     if (failed.length > 0) alert(`${failed.length}장 삭제 실패 (나머지는 정상 삭제)`);
   }
@@ -414,7 +414,7 @@
       url = new URL(CFG.listUrl + state.virtualTab + '/', window.location.origin);
     } else {
       url = new URL(CFG.listUrl, window.location.origin);
-      if (state.tab)         url.searchParams.set('tab',         state.tab);
+      if (state.tab) url.searchParams.set('tab', state.tab);
       if (state.subcategory) url.searchParams.set('subcategory', state.subcategory);
     }
     url.searchParams.set('page', state.page);
@@ -425,8 +425,8 @@
         `<tr class="board-row board-row--empty"><td colspan="8">불러오기 실패</td></tr>`;
       return;
     }
-    state.items    = data.data || [];
-    state.total    = (data.meta && data.meta.total) || 0;
+    state.items = data.data || [];
+    state.total = (data.meta && data.meta.total) || 0;
     state.pageSize = (data.meta && data.meta.page_size) || 10;
     render();
   }
@@ -438,24 +438,24 @@
     state.mode = mode;
     state.editId = post ? post.id : null;
 
-    const isForm   = mode === 'create' || mode === 'edit';
+    const isForm = mode === 'create' || mode === 'edit';
     const isDetail = mode === 'detail';
 
-    $('boardForm').style.display   = isForm ? 'block' : 'none';
+    $('boardForm').style.display = isForm ? 'block' : 'none';
     $('boardDetail').style.display = isDetail ? 'block' : 'none';
     $('boardModalTitle').textContent =
       mode === 'create' ? '새 글 작성' :
-      mode === 'edit'   ? '글 수정'     : '글 상세보기';
+        mode === 'edit' ? '글 수정' : '글 상세보기';
 
     if (isForm) {
-      $('bfTitle').value    = post ? post.title : '';
+      $('bfTitle').value = post ? post.title : '';
       // 새 분류 — tab 먼저 세팅 후 그 탭의 서브 옵션 채우기, 마지막에 서브 선택
       const initTab = post ? (post.tab || 'commune') : 'commune';
       const initSub = post ? (post.subcategory || '') : '';
       $('bfTab').value = initTab;
       fillSubcategoryOptions(initTab, initSub);
       $('bfNickname').value = post ? (post.nickname || '') : '';
-      $('bfContent').value  = post ? post.content : '';
+      $('bfContent').value = post ? post.content : '';
       $('bfFeedback').textContent = '';
       // 파일 input 및 누적 미리보기 초기화 (이전 선택 잔존 방지)
       if ($('bfImages')) $('bfImages').value = '';
@@ -469,10 +469,10 @@
       resetBrokerPick();
       if (mode === 'edit' && post && post.related_agent_id) {
         applyBrokerSelection({
-          id:          post.related_agent_id,
-          bsnm_cmpnm:  post.related_agent_name   || '',
-          brkr_nm:     post.related_agent_rep    || '',
-          ld_code_nm:  post.related_agent_region || '',
+          id: post.related_agent_id,
+          bsnm_cmpnm: post.related_agent_name || '',
+          brkr_nm: post.related_agent_rep || '',
+          ld_code_nm: post.related_agent_region || '',
         });
       }
     }
@@ -504,24 +504,24 @@
   // ─────────────────────────────────────────────────────
   $('bfSubmit').addEventListener('click', async () => {
     const payload = {
-      title:       $('bfTitle').value.trim(),
+      title: $('bfTitle').value.trim(),
       // 새 분류 — backend 가 read_only category 는 무시함. tab/subcategory 가 정답.
-      tab:         $('bfTab').value,
+      tab: $('bfTab').value,
       subcategory: $('bfSubcategory').value,
-      nickname:    $('bfNickname').value.trim(),
-      content:     $('bfContent').value.trim(),
+      nickname: $('bfNickname').value.trim(),
+      content: $('bfContent').value.trim(),
       // 🏢 선택한 부동산 ID (없으면 null — backend 에서 nullable FK 로 처리)
       related_agent_id: state.selectedAgentId,
     };
-    if (!payload.title)   { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
+    if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
     if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; return; }
 
     let url, method;
     if (state.mode === 'edit' && state.editId) {
-      url    = CFG.listUrl + state.editId + '/';
+      url = CFG.listUrl + state.editId + '/';
       method = 'PATCH';
     } else {
-      url    = CFG.listUrl;
+      url = CFG.listUrl;
       method = 'POST';
     }
 
@@ -574,12 +574,12 @@
     // 새 분류 표시: "🏡 소통소통 · 집 보러 다닌 후기" 형식. 빈 값은 점 표시도 생략.
     $('bdCategory').textContent = [p.tab_display, p.subcategory_display]
       .filter(Boolean).join(' · ') || (p.category_display || '');
-    $('bdAuthor').textContent   = p.author_name;
-    $('bdDate').textContent     = fmtDate(p.created_at);
-    $('bdView').textContent     = p.view_count;
-    $('bdLike').textContent     = p.like_count;
-    $('bdTitle').textContent    = p.title;
-    $('bdContent').textContent  = p.content;
+    $('bdAuthor').textContent = p.author_name;
+    $('bdDate').textContent = fmtDate(p.created_at);
+    $('bdView').textContent = p.view_count;
+    $('bdLike').textContent = p.like_count;
+    $('bdTitle').textContent = p.title;
+    $('bdContent').textContent = p.content;
 
     // 🏢 관련 부동산 배지 — 글에 매칭된 부동산이 있으면 제목 옆에 표시
     //   응답 필드: related_agent_id / related_agent_name / related_agent_rep / related_agent_region
@@ -587,8 +587,8 @@
     const bdBroker = $('bdBroker');
     if (bdBroker) {
       if (p.related_agent_id) {
-        $('bdBrokerName').textContent   = p.related_agent_name   || '—';
-        $('bdBrokerRep').textContent    = p.related_agent_rep    || '—';
+        $('bdBrokerName').textContent = p.related_agent_name || '—';
+        $('bdBrokerRep').textContent = p.related_agent_rep || '—';
         $('bdBrokerRegion').textContent = p.related_agent_region || '—';
         bdBroker.hidden = false;
       } else {
@@ -597,7 +597,7 @@
     }
 
     const isMine = CFG.isAuthenticated && (p.author_name === CFG.currentUser || (p.nickname === '' && p.author && CFG.currentUser));
-    $('bdEditBtn').style.display   = isMine ? 'inline-block' : 'none';
+    $('bdEditBtn').style.display = isMine ? 'inline-block' : 'none';
     $('bdDeleteBtn').style.display = isMine ? 'inline-block' : 'none';
 
     // 상세 모달 북마크 버튼 — 현재 상태 반영 (is-on 클래스 + 라벨)
@@ -610,10 +610,10 @@
     renderImages(p);
 
     // 💬 댓글 — 로그인 여부에 따라 작성폼/안내 토글 + 목록 로드
-    const cForm  = $('bdCommentForm');
+    const cForm = $('bdCommentForm');
     const cLogin = $('bdCommentLogin');
-    if (cForm)  cForm.hidden  = !CFG.isAuthenticated;   // 비로그인은 폼 숨김
-    if (cLogin) cLogin.hidden =  CFG.isAuthenticated;   // 비로그인만 안내 노출
+    if (cForm) cForm.hidden = !CFG.isAuthenticated;   // 비로그인은 폼 숨김
+    if (cLogin) cLogin.hidden = CFG.isAuthenticated;   // 비로그인만 안내 노출
     const cInput = $('bdCommentInput');
     if (cInput) cInput.value = '';
     const cLoginLink = $('bdCommentLoginLink');
@@ -634,7 +634,7 @@
     imgs.forEach((img, idx) => {
       const item = document.createElement('div');
       item.className = 'bd-image-item';
-      const safeUrl     = escapeHtml(img.image_url || '');
+      const safeUrl = escapeHtml(img.image_url || '');
       const safeCaption = escapeHtml(img.caption || '');
       item.innerHTML = `<img src="${safeUrl}" alt="${safeCaption}">`;
       item.addEventListener('click', () => openLightbox(imgs, idx));
@@ -647,12 +647,12 @@
     const lb = $('boardLightbox');
     if (!lb || !Array.isArray(images) || images.length === 0) return;
     state.lightboxImages = images;
-    state.lightboxIndex  = Math.max(0, Math.min(index || 0, images.length - 1));
+    state.lightboxIndex = Math.max(0, Math.min(index || 0, images.length - 1));
     showLightboxImage();
     lb.classList.add('is-open');
   }
   function closeLightbox() {
-    const lb  = $('boardLightbox');
+    const lb = $('boardLightbox');
     const img = $('boardLightboxImg');
     if (!lb) return;
     lb.classList.remove('is-open');
@@ -660,10 +660,10 @@
     state.lightboxImages = [];
   }
   function showLightboxImage() {
-    const img     = $('boardLightboxImg');
+    const img = $('boardLightboxImg');
     const counter = $('boardLightboxCount');
-    const prev    = $('boardLightboxPrev');
-    const next    = $('boardLightboxNext');
+    const prev = $('boardLightboxPrev');
+    const next = $('boardLightboxNext');
     const cur = state.lightboxImages[state.lightboxIndex];
     if (img && cur) img.src = cur.image_url;
     const total = state.lightboxImages.length;
@@ -790,11 +790,11 @@
   }
 
   function renderComments(items) {
-    const list    = $('bdCommentList');
-    const empty   = $('bdCommentEmpty');
+    const list = $('bdCommentList');
+    const empty = $('bdCommentEmpty');
     const countEl = $('bdCommentCount');
     if (countEl) countEl.textContent = items.length;
-    if (empty)   empty.hidden = items.length > 0;
+    if (empty) empty.hidden = items.length > 0;
     // 현재 글 캐시도 동기화 (모달 재오픈 정합성)
     if (state.currentDetail) state.currentDetail.comment_count = items.length;
     if (!list) return;
@@ -804,9 +804,9 @@
   function renderCommentRow(c) {
     // 본인 댓글만 삭제 버튼 노출 — 서버 권위값(is_mine) 사용 (닉네임 문자열 비교 X).
     // 백엔드 delete_comment 가 한 번 더 author_id 로 검증 (이중 안전망).
-    const mine     = !!c.is_mine;
+    const mine = !!c.is_mine;
     const likedCls = c.is_liked ? ' is-on' : '';
-    const delBtn   = mine
+    const delBtn = mine
       ? '<button type="button" class="bd-comment__btn bd-comment__btn--del" data-act="delete">삭제</button>'
       : '';
     return `
@@ -816,6 +816,7 @@
           <span class="bd-comment__time">${escapeHtml(c.time_ago || '')}</span>
         </div>
         <p class="bd-comment__content">${escapeHtml(c.content)}</p>
+        ${(c.images && c.images.length) ? `<div class="bd-comment__imgs">${c.images.map((im) => `<img src="${escapeHtml(im.image_url)}" alt="댓글 이미지">`).join('')}</div>` : ''}
         <div class="bd-comment__actions">
           <button type="button" class="bd-comment__btn${likedCls}" data-act="like" title="좋아요">♡ <em>${c.like_count}</em></button>
           ${delBtn}
@@ -831,7 +832,7 @@
       return;
     }
     if (!state.currentDetail) return;
-    const input   = $('bdCommentInput');
+    const input = $('bdCommentInput');
     const content = (input.value || '').trim();
     if (!content) { input.focus(); return; }
 
@@ -842,7 +843,19 @@
     if (!ok || !data || !data.success) {
       return alert((data && data.error && data.error.message) || '댓글 작성 실패');
     }
-    input.value = ''; 
+    // 📎 첨부한 사진들을 방금 만든 댓글에 업로드 (있으면)
+    const newComment = data.data;
+    if (newComment && state.pendingCommentFiles.length) {
+      for (const file of state.pendingCommentFiles) {
+        const fd = new FormData();
+        fd.append('image', file);
+        await apiUpload(commentsUrl(state.currentDetail.id) + newComment.id + '/upload_image/', fd);
+      }
+    }
+    state.pendingCommentFiles = [];
+    renderCommentImagePreview();
+
+    input.value = '';
     await loadComments(state.currentDetail.id);
   });
 
@@ -854,13 +867,53 @@
     }
   });
 
+  // ─── 💬 댓글 사진 첨부 (📎) ───
+  const cImgBtn = $('bdCommentImageBtn');
+  const cImgInput = $('bdCommentImageInput');
+  if (cImgBtn && cImgInput) {
+    // 📎 클릭 → 숨긴 파일창 열기
+    cImgBtn.addEventListener('click', () => cImgInput.click());
+    // 파일 선택 → 보관함에 누적 + 미리보기
+    cImgInput.addEventListener('change', (e) => {
+      state.pendingCommentFiles = state.pendingCommentFiles.concat(Array.from(e.target.files || []));
+      e.target.value = '';   // 같은 파일도 다시 선택 가능하게 비움
+      renderCommentImagePreview();
+    });
+  }
+
+  // 미리보기 ✕ 클릭 → 그 사진만 제거 (위임)
+  const cImgPrev = $('bdCommentImagePreview');
+  if (cImgPrev) {
+    cImgPrev.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-rm]');
+      if (!x) return;
+      state.pendingCommentFiles.splice(Number(x.dataset.rm), 1);
+      renderCommentImagePreview();
+    });
+  }
+
+  // 고른 사진 썸네일 그리기 (✕ 포함)
+  function renderCommentImagePreview() {
+    const box = $('bdCommentImagePreview');
+    if (!box) return;
+    if (!state.pendingCommentFiles.length) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = state.pendingCommentFiles.map((f, i) =>
+      `<span class="bd-cimg"><img src="${URL.createObjectURL(f)}" alt=""><button type="button" class="bd-cimg__x" data-rm="${i}">✕</button></span>`
+    ).join('');
+  }
+
   // 댓글 좋아요 / 북마크 / 삭제 — 목록 위임 (행마다 핸들러 안 붙임)
   $('bdCommentList').addEventListener('click', async (e) => {
     const btn = e.target.closest('.bd-comment__btn');
     if (!btn) return;
-    const li        = btn.closest('.bd-comment');
+    const li = btn.closest('.bd-comment');
     const commentId = li && li.dataset.commentId;
-    const postId    = state.currentDetail && state.currentDetail.id;
+    const postId = state.currentDetail && state.currentDetail.id;
     if (!postId || !commentId) return;
 
     if (!CFG.isAuthenticated) {
@@ -917,10 +970,10 @@
       b.classList.remove('is-active');
       b.setAttribute('aria-selected', 'false');
     });
-    state.tab         = btn.dataset.tab || '';
+    state.tab = btn.dataset.tab || '';
     state.subcategory = '';            // 메인탭 바뀌면 서브 선택 리셋
-    state.virtualTab  = '';
-    state.page        = 1;
+    state.virtualTab = '';
+    state.page = 1;
     renderSubTabs(state.tab);          // 해당 탭의 서브탭 동적 노출 (전체면 숨김)
     loadList();
   });
@@ -937,7 +990,7 @@
       b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
     state.subcategory = btn.dataset.sub || '';
-    state.page        = 1;
+    state.page = 1;
     loadList();
   });
 
@@ -956,9 +1009,9 @@
       b.classList.remove('is-active');
       b.setAttribute('aria-selected', 'false');
     });
-    state.tab         = '';
-    state.virtualTab  = btn.dataset.virtual || '';
-    state.page        = 1;
+    state.tab = '';
+    state.virtualTab = btn.dataset.virtual || '';
+    state.page = 1;
     loadList();
   });
 
@@ -1013,27 +1066,27 @@
     const y1 = Math.min(dragState.startClientY, e.clientY) - rect.top;
     const x2 = Math.max(dragState.startClientX, e.clientX) - rect.left;
     const y2 = Math.max(dragState.startClientY, e.clientY) - rect.top;
-    dragState.boxEl.style.left   = x1 + 'px';
-    dragState.boxEl.style.top    = y1 + 'px';
-    dragState.boxEl.style.width  = (x2 - x1) + 'px';
+    dragState.boxEl.style.left = x1 + 'px';
+    dragState.boxEl.style.top = y1 + 'px';
+    dragState.boxEl.style.width = (x2 - x1) + 'px';
     dragState.boxEl.style.height = (y2 - y1) + 'px';
     // 박스와 교차하는 썸네일 선택
     previewEl.querySelectorAll('.bf-preview-item').forEach((item) => {
       const ir = item.getBoundingClientRect();
-      const ix1 = ir.left   - rect.left;
-      const iy1 = ir.top    - rect.top;
-      const ix2 = ir.right  - rect.left;
+      const ix1 = ir.left - rect.left;
+      const iy1 = ir.top - rect.top;
+      const ix2 = ir.right - rect.left;
       const iy2 = ir.bottom - rect.top;
       const intersects = !(ix2 < x1 || ix1 > x2 || iy2 < y1 || iy1 > y2);
-      const id  = item.dataset.existingId;
+      const id = item.dataset.existingId;
       const idx = item.dataset.newIdx;
       if (intersects) {
         item.classList.add('is-selected');
-        if (id !== undefined)  state.selectedExistingIds.add(String(id));
+        if (id !== undefined) state.selectedExistingIds.add(String(id));
         if (idx !== undefined) state.selectedNewIdxs.add(Number(idx));
       } else {
         item.classList.remove('is-selected');
-        if (id !== undefined)  state.selectedExistingIds.delete(String(id));
+        if (id !== undefined) state.selectedExistingIds.delete(String(id));
         if (idx !== undefined) state.selectedNewIdxs.delete(Number(idx));
       }
     });
@@ -1064,8 +1117,8 @@
   if (lbNext) lbNext.addEventListener('click', (e) => { e.stopPropagation(); lightboxNext(); });
   document.addEventListener('keydown', (e) => {
     if (!lbEl || !lbEl.classList.contains('is-open')) return;
-    if (e.key === 'Escape')          closeLightbox();
-    else if (e.key === 'ArrowLeft')  lightboxPrev();
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') lightboxPrev();
     else if (e.key === 'ArrowRight') lightboxNext();
   });
 
@@ -1087,7 +1140,7 @@
   // XSS 방지 — DB 값을 innerHTML 로 박기 전 escape 필수
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => (
-      { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
     ));
   }
 
@@ -1105,30 +1158,30 @@
 
   // 모달 닫기/새로 열기 시 호출 — input 비우고 결과·선택 영역 모두 초기 상태로
   function resetBrokerPick() {
-    state.selectedAgentId    = null;
+    state.selectedAgentId = null;
     state.selectedAgentLabel = '';
-    const qInput  = $('bfBrokerQuery');
-    const sel     = $('bfBrokerSelected');
+    const qInput = $('bfBrokerQuery');
+    const sel = $('bfBrokerSelected');
     const results = $('bfBrokerResults');
-    const list    = $('bfBrokerResultsList');
-    const empty   = $('bfBrokerResultsEmpty');
-    const cnt     = $('bfBrokerResultsCount');
-    if (qInput)  qInput.value     = '';
-    if (sel)     sel.hidden       = true;
-    if (results) results.hidden   = true;
-    if (list)    list.innerHTML   = '';
-    if (empty)   empty.hidden     = true;
-    if (cnt)     cnt.textContent  = '0';
+    const list = $('bfBrokerResultsList');
+    const empty = $('bfBrokerResultsEmpty');
+    const cnt = $('bfBrokerResultsCount');
+    if (qInput) qInput.value = '';
+    if (sel) sel.hidden = true;
+    if (results) results.hidden = true;
+    if (list) list.innerHTML = '';
+    if (empty) empty.hidden = true;
+    if (cnt) cnt.textContent = '0';
   }
 
   function applyBrokerSelection(agent) {
     state.selectedAgentId = agent.id;
     const region = shortRegion(agent.ld_code_nm);
-    const parts  = [];
+    const parts = [];
     if (agent.bsnm_cmpnm) parts.push(`상호: ${agent.bsnm_cmpnm}`);
-    if (agent.brkr_nm)    parts.push(`대표: ${agent.brkr_nm}`);
-    if (agent.jurirno)    parts.push(`등록번호: ${agent.jurirno}`);
-    if (region)           parts.push(`지역: ${region}`);
+    if (agent.brkr_nm) parts.push(`대표: ${agent.brkr_nm}`);
+    if (agent.jurirno) parts.push(`등록번호: ${agent.jurirno}`);
+    if (region) parts.push(`지역: ${region}`);
     state.selectedAgentLabel = parts.join(' · ');
 
     const txt = $('bfBrokerSelectedText');
@@ -1141,7 +1194,7 @@
   }
 
   function clearBrokerSelection() {
-    state.selectedAgentId    = null;
+    state.selectedAgentId = null;
     state.selectedAgentLabel = '';
     const sel = $('bfBrokerSelected');
     if (sel) sel.hidden = true;
@@ -1151,11 +1204,11 @@
   }
 
   function renderBrokerPickRow(agent) {
-    const region  = shortRegion(agent.ld_code_nm);
-    const name    = agent.bsnm_cmpnm || '(상호 미상)';
-    const rep     = agent.brkr_nm    || '—';
-    const regno   = agent.jurirno    || '—';   // 등록번호 (jurirno)
-    const addr    = agent.rdnmadr || agent.mnnmadr || '';
+    const region = shortRegion(agent.ld_code_nm);
+    const name = agent.bsnm_cmpnm || '(상호 미상)';
+    const rep = agent.brkr_nm || '—';
+    const regno = agent.jurirno || '—';   // 등록번호 (jurirno)
+    const addr = agent.rdnmadr || agent.mnnmadr || '';
     const checked = state.selectedAgentId === agent.id ? 'checked' : '';
     // 카드 1줄: [라디오] 상호 X | 대표명 Y | 등록번호 W | 지역 Z
     return `
@@ -1173,13 +1226,13 @@
   }
 
   async function runBrokerPickSearch(q) {
-    const list  = $('bfBrokerResultsList');
-    const box   = $('bfBrokerResults');
+    const list = $('bfBrokerResultsList');
+    const box = $('bfBrokerResults');
     const empty = $('bfBrokerResultsEmpty');
-    const cnt   = $('bfBrokerResultsCount');
+    const cnt = $('bfBrokerResultsCount');
     if (!box || !list) return;
 
-    box.hidden   = false;
+    box.hidden = false;
     if (empty) empty.hidden = true;
     list.innerHTML = '<div class="broker-pick__loading">🔍 부동산 검색 중…</div>';
     if (cnt) cnt.textContent = '…';
@@ -1203,7 +1256,7 @@
 
   // 검색 버튼 클릭 + 입력창 Enter
   const $bfBrokerSearchBtn = $('bfBrokerSearch');
-  const $bfBrokerQuery     = $('bfBrokerQuery');
+  const $bfBrokerQuery = $('bfBrokerQuery');
   if ($bfBrokerSearchBtn && $bfBrokerQuery) {
     const submitSearch = () => {
       const q = ($bfBrokerQuery.value || '').trim();
@@ -1226,7 +1279,7 @@
       const radio = e.target.closest('input[name="bfBrokerPick"]');
       if (!radio || !radio.checked) return;
       // 카드 셀에서 이미 표시 중인 텍스트를 그대로 라벨화 (재요청 안 함)
-      const row   = radio.closest('.broker-pick__row');
+      const row = radio.closest('.broker-pick__row');
       const cells = row ? row.querySelectorAll('.broker-pick__row-cell') : [];
       const get = (i) => {
         if (!cells[i]) return '';
@@ -1235,9 +1288,9 @@
         return cells[i].textContent.slice(em ? em.textContent.length : 0).trim();
       };
       applyBrokerSelection({
-        id:         Number(radio.value),
+        id: Number(radio.value),
         bsnm_cmpnm: get(0),
-        brkr_nm:    get(1),
+        brkr_nm: get(1),
         ld_code_nm: get(2),
       });
     });
