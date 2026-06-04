@@ -145,6 +145,18 @@ class Comment(Attachable):
         related_name="comments",
         verbose_name="작성자",
     )
+
+    # 대댓글(답글) — 자기 자신을 가리키는 FK. null이면 일반(최상위) 댓글. 1단계 깊이.
+    #   parent.replies.all() 로 답글 조회. 부모 삭제 시 답글도 함께 삭제(CASCADE).
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="replies",
+        verbose_name="부모 댓글",
+    )
+
     content = models.CharField(max_length=300, verbose_name="댓글 내용")
 
     # 좋아요 수 비정규화 캐시 — CommentLike 변동 시 +/- (Post.like_count 패턴)

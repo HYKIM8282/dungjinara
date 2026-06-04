@@ -1487,7 +1487,6 @@
   font-weight: 700;
 }
 
-
 /* ─── 💬 댓글 사진 첨부 ─── */
 /* 등록 전 미리보기 썸네일 (📎로 고른 사진) */
 .bd-comments__img-preview {
@@ -1539,4 +1538,14 @@
   object-fit: cover;
   border-radius: var(--radius-sm);
   border: 1px solid var(--slate-200);
+}
+
+/* ─── 💬 대댓글(답글) — 부모 밑 들여쓰기 ─── */
+.bd-comment__replies {
+  margin: 10px 0 0 24px;
+  padding-left: 12px;
+  border-left: 2px solid var(--slate-200);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }

@@ -106,7 +106,8 @@ class CommentSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "time_ago",
-            "images",          # ← 추가
+            "images",
+            "parent",  # ← 추가
         ]
         read_only_fields = ["author", "like_count", "created_at", "updated_at"]
 
@@ -115,8 +116,8 @@ class CommentSerializer(serializers.ModelSerializer):
         v = (value or "").strip()
         if not v:
             raise serializers.ValidationError("댓글 내용을 입력해주세요.")
-        if len(v) > 300:
-            raise serializers.ValidationError("댓글은 300자 이내여야 합니다.")
+        if len(v) > 50:
+            raise serializers.ValidationError("댓글은 50자 이내여야 합니다.")
         return v
 
     def get_is_liked(self, obj):
