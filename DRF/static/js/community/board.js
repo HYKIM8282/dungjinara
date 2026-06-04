@@ -799,16 +799,21 @@
     // 현재 글 캐시도 동기화 (모달 재오픈 정합성)
     if (state.currentDetail) state.currentDetail.comment_count = items.length;
     if (!list) return;
-    // 대댓글: 부모별 답글 그룹화 → 최상위 댓글 밑에 답글 들여쓰기로 묶음
-    const replies = {};
+    state.lastComments = items;   // 답글 클릭 시 재렌더용 캐시
+    // 대댓글: 부모별 자식 그룹화 → 재귀로 무한 깊이 중첩 + 답글모드면 그 댓글 밑에 인라인 폼
+    const byParent = {};
     items.forEach((c) => {
-      if (c.parent) (replies[c.parent] = replies[c.parent] || []).push(c);
+      const key = c.parent || 0;   // parent 없으면 최상위(0) 그룹
+      (byParent[key] = byParent[key] || []).push(c);
     });
-    const top = items.filter((c) => !c.parent);
-    list.innerHTML = top.map((c) => {
-      const childHtml = (replies[c.id] || []).map(renderCommentRow).join('');
-      return renderCommentRow(c) + (childHtml ? `<div class="bd-comment__replies">${childHtml}</div>` : '');
-    }).join('');
+    function renderTree(parentId) {
+      return (byParent[parentId] || []).map((c) => {
+        const inlineForm = (String(state.replyToId) === String(c.id)) ? renderReplyForm(c.id) : '';
+        const inner = inlineForm + renderTree(c.id);   // 인라인폼 + 자식 답글(재귀)
+        return renderCommentRow(c) + (inner ? `<div class="bd-comment__replies">${inner}</div>` : '');
+      }).join('');
+    }
+    list.innerHTML = renderTree(0);
   }
 
   function renderCommentRow(c) {
@@ -816,7 +821,7 @@
     // 백엔드 delete_comment 가 한 번 더 author_id 로 검증 (이중 안전망).
     const mine = !!c.is_mine;
     const likedCls = c.is_liked ? ' is-on' : '';
-    const replyBtn = c.parent ? '' : '<button type="button" class="bd-comment__btn" data-act="reply" title="답글">↩ 답글</button>';
+    const replyBtn = '<button type="button" class="bd-comment__btn" data-act="reply" title="답글">↩ 답글</button>';
     const delBtn = mine
       ? '<button type="button" class="bd-comment__btn bd-comment__btn--del" data-act="delete">삭제</button>'
       : '';
@@ -836,6 +841,39 @@
       </li>`;
   }
 
+  // 인라인 답글 입력폼 HTML — 해당 댓글 바로 밑에 뜸 (글자만, 🖼️사진은 맨아래 댓글창)
+  function renderReplyForm(parentId) {
+    return `
+      <div class="bd-reply-form" data-reply-form="${parentId}">
+        <textarea class="bd-reply-input" rows="2" maxlength="300" placeholder="답글을 입력하세요 (최대 300자)"></textarea>
+        <button type="button" class="board-btn board-btn--primary bd-reply-submit" data-reply-submit="${parentId}">등록</button>
+      </div>`;
+  }
+
+  // 인라인 답글 등록 — 인라인 폼의 '등록' 클릭 시
+  async function submitReply(submitBtn) {
+    if (!CFG.isAuthenticated) {
+      alert('답글은 로그인이 필요합니다.');
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+    if (!state.currentDetail) return;
+    const parentId = submitBtn.dataset.replySubmit;
+    const formEl = submitBtn.closest('.bd-reply-form');
+    const input = formEl && formEl.querySelector('.bd-reply-input');
+    const content = ((input && input.value) || '').trim();
+    if (!content) { if (input) input.focus(); return; }
+    const { ok, data } = await api(commentsUrl(state.currentDetail.id), {
+      method: 'POST',
+      body: JSON.stringify({ content, parent: parentId }),
+    });
+    if (!ok || !data || !data.success) {
+      return alert((data && data.error && data.error.message) || '답글 작성 실패');
+    }
+    state.replyToId = null;
+    await loadComments(state.currentDetail.id);
+  }
+
   // 댓글 작성
   $('bdCommentSubmit').addEventListener('click', async () => {
     if (!CFG.isAuthenticated) {
@@ -848,16 +886,14 @@
     const content = (input.value || '').trim();
     if (!content) { input.focus(); return; }
 
-    const body = { content };
-    if (state.replyToId) body.parent = state.replyToId;   // 답글이면 부모 댓글 id 함께 전송
     const { ok, data } = await api(commentsUrl(state.currentDetail.id), {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: JSON.stringify({ content }),   // 맨아래 입력창은 항상 최상위 댓글 (답글은 인라인 폼이 처리)
     });
     if (!ok || !data || !data.success) {
       return alert((data && data.error && data.error.message) || '댓글 작성 실패');
     }
-    // 📎 첨부한 사진들을 방금 만든 댓글에 업로드 (있으면)
+    // 🖼️ 첨부한 사진들을 방금 만든 댓글에 업로드 (있으면)
     const newComment = data.data;
     if (newComment && state.pendingCommentFiles.length) {
       for (const file of state.pendingCommentFiles) {
@@ -870,8 +906,6 @@
     renderCommentImagePreview();
 
     input.value = '';
-    state.replyToId = null;                                 // 답글 모드 해제
-    input.placeholder = '댓글을 입력하세요 (최대 300자)';    // 안내문구 원상복구
     await loadComments(state.currentDetail.id);
   });
 
@@ -883,11 +917,11 @@
     }
   });
 
-  // ─── 💬 댓글 사진 첨부 (📎) ───
+  // ─── 💬 댓글 사진 첨부 (🖼️) ───
   const cImgBtn = $('bdCommentImageBtn');
   const cImgInput = $('bdCommentImageInput');
   if (cImgBtn && cImgInput) {
-    // 📎 클릭 → 숨긴 파일창 열기
+    // 🖼️ 클릭 → 숨긴 파일창 열기
     cImgBtn.addEventListener('click', () => cImgInput.click());
     // 파일 선택 → 보관함에 누적 + 미리보기
     cImgInput.addEventListener('change', (e) => {
@@ -925,6 +959,9 @@
 
   // 댓글 좋아요 / 북마크 / 삭제 — 목록 위임 (행마다 핸들러 안 붙임)
   $('bdCommentList').addEventListener('click', async (e) => {
+    // 인라인 답글 '등록' 버튼 먼저 처리 (별도 클래스)
+    const replySubmitBtn = e.target.closest('.bd-reply-submit');
+    if (replySubmitBtn) { await submitReply(replySubmitBtn); return; }
     const btn = e.target.closest('.bd-comment__btn');
     if (!btn) return;
     const li = btn.closest('.bd-comment');
@@ -955,13 +992,11 @@
         alert((data && data.error && data.error.message) || '삭제 실패');
       }
     } else if (act === 'reply') {
-      // ↩ 답글 버튼 → 이 댓글을 부모로 기억 + 입력창 포커스
-      state.replyToId = commentId;
-      const input = $('bdCommentInput');
-      if (input) {
-        input.placeholder = '↩ 답글 작성 중…';
-        input.focus();
-      }
+      // ↩ 답글 버튼 → 토글(같은 댓글 또 누르면 닫힘) + 재렌더로 그 댓글 밑 인라인 폼 노출
+      state.replyToId = (String(state.replyToId) === String(commentId)) ? null : commentId;
+      renderComments(state.lastComments || []);
+      const f = $('bdCommentList').querySelector(`[data-reply-form="${commentId}"] .bd-reply-input`);
+      if (f) f.focus();
     }
   });
 
