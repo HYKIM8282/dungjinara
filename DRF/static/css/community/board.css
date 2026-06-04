@@ -155,6 +155,7 @@
 .board-btn {
   height: 38px;
   padding: 0 18px;
+  white-space: nowrap;
   border: 1.5px solid var(--slate-300);
   border-radius: var(--radius-sm);
   background: var(--white);
@@ -466,6 +467,7 @@
 
 .board-modal__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin: 18px -16px -16px;

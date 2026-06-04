@@ -608,6 +608,13 @@
       bdBookmarkBtn.textContent = p.is_bookmarked ? '🔖 북마크됨' : '🔖 북마크';
     }
 
+    // ✋ '나도 겪었어요' 버튼 — 카운트 + 내가 눌렀는지(is-on) 반영
+    $('bdMetoo').textContent = p.metoo_count;
+    const bdMetooBtn = $('bdMetooBtn');
+    if (bdMetooBtn) {
+      bdMetooBtn.classList.toggle('is-on', !!p.is_metoo);
+    }
+
     renderImages(p);
 
     // 💬 댓글 — 로그인 여부에 따라 작성폼/안내 토글 + 목록 로드
@@ -738,6 +745,26 @@
         rowBtn.classList.toggle('is-on', on);
         rowBtn.title = on ? '북마크 해제' : '북마크 추가';
       }
+    }
+  });
+
+  // ─────────────────────────────────────────────────────
+  // ✋ '나도 겪었어요' 토글 — 상세 모달 버튼 (좋아요/북마크 패턴 복붙)
+  // ─────────────────────────────────────────────────────
+  $('bdMetooBtn').addEventListener('click', async () => {
+    if (!CFG.isAuthenticated) {
+      alert("'나도 겪었어요'는 로그인이 필요합니다.");
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+    if (!state.currentDetail) return;
+    const { ok, data } = await api(CFG.listUrl + state.currentDetail.id + '/metoo/', { method: 'POST' });
+    if (ok && data && data.success) {
+      $('bdMetoo').textContent = data.data.metoo_count;
+      const btn = $('bdMetooBtn');
+      btn.classList.toggle('is-on', data.data.marked);
+      state.currentDetail.metoo_count = data.data.metoo_count;
+      state.currentDetail.is_metoo = data.data.marked;
     }
   });
 

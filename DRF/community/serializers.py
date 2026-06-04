@@ -12,7 +12,7 @@ from .constants import (
     TAB_TO_SUBS,
     TITLE_MAX_LENGTH,
 )
-from .models import Post, PostBookmark
+from .models import Post, PostBookmark, PostMeToo
 
 
 class PostSerializer(serializers.ModelSerializer):
@@ -37,6 +37,9 @@ class PostSerializer(serializers.ModelSerializer):
     ribbons             = serializers.SerializerMethodField()
     # 로그인 사용자가 이 글을 북마크 했는지 — 프론트에서 🔖 활성/비활성 토글에 사용
     is_bookmarked       = serializers.SerializerMethodField()
+    # ✋ '나도 겪었어요' — 누른 사람 수 + 내가 눌렀는지 (프론트 버튼 숫자·활성 표시)
+    metoo_count         = serializers.SerializerMethodField()
+    is_metoo            = serializers.SerializerMethodField()
     # 작성 후 24시간 내 글에 NEW 뱃지 — 프론트에서 작은 빨간 표시
     is_new              = serializers.SerializerMethodField()
 
@@ -86,6 +89,8 @@ class PostSerializer(serializers.ModelSerializer):
             "images",
             "ribbons",
             "is_bookmarked",
+            "metoo_count",
+            "is_metoo",
             "is_new",
             # 🏢 관련 부동산 (write: related_agent_id / read: id + 표시 3종)
             "related_agent_id",
@@ -125,6 +130,17 @@ class PostSerializer(serializers.ModelSerializer):
         if not request or not request.user.is_authenticated:
             return False
         return PostBookmark.objects.filter(post=obj, user=request.user).exists()
+
+    def get_metoo_count(self, obj):
+        # ✋ '나도 겪었어요' 누른 총 인원 ("312명도 겪음")
+        return obj.metoos.count()
+
+    def get_is_metoo(self, obj):
+        # 로그인 사용자가 이 글에 '나도 겪었어요'를 눌렀는지 (버튼 활성 표시용)
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        return PostMeToo.objects.filter(post=obj, user=request.user).exists()
 
     def get_is_new(self, obj):
         # 작성 후 24시간 이내 글에 NEW 뱃지 — 한국시간 기준 timezone-aware 비교

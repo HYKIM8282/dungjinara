@@ -198,6 +198,37 @@ class PostBookmark(models.Model):
         return f"{self.user} 🔖 {self.post_id}"
 
 
+class PostMeToo(models.Model):
+    """글 '나도 겪었어요' — 1인 1회 제한. PostLike 패턴 그대로 차용.
+
+    '나만 당한 게 아니구나'를 숫자로 보여주기 위한 공감 집계.
+    글 안 쓰는 사람도 클릭 1번으로 사례에 자기 경험을 보탤 수 있다.
+    """
+
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        related_name="metoos",
+        verbose_name="게시글",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="post_metoos",
+        verbose_name="사용자",
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="작성일")
+
+    class Meta:
+        db_table        = "community_post_metoo"
+        unique_together = [("post", "user")]  # ★ 1인 1회
+        verbose_name        = "나도 겪었어요"
+        verbose_name_plural = "나도 겪었어요 목록"
+
+    def __str__(self):
+        return f"{self.user} ✋ {self.post_id}"
+
+
 class PostView(models.Model):
     """글 조회 기록 — 중복 카운트 차단용.
 
