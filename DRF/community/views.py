@@ -490,13 +490,20 @@ class PostViewSet(viewsets.ModelViewSet):
             return Response(
                 {"success": True, "data": data, "meta": {"total": len(data)}},
                 status=status.HTTP_200_OK,
-            )
+        )
 
         # POST — 댓글 작성
         serializer = CommentSerializer(data=request.data, context={"request": request})
         if not serializer.is_valid():
             return Response(
                 {"success": False, "error": {"code": "VALIDATION", "message": _first_error(serializer.errors)}},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # 대댓글: parent 가 왔으면 '이 글의 댓글'인지 검증 (다른 글 댓글에 답글 위조 차단)
+        parent = serializer.validated_data.get("parent")
+        if parent and not self._get_post_comment(post, parent.pk):
+            return Response(
+                {"success": False, "error": {"code": "VALIDATION", "message": "답글 대상 댓글을 찾을 수 없습니다."}},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         # author + GFK 대상(content_type/object_id)은 뷰에서 주입 (ImageSerializer 와 동일 패턴)
