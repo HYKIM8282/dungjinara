@@ -1549,3 +1549,33 @@
   flex-direction: column;
   gap: 10px;
 }
+
+/* 인라인 답글 입력폼 — 댓글 바로 밑에 뜸 */
+.bd-reply-form {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.bd-reply-input {
+  flex: 1;
+  border: 1.5px solid var(--slate-300);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  font-family: var(--ff-sans);
+  font-size: 13.5px;
+  resize: none;
+  height: 50px;
+  overflow-y: auto;
+  color: var(--black);
+}
+
+.bd-reply-input:focus {
+  outline: none;
+  border-color: var(--yellow);
+  background: var(--yellow-faint);
+}
+
+.bd-reply-form .board-btn--primary {
+  white-space: nowrap;
+}
