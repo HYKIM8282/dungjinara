@@ -11,7 +11,7 @@ load_dotenv(BASE_DIR / ".env")
 KAKAO_JS_KEY = os.getenv("KAKAO_JS_KEY")
 VWORLD_API_KEY    = os.getenv("VWORLD_API_KEY", "")
 BASE_URLS = os.getenv("BASE_URLS", "https://api.vworld.kr/ned/data/getEBOfficeInfo")
-BASE_URLS2= os.getenv("BASE_URLS2", "https://api.vworld.kr/ned/data/getEBBfficeInfo")
+BASE_URLS2= os.getenv("BASE_URLS2", "https://api.vworld.kr/ned/data/getEBBrokerInfo")
 VWORLD_TIMEOUT    = int(os.getenv("VWORLD_TIMEOUT", 10))
 VWORLD_DOMAIN = os.getenv("VWORLD_DOMAIN", "localhost")
 
