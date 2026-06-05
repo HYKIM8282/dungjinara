@@ -101,6 +101,30 @@
       if (selectedValue && selectedValue === value) opt.selected = true;
       select.appendChild(opt);
     });
+    toggleDamageFields();   // 서브 옵션 갱신 후 피해유형 칸 표시 여부 재평가
+  }
+
+  // ⚠️ 피해유형 칸(bfDamageWrap)은 서브=피해사례공유(damage_share)일 때만 노출
+  function toggleDamageFields() {
+    const sub  = $('bfSubcategory');
+    const wrap = $('bfDamageWrap');
+    if (wrap) wrap.hidden = !(sub && sub.value === 'damage_share');
+    // 🏆 칭찬 부동산(praise_broker) 칸도 같이 토글
+    const praiseWrap = $('bfPraiseWrap');
+    if (praiseWrap) praiseWrap.hidden = !(sub && sub.value === 'praise_broker');
+    // ❓ 집주인/부동산 이래도(owner_normal/broker_normal) 문제유형 토글
+    const ownerWrap = $('bfOwnerWrap');
+    if (ownerWrap) ownerWrap.hidden = !(sub && sub.value === 'owner_normal');
+    const brokerWrap = $('bfBrokerWrap');
+    if (brokerWrap) brokerWrap.hidden = !(sub && sub.value === 'broker_normal');
+    // 🔍 늘 구하는 집(always_searching) 매물조건 토글
+    const searchWrap = $('bfSearchWrap');
+    if (searchWrap) searchWrap.hidden = !(sub && sub.value === 'always_searching');
+    // 📍 동네자랑 / 🏠 집보기후기 토글
+    const townWrap = $('bfTownWrap');
+    if (townWrap) townWrap.hidden = !(sub && sub.value === 'town_pros_cons');
+    const viewingWrap = $('bfViewingWrap');
+    if (viewingWrap) viewingWrap.hidden = !(sub && sub.value === 'viewing_review');
   }
 
   // ─────────────────────────────────────────────────────
@@ -500,6 +524,9 @@
     openModal({ mode: 'create' });
   });
 
+  // 서브 드롭다운 직접 변경 시에도 피해유형 칸 토글 (같은 탭 안에서 서브만 바꿀 때)
+  $('bfSubcategory').addEventListener('change', toggleDamageFields);
+
   // ─────────────────────────────────────────────────────
   // 등록 / 수정 제출
   // ─────────────────────────────────────────────────────
@@ -514,8 +541,63 @@
       // 🏢 선택한 부동산 ID (없으면 null — backend 에서 nullable FK 로 처리)
       related_agent_id: state.selectedAgentId,
     };
-    if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
-    if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; return; }
+    // ⚠️ 피해사례공유(damage_share)면 피해유형(체크박스)·발생시기를 extra_fields 로 수집
+    if (payload.subcategory === 'damage_share') {
+      const types = Array.from(
+        document.querySelectorAll('#bfDamageTypes input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '피해유형': types,
+        '발생시기': $('bfDamageWhen').value.trim(),
+      };
+    }
+    // 🏆 칭찬 부동산(praise_broker)이면 중개사명·좋았던점을 extra_fields 로 수집
+    if (payload.subcategory === 'praise_broker') {
+      const points = Array.from(
+        document.querySelectorAll('#bfPraisePoints input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '중개사명': $('bfPraiseAgent').value.trim(),
+        '좋았던점': points,
+      };
+    }
+    // ❓ 집주인/부동산 이래도면 문제유형(체크박스)을 extra_fields 로 수집
+    if (payload.subcategory === 'owner_normal' || payload.subcategory === 'broker_normal') {
+      const typesSel = payload.subcategory === 'owner_normal' ? '#bfOwnerTypes' : '#bfBrokerTypes';
+      const problems = Array.from(
+        document.querySelectorAll(typesSel + ' input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = { '문제유형': problems };
+    }
+    // 🔍 늘 구하는 집이면 집유형·가구형태·희망지역을 extra_fields 로 수집
+    if (payload.subcategory === 'always_searching') {
+      payload.extra_fields = {
+        '집유형':   $('bfSearchHomeType').value,
+        '가구형태': $('bfSearchLifestage').value,
+        '희망지역': $('bfSearchRegion').value.trim(),
+      };
+    }
+    // 📍 동네 자랑·단점이면 동네명·동네특징 수집
+    if (payload.subcategory === 'town_pros_cons') {
+      const feats = Array.from(
+        document.querySelectorAll('#bfTownFeatures input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = { '동네명': $('bfTownName').value.trim(), '동네특징': feats };
+    }
+    // 🏠 집 보러 다닌 후기면 동네·집유형·후기포인트 수집
+    if (payload.subcategory === 'viewing_review') {
+      const pts = Array.from(
+        document.querySelectorAll('#bfViewingPoints input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '동네': $('bfViewingTown').value.trim(),
+        '집유형': $('bfViewingHomeType').value,
+        '후기포인트': pts,
+      };
+    }
+
+    if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; alert('⚠️ 제목을 입력하세요.'); return; }
+    if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; alert('⚠️ 내용을 입력하세요.'); return; }
 
     let url, method;
     if (state.mode === 'edit' && state.editId) {
@@ -536,6 +618,8 @@
     if (!ok || !data || !data.success) {
       const msg = (data && data.error && data.error.message) || '저장 실패';
       $('bfFeedback').textContent = msg;
+      // 🔔 저장 실패 사유를 팝업으로도 — 작은 피드백 텍스트는 놓치기 쉬워서 (가독성)
+      alert('⚠️ 등록에 실패했어요\n\n' + msg);
       return;
     }
 
@@ -606,6 +690,13 @@
     if (bdBookmarkBtn) {
       bdBookmarkBtn.classList.toggle('is-on', !!p.is_bookmarked);
       bdBookmarkBtn.textContent = p.is_bookmarked ? '🔖 북마크됨' : '🔖 북마크';
+    }
+
+    // ✋ '나도 겪었어요' 버튼 — 카운트 + 내가 눌렀는지(is-on) 반영
+    $('bdMetoo').textContent = p.metoo_count;
+    const bdMetooBtn = $('bdMetooBtn');
+    if (bdMetooBtn) {
+      bdMetooBtn.classList.toggle('is-on', !!p.is_metoo);
     }
 
     renderImages(p);
@@ -738,6 +829,26 @@
         rowBtn.classList.toggle('is-on', on);
         rowBtn.title = on ? '북마크 해제' : '북마크 추가';
       }
+    }
+  });
+
+  // ─────────────────────────────────────────────────────
+  // ✋ '나도 겪었어요' 토글 — 상세 모달 버튼 (좋아요/북마크 패턴 복붙)
+  // ─────────────────────────────────────────────────────
+  $('bdMetooBtn').addEventListener('click', async () => {
+    if (!CFG.isAuthenticated) {
+      alert("'나도 겪었어요'는 로그인이 필요합니다.");
+      window.location.href = CFG.loginUrl;
+      return;
+    }
+    if (!state.currentDetail) return;
+    const { ok, data } = await api(CFG.listUrl + state.currentDetail.id + '/metoo/', { method: 'POST' });
+    if (ok && data && data.success) {
+      $('bdMetoo').textContent = data.data.metoo_count;
+      const btn = $('bdMetooBtn');
+      btn.classList.toggle('is-on', data.data.marked);
+      state.currentDetail.metoo_count = data.data.metoo_count;
+      state.currentDetail.is_metoo = data.data.marked;
     }
   });
 

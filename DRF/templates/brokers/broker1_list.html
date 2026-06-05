@@ -276,7 +276,7 @@
           <td class="al-td al-td--ribbon">
             {% if agent.ribbon_cache and agent.ribbon_cache.svg_url %}
             <img class="al-ribbon" src="{{ agent.ribbon_cache.svg_url }}" alt="중개사 신뢰 등급"
-              title="AI 종합 점수 {{ agent.ribbon_cache.score }}점 (댓글·커뮤니티 글·인기도 합산) / 분석 댓글 {{ agent.ribbon_cache.review_count }}건">
+              title="AI 종합 점수 {{ agent.ribbon_cache.score }}점 (공공50 + 소통50) / 관련 글 {{ agent.ribbon_cache.review_count }}건">
             {% endif %}
           </td>
           <td class="al-td al-td--num">{{ forloop.counter }}</td>

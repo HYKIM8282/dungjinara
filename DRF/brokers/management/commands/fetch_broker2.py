@@ -1,10 +1,12 @@
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 
 import requests
 from django.conf import settings
+from django.core.management.base import BaseCommand
 
 logger = logging.getLogger(__name__)
 
@@ -164,3 +166,77 @@ class EBBrokerAPIClient:
             num_of_rows=int(root.get("numOfRows", 10)),
             items=items,
         )
+
+
+# ─────────────────────────────────────────────────────────────
+# 관리 명령어 — 전체 시군구 중개사(사람) 정보 동기화 → EBBrokerInfo
+# ─────────────────────────────────────────────────────────────
+# 실행:
+#   python manage.py fetch_broker2                 # RealEstateAgent의 모든 시군구
+#   python manage.py fetch_broker2 --ldcode 11710  # 특정 시군구만
+#
+# 역할: 위 EBBrokerAPIClient 로 V-World에서 중개사(사람) 정보를 받아
+#       EBBrokerInfo 에 저장. 사무소(RealEstateAgent)와 jurirno 로 연결되어
+#       리본 '자격경력' 점수의 대표 자격취득일 출처가 된다.
+# 안전: update_or_create 라 여러 번 돌려도 중복 안 생김(멱등).
+# 참고: 저장 로직은 brokers/views.py 의 sync 액션과 동일 — 추후 공통 함수로 추출 가능(DRY).
+# ─────────────────────────────────────────────────────────────
+class Command(BaseCommand):
+    help = "V-World API로 중개사(사람) 정보를 전체 시군구 동기화 → EBBrokerInfo 저장"
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--ldcode", type=str, default=None,
+            help="특정 시군구코드만 (예: 11710). 생략 시 RealEstateAgent의 모든 시군구",
+        )
+
+    def handle(self, *args, **opts):
+        from brokers.models import RealEstateAgent, EBBrokerInfo
+
+        # ① 동기화할 시군구 목록 — 인자 없으면 사무소(RealEstateAgent)의 모든 시군구
+        if opts["ldcode"]:
+            ld_codes = [opts["ldcode"]]
+        else:
+            ld_codes = sorted(set(
+                RealEstateAgent.objects.exclude(ld_code="")
+                .values_list("ld_code", flat=True)
+            ))
+
+        self.stdout.write(f"[시작] 동기화 시군구: {len(ld_codes)}개")
+        client = EBBrokerAPIClient()
+        total_created = total_updated = 0
+
+        # ② 시군구마다 전체 페이지 받아 EBBrokerInfo 저장
+        for idx, ld in enumerate(ld_codes, 1):
+            items = client.fetch_all(EBBrokerRequestParams(ld_code=ld, num_of_rows=1000))
+            created = updated = 0
+            for item in items:
+                if not item.jurirno:
+                    continue
+                _, was_created = EBBrokerInfo.objects.update_or_create(
+                    jurirno=item.jurirno, ld_code=item.ld_code, brkr_nm=item.brkr_nm,
+                    defaults={
+                        "ld_code_nm": item.ld_code_nm, "bsnm_cmpnm": item.bsnm_cmpnm,
+                        "brkr_asort_code": item.brkr_asort_code,
+                        "brkr_asort_code_nm": item.brkr_asort_code_nm,
+                        "crqfc_no": item.crqfc_no, "crqfc_acqdt": item.crqfc_acqdt,
+                        "ofcps_se_code": item.ofcps_se_code,
+                        "ofcps_se_code_nm": item.ofcps_se_code_nm,
+                        "last_updt_dt": item.last_updt_dt,
+                    },
+                )
+                if was_created:
+                    created += 1
+                else:
+                    updated += 1
+            total_created += created
+            total_updated += updated
+            self.stdout.write(
+                f"  [{idx}/{len(ld_codes)}] {ld}: 수신 {len(items)}건 "
+                f"(생성 {created}, 수정 {updated})"
+            )
+            time.sleep(0.3)  # API 레이트리밋 방지
+
+        self.stdout.write(self.style.SUCCESS(
+            f"\n[완료] 생성 {total_created} / 수정 {total_updated}"
+        ))

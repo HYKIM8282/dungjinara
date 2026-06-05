@@ -1,6 +1,6 @@
 from django.utils.timesince import timesince
 from rest_framework import serializers
-from .models import Review, Image, Ribbon, Comment, CommentLike, CommentBookmark
+from .models import Review, Image, Ribbon, Comment, CommentLike, CommentBookmark, Question
 from .constants import RIBBON_SVG_PATH, RIBBON_SVG_FILENAMES
 
 
@@ -68,6 +68,30 @@ class ReviewSerializer(serializers.ModelSerializer):
         ]
         # ✅ author, agent 는 자동 처리 (직접 입력 불필요)
         read_only_fields = ['author', 'agent', 'created_at', 'updated_at']
+
+
+# ─────────────────────────────────────────────────────────
+# QuestionSerializer: 중개사 Q&A 직렬화 (2026-06-05 신규)
+# ─────────────────────────────────────────────────────────
+# write: agent(어느 중개사) + content(질문). author 는 뷰에서 자동.
+# read : author_name, agent_name, answer, is_answered, answered_at
+# answer 는 read_only — 'answer' 액션으로만 채움(중개사 대표 답변).
+# ─────────────────────────────────────────────────────────
+class QuestionSerializer(serializers.ModelSerializer):
+    """❓ 중개사 Q&A 직렬화 — 질문 + 답변. ReviewSerializer 패턴 차용."""
+
+    author_name = serializers.CharField(source='author.username',    read_only=True)
+    agent_name  = serializers.CharField(source='agent.bsnm_cmpnm',   read_only=True)
+    is_answered = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model  = Question
+        fields = [
+            'id', 'agent', 'author', 'author_name', 'agent_name',
+            'content', 'answer', 'answered_at', 'is_answered', 'created_at',
+        ]
+        # author 자동 / answer·answered_at 은 'answer' 액션으로만 채움
+        read_only_fields = ['author', 'answer', 'answered_at', 'created_at']
 
 
 # ─────────────────────────────────────────────────────────

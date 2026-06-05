@@ -14,7 +14,7 @@ from rest_framework.response import Response
 from interactions.models import Image, Comment, CommentLike, CommentBookmark
 from interactions.serializers import ImageSerializer, CommentSerializer
 
-from .models import Post, PostLike, PostBookmark, PostView
+from .models import Post, PostLike, PostBookmark, PostMeToo, PostView
 from .serializers import PostSerializer
 
 
@@ -344,6 +344,32 @@ class PostViewSet(viewsets.ModelViewSet):
 
         return Response(
             {"success": True, "data": {"bookmarked": bookmarked}},
+            status=status.HTTP_200_OK,
+        )
+
+    # ─────────────────────────────────────────────────────
+    # '나도 겪었어요' 토글 — 1인 1글 1회 (PostBookmark 패턴 복붙)
+    #   POST /community/api/posts/<pk>/metoo/
+    # 동작: 없으면 추가, 있으면 삭제 (toggle).
+    # 카운트("312명도 겪음")는 캐시 없이 metoos.count() 로 즉시 집계.
+    # ─────────────────────────────────────────────────────
+    @action(detail=True, methods=["post"], permission_classes=[permissions.IsAuthenticated])
+    def metoo(self, request, pk=None):
+        post = self.get_object()
+        user = request.user
+
+        # unique_together(post, user) 위반 시 IntegrityError → toggle 해제
+        try:
+            with transaction.atomic():
+                PostMeToo.objects.create(post=post, user=user)
+            marked = True
+        except IntegrityError:
+            with transaction.atomic():
+                PostMeToo.objects.filter(post=post, user=user).delete()
+            marked = False
+
+        return Response(
+            {"success": True, "data": {"metoo_count": post.metoos.count(), "marked": marked}},
             status=status.HTTP_200_OK,
         )
 

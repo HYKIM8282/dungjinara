@@ -188,34 +188,48 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
     """
     from interactions.models import AgentRibbon
 
-    # 0~100 점수 리스트 — None 인 신호는 평균에서 자동 제외 (가중치 재분배 효과)
-    parts: list[float] = []
+    # ───── 게이트 (1단계): 공공데이터 '사실'로 먼저 거른다 (2026-06-05) ─────
+    # 단순 가중합은 "징계 1건 vs 영업 30년"이 상쇄돼 위험 → 사실로 먼저 컷.
+    # 아래 중 하나라도 fail이면 점수와 무관하게 리본 박탈(LEVEL_NONE):
+    #   ① 공제(보증) 만료        — coverage_alert
+    #   ② 영업중 아님(폐업·휴업)  — sttus_se_code != "1" ("1"=영업중, brokers/views 기준)
+    #   (자격 게이트는 다음 단계 — EBBrokerInfo jurirno 조인)
+    coverage = agent.coverage_alert
+    bojeung_expired = bool(coverage and coverage.get("status") == "expired")
+    not_operating   = (agent.sttus_se_code != "1")   # "1"=영업중 외 전부 컷
+    if bojeung_expired or not_operating:
+        ribbon, _ = AgentRibbon.objects.update_or_create(
+            agent=agent,
+            defaults={
+                "level":        AgentRibbon.LEVEL_NONE,   # 리본 없음
+                "score":        0.0,
+                "penalty":      0.0,
+                "review_count": 0,
+            },
+        )
+        return ribbon
 
-    # ① 부동산 댓글(Review) sentiment 평균 — 기존 신호 유지
-    review_part, review_count = _calc_review_sentiment_part(agent)
-    if review_part is not None:
-        parts.append(review_part)
+    # ───── 점수 계산 (2026-06-05 새 공식: 공공 50 + 소통 50) ─────
+    # 정본: docs/ribbon_score_formula.md
+    #   🏢 공공 50 (사실, AI X): 보증+자격 30 / Q&A 답변율 10 / 커뮤답변 10
+    #   👥 소통 50 (AI는 글쓰기만): 글쓰기 20 / 질문 10 / 공감 10 / 좋아요 6 / 북마크 4
+    public_score                  = _calc_public_score(agent)
+    community_score, review_count = _calc_community_score(agent)
 
-    # ② 커뮤니티 글(Post) sentiment 평균 — 신규 (Post.related_agent FK 매칭)
-    post_part = _calc_post_sentiment_part(agent)
-    if post_part is not None:
-        parts.append(post_part)
+   
+    # ── B-b1: 보증 만료 임박(warning) 감점 (2026-06-05) ──
+    # coverage 는 위 게이트(197줄)에서 이미 꺼내둔 값 재활용 (DRY — 재쿼리 X)
+    from interactions.constants import COVERAGE_WARNING_PENALTY,  PUBLIC_ONLY_CAP
+    penalty = 0.0
+    if coverage and coverage.get("status") == "warning":
+        penalty = COVERAGE_WARNING_PENALTY
+        public_score = max(0.0, public_score - penalty)
+        
+    final = max(0.0, min(100.0, public_score + community_score))
 
-    # ③ 인터랙션 점수 — 신규 (글들 view+like+bookmark 합산을 임계값으로 정규화)
-    interaction_part = _calc_interaction_part(agent, threshold=INTERACTION_THRESHOLD)
-    if interaction_part is not None:
-        parts.append(interaction_part)
-
-    # ④ 기존 mention_bonus 가산 — 호환성 유지 (다음 sprint 에서 post_part 흡수 예정)
-    mention_bonus = _compute_mention_bonus(agent)
-
-    # 신호 0 + mention 0 → 캐시 만들 가치 없음
-    if not parts and mention_bonus == 0.0:
-        return None
-
-    # 핵심: 있는 신호만 평균 → mention_bonus 더해 0~100 cap
-    base  = sum(parts) / len(parts) if parts else 0.0
-    final = max(0.0, min(100.0, base + mention_bonus))
+    # ── E+: 활동0 → 공공만으론 리본 못 받게 (미래 대비 보험, 2026-06-05) ──
+    if community_score <= 0.0:
+        final = min(final, PUBLIC_ONLY_CAP)
 
     # 점수 → 등급 (사용자 사양 — interactions/models.py AgentRibbon docstring 참조)
     if final >= 91:
@@ -233,11 +247,83 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
         defaults={
             'level':        level,
             'score':        round(final, 1),
-            'penalty':      0.0,
+            'penalty':      round(penalty, 1),
             'review_count': review_count,
         },
     )
     return ribbon
+
+
+# ─────────────────────────────────────────────────────────
+# 새 공식 헬퍼 — 공공 50 / 소통 50 (2026-06-05, docs/ribbon_score_formula.md)
+# ─────────────────────────────────────────────────────────
+def _calc_public_score(agent) -> float:
+    """🏢 공공 50점 (사실 — AI 없음): 보증 + 자격경력 + Q&A답변율 + 커뮤답변.
+
+    - 보증 15: 게이트 통과 = 보증 유효 → 15점 고정
+    - 자격경력 15: 사무소 '대표'의 자격취득일(crqfc_acqdt) 기준, 10년=만점 (2026-06-05 구현)
+    - Q&A 답변율 10: (답변한 질문 / 전체 질문) × 10
+    - 커뮤답변 0: 데이터 미정 → 임시 0
+    """
+    from django.utils import timezone
+    from interactions.models import Question
+    from brokers.models import EBBrokerInfo
+
+    bojeung = 15.0           # 게이트 통과 = 보증 유효
+
+    # 자격경력 15점 — 사무소 '대표'의 자격취득일(crqfc_acqdt) 기준 (10년=만점)
+    jagyeok = 0.0
+    rep = (
+        EBBrokerInfo.objects
+        .filter(jurirno=agent.jurirno, ofcps_se_code_nm='대표',
+                crqfc_acqdt__isnull=False)
+        .order_by('crqfc_acqdt')          # 가장 오래된 = 경력이 긴 대표 1명
+        .first()
+    )
+    if rep:
+        years = max(0.0, (timezone.localdate() - rep.crqfc_acqdt).days / 365.25)
+        jagyeok = min(15.0, years / 10.0 * 15.0)
+
+    q_total    = Question.objects.filter(agent=agent).count()
+    q_answered = Question.objects.filter(agent=agent).exclude(answer='').count()
+    answer_rate = (q_answered / q_total * 10.0) if q_total else 0.0
+
+    comm_answer = 0.0        # 임시 (커뮤니티 답변 데이터 미정)
+    return bojeung + jagyeok + answer_rate + comm_answer
+
+
+def _calc_community_score(agent):
+    """👥 소통 50점: 글쓰기20(AI) + 질문10 + 공감10 + 좋아요6 + 북마크4.
+
+    Returns: (소통점수 0~50, 관련 글 수)  — 관련 글 수는 AgentRibbon.review_count 로 저장.
+    """
+    
+    from interactions.models import Question
+    from community.models import Post, PostLike, PostBookmark, PostMeToo
+
+    # ✍️ 글쓰기 20 — 관련 글 AI 긍정도 평균(0~100) → ×0.2 (⭐ AI는 여기만)
+    post_part = _calc_post_sentiment_part(agent)            # 0~100 or None
+    writing = (post_part / 100.0 * 20.0) if post_part is not None else 0.0
+    post_count = Post.objects.filter(related_agent=agent).count()
+
+    # 💬 질문 수 10 — 10개 만점
+    q_count  = Question.objects.filter(agent=agent).count()
+    question = min(10.0, q_count / 10.0 * 10.0)
+
+    # 🤝 공감 10 — 관련 글의 '나도 겪었어요' 5개 만점
+    metoo   = PostMeToo.objects.filter(post__related_agent=agent).count()
+    empathy = min(10.0, metoo / 5.0 * 10.0)
+
+    # 👍 좋아요 6 — 20개 만점
+    likes      = PostLike.objects.filter(post__related_agent=agent).count()
+    like_score = min(6.0, likes / 20.0 * 6.0)
+
+    # 🔖 북마크 4 — 10개 만점
+    bookmarks      = PostBookmark.objects.filter(post__related_agent=agent).count()
+    bookmark_score = min(4.0, bookmarks / 10.0 * 4.0)
+
+    total = writing + question + empathy + like_score + bookmark_score
+    return total, post_count
 
 
 # ─────────────────────────────────────────────────────────

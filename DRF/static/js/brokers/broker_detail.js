@@ -345,3 +345,69 @@ document.querySelectorAll(".btn-review-delete").forEach(function (btn) {
       });
   });
 });
+
+
+// ─────────────────────────────────────────────────────────
+// ❓ 중개사 Q&A — 목록 로드 / 질문 등록 / 답변 (2026-06-05)
+//    API: /interactions/api/questions/  (QuestionViewSet)
+// ─────────────────────────────────────────────────────────
+(function initQna() {
+  const section = document.querySelector(".qna-section");
+  if (!section) return;
+  const agentId = section.dataset.agentId;
+  const listEl = document.getElementById("qnaList");
+  const chip = document.getElementById("qnaCountChip");
+
+  function esc(s) { return (s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  function render(items) {
+    if (chip) chip.textContent = items.length + "건";
+    if (!items.length) {
+      listEl.innerHTML = '<p style="color:#999;padding:12px 0;">아직 질문이 없어요. 첫 질문을 남겨보세요!</p>';
+      return;
+    }
+    listEl.innerHTML = items.map(function (q) {
+      var ans = q.is_answered
+        ? '<div style="background:#e8f5e9;padding:8px;border-radius:8px;margin-top:6px;"><b>💬 중개사 답변</b><br>' + esc(q.answer) + "</div>"
+        : '<div style="margin-top:6px;display:flex;gap:6px;">'
+          + '<input type="text" class="qna-ans-input" data-qid="' + q.id + '" placeholder="중개사 답변 입력" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:6px;">'
+          + '<button type="button" class="btn-write-review qna-ans-btn" data-qid="' + q.id + '" style="white-space:nowrap;">답변</button></div>';
+      return '<div class="review-card" style="margin:8px 0;">'
+        + '<div class="d-flex justify-content-between"><span class="rv-author">' + esc(q.author_name) + "</span>"
+        + '<span class="rv-date">' + (q.created_at || "").slice(0, 10) + "</span></div>"
+        + '<p class="rv-content">❓ ' + esc(q.content) + "</p>" + ans + "</div>";
+    }).join("");
+  }
+
+  function load() {
+    apiClient.get("/interactions/api/questions/?agent=" + agentId)
+      .then(function (r) { render(r.data.results || r.data); })  // DRF 페이지네이션 대응
+      .catch(function () { listEl.innerHTML = '<p style="color:#c62828;">질문을 불러오지 못했어요.</p>'; });
+  }
+
+  var submitBtn = document.getElementById("qnaSubmit");
+  if (submitBtn) {
+    submitBtn.addEventListener("click", function () {
+      var input = document.getElementById("qnaInput");
+      var content = input.value.trim();
+      if (!content) return;
+      apiClient.post("/interactions/api/questions/", { agent: agentId, content: content })
+        .then(function () { input.value = ""; load(); })
+        .catch(function () { alert("질문 등록 실패 (로그인 필요할 수 있어요)"); });
+    });
+  }
+
+  // 답변 — 목록에 위임
+  listEl.addEventListener("click", function (e) {
+    if (!e.target.classList.contains("qna-ans-btn")) return;
+    var qid = e.target.dataset.qid;
+    var input = listEl.querySelector('.qna-ans-input[data-qid="' + qid + '"]');
+    var answer = input.value.trim();
+    if (!answer) return;
+    apiClient.post("/interactions/api/questions/" + qid + "/answer/", { answer: answer })
+      .then(function () { load(); })
+      .catch(function () { alert("답변 실패"); });
+  });
+
+  load();
+})();

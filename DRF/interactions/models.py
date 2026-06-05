@@ -51,6 +51,49 @@ class Review(models.Model):
         return f"{self.agent.bsnm_cmpnm} - {self.author.username}"
 
 
+class Question(models.Model):
+    """중개사 Q&A — 사용자가 중개사에 질문하고, 중개사 대표가 답변. (2026-06-05)
+
+    역할: 사용자 → 중개사 질문 + 중개사 답변 (양방향 소통 MVP).
+    Review(소통 댓글)와 달리 '질문 ↔ 답변' 쌍 구조.
+    answer 가 비어있으면 '미답변' 상태.
+    """
+
+    agent = models.ForeignKey(
+        RealEstateAgent,
+        on_delete=models.CASCADE,
+        related_name='questions',
+        verbose_name='질문 대상 중개사',
+    )
+    author = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='questions',
+        verbose_name='질문자',
+    )
+    content = models.TextField(verbose_name='질문 내용')
+
+    # 중개사(대표) 답변 — 비어있으면 '미답변'
+    answer      = models.TextField(blank=True, default='', verbose_name='중개사 답변')
+    answered_at = models.DateTimeField(null=True, blank=True, verbose_name='답변일')
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering            = ['-created_at']  # 최신 질문 먼저
+        verbose_name        = '중개사 질문'
+        verbose_name_plural = '중개사 질문 목록'
+
+    @property
+    def is_answered(self):
+        return bool(self.answer.strip())
+
+    def __str__(self):
+        mark = '✅' if self.is_answered else '❓'
+        return f"{mark} {self.agent.bsnm_cmpnm} - {self.author.username}"
+
+
 class Attachable(models.Model):
     """GFK 공통 추상 베이스 — 다른 모델에 "붙는" 패턴을 한 곳에 정의.
 

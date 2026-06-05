@@ -155,6 +155,7 @@
 .board-btn {
   height: 38px;
   padding: 0 18px;
+  white-space: nowrap;
   border: 1.5px solid var(--slate-300);
   border-radius: var(--radius-sm);
   background: var(--white);
@@ -466,6 +467,7 @@
 
 .board-modal__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   margin: 18px -16px -16px;
@@ -1578,4 +1580,20 @@
 
 .bd-reply-form .board-btn--primary {
   white-space: nowrap;
+}
+
+/* ⚠️ 피해유형 체크박스 — 체크박스 + 라벨 한 줄 정렬 */
+/*    (텍스트 input 의 width:100% 스타일을 체크박스가 상속해 줄바꿈되던 것 차단) */
+.bf-damage-types label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+.bf-damage-types input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+  flex-shrink: 0;
 }
