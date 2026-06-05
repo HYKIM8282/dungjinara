@@ -213,6 +213,26 @@
             <label><input type="checkbox" value="미끼매물"> 미끼매물</label>
           </div>
         </div>
+        {# 🔍 늘 구하는 집(always_searching) — 매물 조건 드롭다운 (board.js 토글) #}
+        <div class="board-field" id="bfSearchWrap" hidden>
+          <label>🔍 어떤 집을 찾으세요? <small>(선택 입력)</small></label>
+          <select id="bfSearchHomeType">
+            <option value="">집유형 선택</option>
+            <option value="전세">전세</option>
+            <option value="월세">월세</option>
+            <option value="매매">매매</option>
+          </select>
+          <select id="bfSearchLifestage" style="margin-top:6px;">
+            <option value="">가구형태 선택</option>
+            <option value="1인가구">1인가구</option>
+            <option value="신혼부부">신혼부부</option>
+            <option value="노년">노년</option>
+            <option value="아이있음">아이있음</option>
+            <option value="5인이상">5인이상</option>
+          </select>
+          <input type="text" id="bfSearchRegion" maxlength="30"
+            placeholder="희망지역 (예: 송파구 잠실)" style="margin-top:6px;width:100%;box-sizing:border-box;">
+        </div>
         <div class="board-field">
           <label>닉네임 <small>(비우면 회원 ID로 표시됩니다)</small></label>
           <input type="text" id="bfNickname" maxlength="30" placeholder="익명 닉네임 (선택)">

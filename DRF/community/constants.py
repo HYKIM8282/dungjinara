@@ -112,7 +112,7 @@ REQUIRED_EXTRA_FIELDS = {
 OPTIONAL_EXTRA_FIELDS = {
     "policy_announce":  ["정책명"],
     "praise_broker":    ["중개사명", "좋았던점"],   # 중개사명→related_agent 연결 + 칭찬 포인트(PRAISE_POINT_CHOICES)
-    "always_searching": ["라이프스테이지"],    # 1인가구/신혼/노년/5인이상/아이있음
+    "always_searching": ["집유형", "가구형태", "희망지역"],   # 매물 조건 (HOME_TYPE/LIFESTAGE_CHOICES)
     "owner_normal":     ["문제유형"],          # 집주인 문제 (OWNER_PROBLEM_CHOICES)
     "broker_normal":    ["문제유형"],          # 부동산 문제 (BROKER_PROBLEM_CHOICES)
 }
@@ -163,6 +163,14 @@ BROKER_PROBLEM_CHOICES = [
     "설명 불충분",
     "미끼매물",
 ]
+
+
+# ─────────────────────────────────────────────────────────
+# 4-4) 늘 구하는 집 선택지 (2026-06-05) — always_searching 매물 조건(드롭다운)
+# ─────────────────────────────────────────────────────────
+# 단일 출처: 글쓰기 폼 드롭다운 + serializer 검증. 조건별 매칭(필터)에 사용.
+HOME_TYPE_CHOICES = ["전세", "월세", "매매"]
+LIFESTAGE_CHOICES = ["1인가구", "신혼부부", "노년", "아이있음", "5인이상"]
 
 
 # ─────────────────────────────────────────────────────────

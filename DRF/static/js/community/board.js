@@ -117,6 +117,9 @@
     if (ownerWrap) ownerWrap.hidden = !(sub && sub.value === 'owner_normal');
     const brokerWrap = $('bfBrokerWrap');
     if (brokerWrap) brokerWrap.hidden = !(sub && sub.value === 'broker_normal');
+    // 🔍 늘 구하는 집(always_searching) 매물조건 토글
+    const searchWrap = $('bfSearchWrap');
+    if (searchWrap) searchWrap.hidden = !(sub && sub.value === 'always_searching');
   }
 
   // ─────────────────────────────────────────────────────
@@ -561,6 +564,15 @@
       ).map(c => c.value);
       payload.extra_fields = { '문제유형': problems };
     }
+    // 🔍 늘 구하는 집이면 집유형·가구형태·희망지역을 extra_fields 로 수집
+    if (payload.subcategory === 'always_searching') {
+      payload.extra_fields = {
+        '집유형':   $('bfSearchHomeType').value,
+        '가구형태': $('bfSearchLifestage').value,
+        '희망지역': $('bfSearchRegion').value.trim(),
+      };
+    }
+
     if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; alert('⚠️ 제목을 입력하세요.'); return; }
     if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; alert('⚠️ 내용을 입력하세요.'); return; }
 
