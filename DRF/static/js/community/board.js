@@ -120,6 +120,11 @@
     // 🔍 늘 구하는 집(always_searching) 매물조건 토글
     const searchWrap = $('bfSearchWrap');
     if (searchWrap) searchWrap.hidden = !(sub && sub.value === 'always_searching');
+    // 📍 동네자랑 / 🏠 집보기후기 토글
+    const townWrap = $('bfTownWrap');
+    if (townWrap) townWrap.hidden = !(sub && sub.value === 'town_pros_cons');
+    const viewingWrap = $('bfViewingWrap');
+    if (viewingWrap) viewingWrap.hidden = !(sub && sub.value === 'viewing_review');
   }
 
   // ─────────────────────────────────────────────────────
@@ -570,6 +575,24 @@
         '집유형':   $('bfSearchHomeType').value,
         '가구형태': $('bfSearchLifestage').value,
         '희망지역': $('bfSearchRegion').value.trim(),
+      };
+    }
+    // 📍 동네 자랑·단점이면 동네명·동네특징 수집
+    if (payload.subcategory === 'town_pros_cons') {
+      const feats = Array.from(
+        document.querySelectorAll('#bfTownFeatures input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = { '동네명': $('bfTownName').value.trim(), '동네특징': feats };
+    }
+    // 🏠 집 보러 다닌 후기면 동네·집유형·후기포인트 수집
+    if (payload.subcategory === 'viewing_review') {
+      const pts = Array.from(
+        document.querySelectorAll('#bfViewingPoints input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '동네': $('bfViewingTown').value.trim(),
+        '집유형': $('bfViewingHomeType').value,
+        '후기포인트': pts,
       };
     }
 

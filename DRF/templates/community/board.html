@@ -233,6 +233,38 @@
           <input type="text" id="bfSearchRegion" maxlength="30"
             placeholder="희망지역 (예: 송파구 잠실)" style="margin-top:6px;width:100%;box-sizing:border-box;">
         </div>
+        {# 📍 동네 자랑·단점(town_pros_cons) — board.js 토글 #}
+        <div class="board-field" id="bfTownWrap" hidden>
+          <label>📍 동네명 <small>(예: 송파구 잠실동)</small></label>
+          <input type="text" id="bfTownName" maxlength="30" placeholder="동네 이름" style="width:100%;box-sizing:border-box;">
+          <label style="margin-top:10px;">✨ 동네 특징 <small>(해당되는 것 모두 체크)</small></label>
+          <div class="bf-damage-types" id="bfTownFeatures">
+            <label><input type="checkbox" value="교통 편리"> 교통 편리</label>
+            <label><input type="checkbox" value="조용함"> 조용함</label>
+            <label><input type="checkbox" value="편의시설 많음"> 편의시설 많음</label>
+            <label><input type="checkbox" value="치안 좋음"> 치안 좋음</label>
+            <label><input type="checkbox" value="학군 좋음"> 학군 좋음</label>
+          </div>
+        </div>
+        {# 🏠 집 보러 다닌 후기(viewing_review) — board.js 토글 #}
+        <div class="board-field" id="bfViewingWrap" hidden>
+          <label>🏠 어디 보셨어요? <small>(선택)</small></label>
+          <input type="text" id="bfViewingTown" maxlength="30" placeholder="동네 (예: 송파구 잠실)" style="width:100%;box-sizing:border-box;">
+          <select id="bfViewingHomeType" style="margin-top:6px;">
+            <option value="">집유형 선택</option>
+            <option value="전세">전세</option>
+            <option value="월세">월세</option>
+            <option value="매매">매매</option>
+          </select>
+          <label style="margin-top:10px;">👀 어땠어요? <small>(해당되는 것 모두 체크)</small></label>
+          <div class="bf-damage-types" id="bfViewingPoints">
+            <label><input type="checkbox" value="채광 좋음"> 채광 좋음</label>
+            <label><input type="checkbox" value="구조 좋음"> 구조 좋음</label>
+            <label><input type="checkbox" value="수압 좋음"> 수압 좋음</label>
+            <label><input type="checkbox" value="방음 잘됨"> 방음 잘됨</label>
+            <label><input type="checkbox" value="옵션 많음"> 옵션 많음</label>
+          </div>
+        </div>
         <div class="board-field">
           <label>닉네임 <small>(비우면 회원 ID로 표시됩니다)</small></label>
           <input type="text" id="bfNickname" maxlength="30" placeholder="익명 닉네임 (선택)">

@@ -115,6 +115,8 @@ OPTIONAL_EXTRA_FIELDS = {
     "always_searching": ["집유형", "가구형태", "희망지역"],   # 매물 조건 (HOME_TYPE/LIFESTAGE_CHOICES)
     "owner_normal":     ["문제유형"],          # 집주인 문제 (OWNER_PROBLEM_CHOICES)
     "broker_normal":    ["문제유형"],          # 부동산 문제 (BROKER_PROBLEM_CHOICES)
+    "town_pros_cons":   ["동네명", "동네특징"],               # 동네 자랑·단점 (TOWN_FEATURE_CHOICES)
+    "viewing_review":   ["동네", "집유형", "후기포인트"],     # 집 보러 다닌 후기 (HOME_TYPE/VIEWING_POINT)
 }
 
 
@@ -171,6 +173,13 @@ BROKER_PROBLEM_CHOICES = [
 # 단일 출처: 글쓰기 폼 드롭다운 + serializer 검증. 조건별 매칭(필터)에 사용.
 HOME_TYPE_CHOICES = ["전세", "월세", "매매"]
 LIFESTAGE_CHOICES = ["1인가구", "신혼부부", "노년", "아이있음", "5인이상"]
+
+
+# ─────────────────────────────────────────────────────────
+# 4-5) 동네 특징(town_pros_cons) + 집보기 후기 포인트(viewing_review) (2026-06-05)
+# ─────────────────────────────────────────────────────────
+TOWN_FEATURE_CHOICES  = ["교통 편리", "조용함", "편의시설 많음", "치안 좋음", "학군 좋음"]
+VIEWING_POINT_CHOICES = ["채광 좋음", "구조 좋음", "수압 좋음", "방음 잘됨", "옵션 많음"]
 
 
 # ─────────────────────────────────────────────────────────
