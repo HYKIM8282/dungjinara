@@ -109,6 +109,14 @@
     const sub  = $('bfSubcategory');
     const wrap = $('bfDamageWrap');
     if (wrap) wrap.hidden = !(sub && sub.value === 'damage_share');
+    // 🏆 칭찬 부동산(praise_broker) 칸도 같이 토글
+    const praiseWrap = $('bfPraiseWrap');
+    if (praiseWrap) praiseWrap.hidden = !(sub && sub.value === 'praise_broker');
+    // ❓ 집주인/부동산 이래도(owner_normal/broker_normal) 문제유형 토글
+    const ownerWrap = $('bfOwnerWrap');
+    if (ownerWrap) ownerWrap.hidden = !(sub && sub.value === 'owner_normal');
+    const brokerWrap = $('bfBrokerWrap');
+    if (brokerWrap) brokerWrap.hidden = !(sub && sub.value === 'broker_normal');
   }
 
   // ─────────────────────────────────────────────────────
@@ -535,8 +543,26 @@
         '발생시기': $('bfDamageWhen').value.trim(),
       };
     }
-    if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
-    if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; return; }
+    // 🏆 칭찬 부동산(praise_broker)이면 중개사명·좋았던점을 extra_fields 로 수집
+    if (payload.subcategory === 'praise_broker') {
+      const points = Array.from(
+        document.querySelectorAll('#bfPraisePoints input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '중개사명': $('bfPraiseAgent').value.trim(),
+        '좋았던점': points,
+      };
+    }
+    // ❓ 집주인/부동산 이래도면 문제유형(체크박스)을 extra_fields 로 수집
+    if (payload.subcategory === 'owner_normal' || payload.subcategory === 'broker_normal') {
+      const typesSel = payload.subcategory === 'owner_normal' ? '#bfOwnerTypes' : '#bfBrokerTypes';
+      const problems = Array.from(
+        document.querySelectorAll(typesSel + ' input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = { '문제유형': problems };
+    }
+    if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; alert('⚠️ 제목을 입력하세요.'); return; }
+    if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; alert('⚠️ 내용을 입력하세요.'); return; }
 
     let url, method;
     if (state.mode === 'edit' && state.editId) {
@@ -557,6 +583,8 @@
     if (!ok || !data || !data.success) {
       const msg = (data && data.error && data.error.message) || '저장 실패';
       $('bfFeedback').textContent = msg;
+      // 🔔 저장 실패 사유를 팝업으로도 — 작은 피드백 텍스트는 놓치기 쉬워서 (가독성)
+      alert('⚠️ 등록에 실패했어요\n\n' + msg);
       return;
     }
 

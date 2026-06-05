@@ -177,6 +177,42 @@
           <label style="margin-top:10px;">📅 발생시기</label>
           <input type="text" id="bfDamageWhen" maxlength="20" placeholder="예: 2025년 봄">
         </div>
+        {# 🏆 칭찬 부동산 — 서브=praise_broker 일 때만 board.js 가 보여줌(hidden 토글) #}
+        {#    좋았던점 선택지는 community/constants.py PRAISE_POINT_CHOICES 와 동기화 유지 #}
+        <div class="board-field" id="bfPraiseWrap" hidden>
+          <label>🏢 중개사명 <small>(입력하면 그 중개사 신뢰 리본에 반영돼요)</small></label>
+          <input type="text" id="bfPraiseAgent" maxlength="50" placeholder="예: 오너부동산중개">
+          <label style="margin-top:10px;">👍 좋았던점 <small>(해당되는 것 모두 체크)</small></label>
+          <div class="bf-damage-types" id="bfPraisePoints">
+            <label><input type="checkbox" value="친절해요"> 친절해요</label>
+            <label><input type="checkbox" value="꼼꼼해요"> 꼼꼼해요</label>
+            <label><input type="checkbox" value="시세 정직"> 시세 정직</label>
+            <label><input type="checkbox" value="사후관리 좋음"> 사후관리 좋음</label>
+            <label><input type="checkbox" value="응답 빠름"> 응답 빠름</label>
+          </div>
+        </div>
+        {# ❓ 집주인 이래도(owner_normal) — 문제유형 체크 (board.js 토글) #}
+        <div class="board-field" id="bfOwnerWrap" hidden>
+          <label>🏠 집주인의 어떤 점이 문제였나요? <small>(해당되는 것 모두 체크)</small></label>
+          <div class="bf-damage-types" id="bfOwnerTypes">
+            <label><input type="checkbox" value="시설수리 미흡"> 시설수리 미흡</label>
+            <label><input type="checkbox" value="하자 방치"> 하자 방치</label>
+            <label><input type="checkbox" value="관리비 과다·불투명"> 관리비 과다·불투명</label>
+            <label><input type="checkbox" value="보증금 분쟁"> 보증금 분쟁</label>
+            <label><input type="checkbox" value="일방적 계약변경"> 일방적 계약변경</label>
+          </div>
+        </div>
+        {# ❓ 부동산 이래도(broker_normal) — 문제유형 체크 (board.js 토글) #}
+        <div class="board-field" id="bfBrokerWrap" hidden>
+          <label>🏢 부동산의 어떤 점이 문제였나요? <small>(해당되는 것 모두 체크)</small></label>
+          <div class="bf-damage-types" id="bfBrokerTypes">
+            <label><input type="checkbox" value="과장·허위 광고"> 과장·허위 광고</label>
+            <label><input type="checkbox" value="이중계약"> 이중계약</label>
+            <label><input type="checkbox" value="수수료 과다"> 수수료 과다</label>
+            <label><input type="checkbox" value="설명 불충분"> 설명 불충분</label>
+            <label><input type="checkbox" value="미끼매물"> 미끼매물</label>
+          </div>
+        </div>
         <div class="board-field">
           <label>닉네임 <small>(비우면 회원 ID로 표시됩니다)</small></label>
           <input type="text" id="bfNickname" maxlength="30" placeholder="익명 닉네임 (선택)">

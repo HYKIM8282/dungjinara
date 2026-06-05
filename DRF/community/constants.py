@@ -111,8 +111,10 @@ REQUIRED_EXTRA_FIELDS = {
 
 OPTIONAL_EXTRA_FIELDS = {
     "policy_announce":  ["정책명"],
-    "praise_broker":    ["중개사명"],          # brokers 연동 단서
+    "praise_broker":    ["중개사명", "좋았던점"],   # 중개사명→related_agent 연결 + 칭찬 포인트(PRAISE_POINT_CHOICES)
     "always_searching": ["라이프스테이지"],    # 1인가구/신혼/노년/5인이상/아이있음
+    "owner_normal":     ["문제유형"],          # 집주인 문제 (OWNER_PROBLEM_CHOICES)
+    "broker_normal":    ["문제유형"],          # 부동산 문제 (BROKER_PROBLEM_CHOICES)
 }
 
 
@@ -126,6 +128,40 @@ DAMAGE_TYPE_CHOICES = [
     "보증금미반환",
     "지주택조합비",
     "허위매물",
+]
+
+
+# ─────────────────────────────────────────────────────────
+# 4-2) 칭찬 포인트 선택지 (2026-06-05) — praise_broker extra_fields['좋았던점'] 허용 값
+# ─────────────────────────────────────────────────────────
+# 단일 출처: 칭찬 부동산 폼 체크박스 + serializer 검증. 중개사 연결(related_agent)과 함께 리본 신호.
+PRAISE_POINT_CHOICES = [
+    "친절해요",
+    "꼼꼼해요",
+    "시세 정직",
+    "사후관리 좋음",
+    "응답 빠름",
+]
+
+
+# ─────────────────────────────────────────────────────────
+# 4-3) 문제유형 선택지 (2026-06-05) — '이게 정상인가요?' 탭 구조화 입력
+# ─────────────────────────────────────────────────────────
+# 단일 출처: 글쓰기 폼 체크박스 + serializer 검증. 유형별 모아보기(필터)에 사용.
+# owner_normal(집주인) / broker_normal(부동산) extra_fields['문제유형'] 허용 값.
+OWNER_PROBLEM_CHOICES = [
+    "시설수리 미흡",
+    "하자 방치",
+    "관리비 과다·불투명",
+    "보증금 분쟁",
+    "일방적 계약변경",
+]
+BROKER_PROBLEM_CHOICES = [
+    "과장·허위 광고",
+    "이중계약",
+    "수수료 과다",
+    "설명 불충분",
+    "미끼매물",
 ]
 
 
