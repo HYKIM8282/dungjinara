@@ -188,6 +188,23 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
     """
     from interactions.models import AgentRibbon
 
+    # ───── 게이트 (1단계): 공공데이터 '사실'로 먼저 거른다 (2026-06-05) ─────
+    # 단순 가중합은 "징계 1건 vs 영업 30년"이 상쇄돼 위험 → 사실로 먼저 컷.
+    # MVP: 공제(보증)가 '만료'된 중개사는 점수와 무관하게 리본 박탈.
+    #      (영업상태·자격 게이트는 다음 단계 — sttus_se_code / EBBrokerInfo 조인)
+    coverage = agent.coverage_alert
+    if coverage and coverage.get("status") == "expired":
+        ribbon, _ = AgentRibbon.objects.update_or_create(
+            agent=agent,
+            defaults={
+                "level":        AgentRibbon.LEVEL_NONE,   # 리본 없음
+                "score":        0.0,
+                "penalty":      0.0,
+                "review_count": 0,
+            },
+        )
+        return ribbon
+
     # 0~100 점수 리스트 — None 인 신호는 평균에서 자동 제외 (가중치 재분배 효과)
     parts: list[float] = []
 

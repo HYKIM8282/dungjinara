@@ -3,12 +3,14 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
 from django.http import JsonResponse
 from rest_framework import viewsets, permissions
+from rest_framework.decorators import action
 from rest_framework.response import Response
+from django.utils import timezone
 
 from brokers.models import RealEstateAgent
-from .models import Image, Review
+from .models import Image, Review, Question
 from .forms import ReviewForm
-from .serializers import ImageSerializer, ReviewSerializer
+from .serializers import ImageSerializer, ReviewSerializer, QuestionSerializer
 
 
 # ────────────────────────────────────────────────
@@ -34,6 +36,39 @@ class ReviewViewSet(viewsets.ModelViewSet):
         )
         # ✅ 작성자, 중개업소 자동 저장
         serializer.save(author=self.request.user, agent=agent)
+
+
+class QuestionViewSet(viewsets.ModelViewSet):
+    """❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+    - 목록: GET  /interactions/api/questions/?agent=<id>
+    - 질문: POST /interactions/api/questions/   {agent, content}
+    - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+    """
+
+    serializer_class   = QuestionSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        qs = Question.objects.all()
+        agent_id = self.request.query_params.get('agent')
+        if agent_id:
+            qs = qs.filter(agent_id=agent_id)
+        return qs
+
+    def perform_create(self, serializer):
+        # ✅ 질문자(author) 자동 저장 — agent 는 body 로 받음
+        serializer.save(author=self.request.user)
+
+    @action(detail=True, methods=['post'],
+            permission_classes=[permissions.IsAuthenticated])
+    def answer(self, request, pk=None):
+        """중개사(대표) 답변 — 답변 본문을 채우고 답변일을 기록."""
+        question = self.get_object()
+        question.answer      = (request.data.get('answer') or '').strip()
+        question.answered_at = timezone.now()
+        question.save(update_fields=['answer', 'answered_at', 'updated_at'])
+        return Response(self.get_serializer(question).data)
 
 
 # ────────────────────────────────────────────────
