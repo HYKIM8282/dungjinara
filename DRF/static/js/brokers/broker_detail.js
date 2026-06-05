@@ -381,7 +381,7 @@ document.querySelectorAll(".btn-review-delete").forEach(function (btn) {
 
   function load() {
     apiClient.get("/interactions/api/questions/?agent=" + agentId)
-      .then(function (r) { render(r.data); })
+      .then(function (r) { render(r.data.results || r.data); })  // DRF 페이지네이션 대응
       .catch(function () { listEl.innerHTML = '<p style="color:#c62828;">질문을 불러오지 못했어요.</p>'; });
   }
 

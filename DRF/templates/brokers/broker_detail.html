@@ -195,11 +195,11 @@
       ❓ 중개사에게 질문하기 <span class="count-chip" id="qnaCountChip">0건</span>
     </div>
     {% if user.is_authenticated %}
-    <div style="display:flex;gap:8px;margin:8px 0;">
+    <div style="margin:8px 0;">
       <textarea id="qnaInput" rows="2" maxlength="500"
         placeholder="중개사에게 궁금한 점을 물어보세요 (예: 이 매물 아직 거래 가능한가요?)"
-        style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px;resize:vertical;"></textarea>
-      <button type="button" id="qnaSubmit" class="btn-write-review" style="white-space:nowrap;">질문 등록</button>
+        style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;resize:vertical;box-sizing:border-box;"></textarea>
+      <button type="button" id="qnaSubmit" class="btn-write-review" style="margin-top:6px;">질문 등록</button>
     </div>
     {% else %}
     <a href="{% url 'login' %}?next={{ request.path }}" class="btn-write-review disabled">🔒 로그인 후 질문 가능</a>
