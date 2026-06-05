@@ -215,7 +215,21 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
     #   👥 소통 50 (AI는 글쓰기만): 글쓰기 20 / 질문 10 / 공감 10 / 좋아요 6 / 북마크 4
     public_score                  = _calc_public_score(agent)
     community_score, review_count = _calc_community_score(agent)
+
+   
+    # ── B-b1: 보증 만료 임박(warning) 감점 (2026-06-05) ──
+    # coverage 는 위 게이트(197줄)에서 이미 꺼내둔 값 재활용 (DRY — 재쿼리 X)
+    from interactions.constants import COVERAGE_WARNING_PENALTY,  PUBLIC_ONLY_CAP
+    penalty = 0.0
+    if coverage and coverage.get("status") == "warning":
+        penalty = COVERAGE_WARNING_PENALTY
+        public_score = max(0.0, public_score - penalty)
+        
     final = max(0.0, min(100.0, public_score + community_score))
+
+    # ── E+: 활동0 → 공공만으론 리본 못 받게 (미래 대비 보험, 2026-06-05) ──
+    if community_score <= 0.0:
+        final = min(final, PUBLIC_ONLY_CAP)
 
     # 점수 → 등급 (사용자 사양 — interactions/models.py AgentRibbon docstring 참조)
     if final >= 91:
@@ -233,7 +247,7 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
         defaults={
             'level':        level,
             'score':        round(final, 1),
-            'penalty':      0.0,
+            'penalty':      round(penalty, 1),
             'review_count': review_count,
         },
     )
@@ -247,14 +261,28 @@ def _calc_public_score(agent) -> float:
     """🏢 공공 50점 (사실 — AI 없음): 보증 + 자격경력 + Q&A답변율 + 커뮤답변.
 
     - 보증 15: 게이트 통과 = 보증 유효 → 15점 고정
-    - 자격경력 0: crqfc_acqdt(EBBrokerInfo) 조인 미구현 → 임시 0 (발표 후 구현)
+    - 자격경력 15: 사무소 '대표'의 자격취득일(crqfc_acqdt) 기준, 10년=만점 (2026-06-05 구현)
     - Q&A 답변율 10: (답변한 질문 / 전체 질문) × 10
     - 커뮤답변 0: 데이터 미정 → 임시 0
     """
+    from django.utils import timezone
     from interactions.models import Question
+    from brokers.models import EBBrokerInfo
 
     bojeung = 15.0           # 게이트 통과 = 보증 유효
-    jagyeok = 0.0            # 임시 (자격경력 조인 미구현)
+
+    # 자격경력 15점 — 사무소 '대표'의 자격취득일(crqfc_acqdt) 기준 (10년=만점)
+    jagyeok = 0.0
+    rep = (
+        EBBrokerInfo.objects
+        .filter(jurirno=agent.jurirno, ofcps_se_code_nm='대표',
+                crqfc_acqdt__isnull=False)
+        .order_by('crqfc_acqdt')          # 가장 오래된 = 경력이 긴 대표 1명
+        .first()
+    )
+    if rep:
+        years = max(0.0, (timezone.localdate() - rep.crqfc_acqdt).days / 365.25)
+        jagyeok = min(15.0, years / 10.0 * 15.0)
 
     q_total    = Question.objects.filter(agent=agent).count()
     q_answered = Question.objects.filter(agent=agent).exclude(answer='').count()
@@ -269,6 +297,7 @@ def _calc_community_score(agent):
 
     Returns: (소통점수 0~50, 관련 글 수)  — 관련 글 수는 AgentRibbon.review_count 로 저장.
     """
+    
     from interactions.models import Question
     from community.models import Post, PostLike, PostBookmark, PostMeToo
 
