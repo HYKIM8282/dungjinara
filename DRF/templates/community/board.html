@@ -163,6 +163,20 @@
             <option value="contract_moving_story">계약 ~ 이사 경험담</option>
           </select>
         </div>
+        {# ⚠️ 피해유형 — 서브=피해사례공유(damage_share) 일 때만 board.js 가 보여줌(hidden 토글) #}
+        {#    선택지는 community/constants.py DAMAGE_TYPE_CHOICES 와 동기화 유지 #}
+        <div class="board-field" id="bfDamageWrap" hidden>
+          <label>⚠️ 피해유형 <small>(해당되는 것 모두 체크)</small></label>
+          <div class="bf-damage-types" id="bfDamageTypes">
+            <label><input type="checkbox" value="깡통전세"> 깡통전세</label>
+            <label><input type="checkbox" value="이중계약"> 이중계약</label>
+            <label><input type="checkbox" value="보증금미반환"> 보증금미반환</label>
+            <label><input type="checkbox" value="지주택조합비"> 지주택조합비</label>
+            <label><input type="checkbox" value="허위매물"> 허위매물</label>
+          </div>
+          <label style="margin-top:10px;">📅 발생시기</label>
+          <input type="text" id="bfDamageWhen" maxlength="20" placeholder="예: 2025년 봄">
+        </div>
         <div class="board-field">
           <label>닉네임 <small>(비우면 회원 ID로 표시됩니다)</small></label>
           <input type="text" id="bfNickname" maxlength="30" placeholder="익명 닉네임 (선택)">

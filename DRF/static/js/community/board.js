@@ -101,6 +101,14 @@
       if (selectedValue && selectedValue === value) opt.selected = true;
       select.appendChild(opt);
     });
+    toggleDamageFields();   // 서브 옵션 갱신 후 피해유형 칸 표시 여부 재평가
+  }
+
+  // ⚠️ 피해유형 칸(bfDamageWrap)은 서브=피해사례공유(damage_share)일 때만 노출
+  function toggleDamageFields() {
+    const sub  = $('bfSubcategory');
+    const wrap = $('bfDamageWrap');
+    if (wrap) wrap.hidden = !(sub && sub.value === 'damage_share');
   }
 
   // ─────────────────────────────────────────────────────
@@ -500,6 +508,9 @@
     openModal({ mode: 'create' });
   });
 
+  // 서브 드롭다운 직접 변경 시에도 피해유형 칸 토글 (같은 탭 안에서 서브만 바꿀 때)
+  $('bfSubcategory').addEventListener('change', toggleDamageFields);
+
   // ─────────────────────────────────────────────────────
   // 등록 / 수정 제출
   // ─────────────────────────────────────────────────────
@@ -514,6 +525,16 @@
       // 🏢 선택한 부동산 ID (없으면 null — backend 에서 nullable FK 로 처리)
       related_agent_id: state.selectedAgentId,
     };
+    // ⚠️ 피해사례공유(damage_share)면 피해유형(체크박스)·발생시기를 extra_fields 로 수집
+    if (payload.subcategory === 'damage_share') {
+      const types = Array.from(
+        document.querySelectorAll('#bfDamageTypes input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '피해유형': types,
+        '발생시기': $('bfDamageWhen').value.trim(),
+      };
+    }
     if (!payload.title) { $('bfFeedback').textContent = '제목을 입력하세요.'; return; }
     if (!payload.content) { $('bfFeedback').textContent = '내용을 입력하세요.'; return; }
 
