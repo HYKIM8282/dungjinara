@@ -277,6 +277,10 @@
             {% if agent.ribbon_cache and agent.ribbon_cache.svg_url %}
             <img class="al-ribbon" src="{{ agent.ribbon_cache.svg_url }}" alt="중개사 신뢰 등급"
               title="AI 종합 점수 {{ agent.ribbon_cache.score }}점 (댓글·커뮤니티 글·인기도 합산) / 분석 댓글 {{ agent.ribbon_cache.review_count }}건">
+            {% else %}
+            {# 평가 전(신호 0): 🧵 실타래 — 신뢰가 쌓이면 리본으로 묶임 (목록 전용, 지도엔 표시 안 함) #}
+            <span class="al-ribbon-thread"
+              title="아직 평가 전이에요 — 신뢰가 쌓이면 리본으로 묶여요 🎀">🧵</span>
             {% endif %}
           </td>
           <td class="al-td al-td--num">{{ forloop.counter }}</td>

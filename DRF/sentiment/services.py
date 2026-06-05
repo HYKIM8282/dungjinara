@@ -190,10 +190,14 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
 
     # ───── 게이트 (1단계): 공공데이터 '사실'로 먼저 거른다 (2026-06-05) ─────
     # 단순 가중합은 "징계 1건 vs 영업 30년"이 상쇄돼 위험 → 사실로 먼저 컷.
-    # MVP: 공제(보증)가 '만료'된 중개사는 점수와 무관하게 리본 박탈.
-    #      (영업상태·자격 게이트는 다음 단계 — sttus_se_code / EBBrokerInfo 조인)
+    # 아래 중 하나라도 fail이면 점수와 무관하게 리본 박탈(LEVEL_NONE):
+    #   ① 공제(보증) 만료        — coverage_alert
+    #   ② 영업중 아님(폐업·휴업)  — sttus_se_code != "1" ("1"=영업중, brokers/views 기준)
+    #   (자격 게이트는 다음 단계 — EBBrokerInfo jurirno 조인)
     coverage = agent.coverage_alert
-    if coverage and coverage.get("status") == "expired":
+    bojeung_expired = bool(coverage and coverage.get("status") == "expired")
+    not_operating   = (agent.sttus_se_code != "1")   # "1"=영업중 외 전부 컷
+    if bojeung_expired or not_operating:
         ribbon, _ = AgentRibbon.objects.update_or_create(
             agent=agent,
             defaults={
