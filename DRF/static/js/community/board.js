@@ -125,6 +125,15 @@
     if (townWrap) townWrap.hidden = !(sub && sub.value === 'town_pros_cons');
     const viewingWrap = $('bfViewingWrap');
     if (viewingWrap) viewingWrap.hidden = !(sub && sub.value === 'viewing_review');
+    // 📋 계약 전 검토 요청(contract_review) 토글
+    const contractWrap = $('bfContractWrap');
+    if (contractWrap) contractWrap.hidden = !(sub && sub.value === 'contract_review');
+    // 📢 정책 발표·해석(policy_announce) 토글
+    const policyWrap = $('bfPolicyWrap');
+    if (policyWrap) policyWrap.hidden = !(sub && sub.value === 'policy_announce');
+    // 🏗️ 재건축·재개발 소통방(redev_channel) 토글
+    const redevWrap = $('bfRedevWrap');
+    if (redevWrap) redevWrap.hidden = !(sub && sub.value === 'redev_channel');
   }
 
   // ─────────────────────────────────────────────────────
@@ -593,6 +602,27 @@
         '동네': $('bfViewingTown').value.trim(),
         '집유형': $('bfViewingHomeType').value,
         '후기포인트': pts,
+      };
+    }
+    // 📋 계약 전 검토 요청이면 계약유형·체크포인트 수집 (필수 — serializer가 빈 값 차단)
+    if (payload.subcategory === 'contract_review') {
+      const points = Array.from(
+        document.querySelectorAll('#bfContractPoints input:checked')
+      ).map(c => c.value);
+      payload.extra_fields = {
+        '계약유형':   $('bfContractType').value,
+        '체크포인트': points,
+      };
+    }
+    // 📢 정책 발표·해석이면 정책명 수집
+    if (payload.subcategory === 'policy_announce') {
+      payload.extra_fields = { '정책명': $('bfPolicyName').value.trim() };
+    }
+    // 🏗️ 재건축·재개발 소통방이면 구역명·진행상황 수집
+    if (payload.subcategory === 'redev_channel') {
+      payload.extra_fields = {
+        '구역명':   $('bfRedevZone').value.trim(),
+        '진행상황': $('bfRedevStage').value,
       };
     }
 

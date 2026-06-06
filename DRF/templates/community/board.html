@@ -265,6 +265,51 @@
             <label><input type="checkbox" value="옵션 많음"> 옵션 많음</label>
           </div>
         </div>
+        {# 📋 계약 전 검토 요청(contract_review) — 계약유형+체크포인트 (필수! board.js 토글) #}
+        {#    REQUIRED_EXTRA_FIELDS: 계약유형·체크포인트 둘 다 채워야 저장됨(serializer 검증) #}
+        {#    기획: "계약 전 10분 체크리스트" — 등기부·근저당·보증보험 같이 봐주기(안전장치) #}
+        <div class="board-field" id="bfContractWrap" hidden>
+          <label>📑 계약 유형 <small>(필수 — 하나 선택)</small></label>
+          <select id="bfContractType">
+            <option value="">계약유형 선택</option>
+            <option value="전세">전세</option>
+            <option value="월세">월세</option>
+            <option value="매매">매매</option>
+          </select>
+          <label style="margin-top:10px;">✅ 같이 봐줬으면 하는 부분 <small>(하나 이상 체크)</small></label>
+          <div class="bf-damage-types" id="bfContractPoints">
+            <label><input type="checkbox" value="등기부등본"> 등기부등본 확인</label>
+            <label><input type="checkbox" value="근저당"> 근저당 확인</label>
+            <label><input type="checkbox" value="보증금 보증보험"> 보증금 보증보험</label>
+            <label><input type="checkbox" value="전입신고"> 전입신고 가능</label>
+            <label><input type="checkbox" value="특약사항"> 특약사항</label>
+          </div>
+        </div>
+        {# 📢 정책 발표·해석(policy_announce) — 정책명 (선택, board.js 토글) #}
+        {#    기획: "나라소식" — 정부 부동산 정책을 쉽게(정보마당) #}
+        <div class="board-field" id="bfPolicyWrap" hidden>
+          <label>📢 어떤 정책 이야기인가요? <small>(선택)</small></label>
+          <input type="text" id="bfPolicyName" maxlength="40"
+            placeholder="예: 2026 신생아 특례대출, 전세사기 특별법 개정"
+            style="width:100%;box-sizing:border-box;">
+        </div>
+        {# 🏗️ 재건축·재개발 소통방(redev_channel) — 구역명+진행상황 (선택, board.js 토글) #}
+        {#    기획: "단지·구역별 채널" — 조합 진행상황 소통 #}
+        <div class="board-field" id="bfRedevWrap" hidden>
+          <label>🏗️ 구역·단지명 <small>(선택)</small></label>
+          <input type="text" id="bfRedevZone" maxlength="40"
+            placeholder="예: 잠실주공5단지, 가락삼익맨숀"
+            style="width:100%;box-sizing:border-box;">
+          <label style="margin-top:10px;">📈 진행 상황 <small>(선택)</small></label>
+          <select id="bfRedevStage">
+            <option value="">단계 선택</option>
+            <option value="조합설립인가">조합설립인가</option>
+            <option value="사업시행인가">사업시행인가</option>
+            <option value="관리처분인가">관리처분인가</option>
+            <option value="이주·철거">이주·철거</option>
+            <option value="착공·분양">착공·분양</option>
+          </select>
+        </div>
         <div class="board-field">
           <label>닉네임 <small>(비우면 회원 ID로 표시됩니다)</small></label>
           <input type="text" id="bfNickname" maxlength="30" placeholder="익명 닉네임 (선택)">
