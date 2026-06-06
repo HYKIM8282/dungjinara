@@ -26,16 +26,17 @@
 # 파일명 prefix(level1/2/3)은 "색 진하기 순서(연→진)"라 등급(낮은→높은)과 동일.
 #
 # 글용 임계값 의미: sentiment score(0~1, positive 기준)가 이 값 "이상"이면 해당 단계.
-#   예) score=0.85 → top  (0.7 이상)
-#       score=0.50 → gem  (0.4 이상, 0.7 미만)
-#       score=0.10 → rich (0.0 이상, 0.4 미만)
+#   예) score=0.95 → top      (0.9 이상)
+#       score=0.80 → gem      (0.7 이상, 0.9 미만)
+#       score=0.60 → rich     (0.5 이상, 0.7 미만)
+#       score=0.30 → 리본 없음 (0.5 미만 — 약한 점수엔 안 달아 리본 가치 보존)
 # 주의: negative 극성 카테고리(피해사례 등)는 score 의 절댓값으로 동일 매핑 적용.
 #       극성 판단은 community/constants.py SUB_POLARITY 에서.
 RIBBON_LEVELS = [
     # (코드키, 한글이름,   SVG파일명,           글용 임계값[이상이면 이 단계])
-    ("top",  "으뜸 리본", "level3_top.svg",  0.7),
-    ("gem",  "보석 리본", "level2_gem.svg",  0.4),
-    ("rich", "알찬 리본", "level1_rich.svg", 0.0),
+    ("top",  "으뜸 리본", "level3_top.svg",  0.9),
+    ("gem",  "보석 리본", "level2_gem.svg",  0.7),
+    ("rich", "알찬 리본", "level1_rich.svg", 0.5),
 ]
 
 

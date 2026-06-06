@@ -38,9 +38,10 @@ def _score_to_ribbon_level(score: float) -> str | None:
 
     score ≤ 0 → None  (리본 부여 안 함)
     score > 0 → RIBBON_LEVELS 임계값으로 매핑:
-        score ≥ 0.7  → top  (최상위)
-        score ≥ 0.4  → gem  (중간)
-        score >  0.0 → rich (최하위)
+        score ≥ 0.9  → top  (최상위)
+        score ≥ 0.7  → gem  (중간)
+        score ≥ 0.5  → rich (최하위)
+        score < 0.5  → None (리본 의미 보존 — 약한 점수엔 안 달기)
     """
     from interactions.constants import RIBBON_LEVELS
 
@@ -51,9 +52,9 @@ def _score_to_ribbon_level(score: float) -> str | None:
     for key, _label, _svg, threshold in RIBBON_LEVELS:
         if score >= threshold:
             return key
-    # 도달 불가 — rich 임계값이 0.0 이라 모든 양수 score 가 통과.
-    # 안전망: rich.
-    return "rich"
+    # rich 임계값(0.5) 도 못 넘는 약한 양수 score → 리본 없음.
+    # (리본을 최소한으로만 부여 — 0 근처 글엔 안 달아 리본 가치 보존)
+    return None
 
 
 def _maybe_update_related_agent_ribbon(post):
