@@ -31,8 +31,9 @@ Thumbs.db
 *.h5
 data/raw/
 
-# Claude Code 설정
-.claude/
+# Claude Code 설정 — skills 만 추적(백업·멀티머신 동기화), 로컬 설정(settings*.json)은 무시 (2026-06-06)
+.claude/*
+!.claude/skills/
 
 # 옵시디언 vault (심볼릭 링크 또는 디렉토리)
 docs-vault
