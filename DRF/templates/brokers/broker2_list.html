@@ -5,7 +5,7 @@
 
 {% block extra_css %}
   <link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/brokers/broker2_list.css' %}">
+  <link rel="stylesheet" href="{% static 'css/brokers/broker2_list.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
@@ -28,11 +28,53 @@
     <form method="get">
       <div class="row g-3 align-items-end">
 
-        <div class="col-md-3">
-          <label class="form-label">시군구코드</label>
-          <input type="text" name="ld_code" class="form-control"
-                 placeholder="예: 11110" value="{{ request.GET.ld_code }}">
+                <div class="col-md-3">
+          <label class="form-label">시군구</label>
+          {# 선택한 구의 코드(예: 11710)를 hidden input 으로 제출 → 백엔드 ld_code 필터 그대로 사용 #}
+          <input type="hidden" name="ld_code" id="b2_ld_code" value="{{ request.GET.ld_code }}">
+          <div class="b2-dropdown-wrap">
+            <button class="b2-dropdown-btn" type="button" id="b2DistrictBtn"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+              <span id="b2DistrictLabel">구 선택</span>
+              <svg class="b2-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <ul class="dropdown-menu b2-dropdown-menu" aria-labelledby="b2DistrictBtn">
+              <li><a class="b2-dropdown-item" href="#" data-code="">전체 구</a></li>
+              <li><div class="b2-dropdown-divider"></div></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11110">종로구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11140">중구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11170">용산구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11200">성동구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11215">광진구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11230">동대문구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11260">중랑구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11290">성북구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11305">강북구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11320">도봉구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11350">노원구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11380">은평구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11410">서대문구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11440">마포구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11470">양천구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11500">강서구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11530">구로구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11545">금천구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11560">영등포구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11590">동작구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11620">관악구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11650">서초구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11680">강남구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11710">송파구</a></li>
+              <li><a class="b2-dropdown-item" href="#" data-code="11740">강동구</a></li>
+            </ul>
+          </div>
         </div>
+
 
         <div class="col-md-3">
           <label class="form-label">상호명</label>

@@ -12,19 +12,24 @@
   position: relative;
   overflow: hidden;
 }
+
 .b2-hero::before {
   content: "";
   position: absolute;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
   background: linear-gradient(90deg, transparent 0%, var(--gold) 30%, var(--gold) 70%, transparent 100%);
 }
+
 .b2-hero__inner {
   max-width: 1200px;
   margin: 0 auto;
   position: relative;
   z-index: 1;
 }
+
 .b2-hero__tag {
   display: inline-block;
   font-size: 12px;
@@ -33,6 +38,7 @@
   letter-spacing: .25em;
   margin-bottom: 14px;
 }
+
 .b2-hero__title {
   font-family: "Nanum Myeongjo", Georgia, serif;
   font-size: clamp(28px, 3.6vw, 42px);
@@ -41,10 +47,12 @@
   margin: 0 0 10px;
   letter-spacing: -.02em;
 }
+
 .b2-hero__title em {
   color: var(--gold);
   font-style: italic;
 }
+
 .b2-hero__desc {
   font-size: 15px;
   color: rgba(245, 239, 230, .75);
@@ -62,6 +70,7 @@
   margin-bottom: 24px;
   box-shadow: 0 4px 18px rgba(67, 53, 43, .08);
 }
+
 .b2-search-card .form-label {
   font-family: "Nanum Myeongjo", serif;
   font-weight: 700;
@@ -69,6 +78,7 @@
   font-size: 13.5px;
   letter-spacing: -.3px;
 }
+
 .b2-search-card .form-control {
   border: 1.5px solid #DCD6CB;
   border-radius: 4px;
@@ -78,6 +88,7 @@
   padding: 9px 12px;
   transition: border-color .25s ease;
 }
+
 .b2-search-card .form-control:focus {
   border-color: var(--gold);
   box-shadow: 0 0 0 3px rgba(232, 137, 107, .15);
@@ -98,22 +109,26 @@
   text-decoration: none;
   letter-spacing: -.2px;
 }
+
 .b2-btn--primary {
   background: var(--navy-900);
   color: var(--gold);
   border-color: var(--navy-900);
 }
+
 .b2-btn--primary:hover {
   background: var(--gold);
   color: var(--navy-900);
   border-color: var(--gold);
   transform: translateY(-1px);
 }
+
 .b2-btn--ghost {
   background: transparent;
   color: var(--navy-900);
   border-color: var(--navy-900);
 }
+
 .b2-btn--ghost:hover {
   background: var(--navy-900);
   color: var(--gold);
@@ -130,13 +145,19 @@
   border-left: 3px solid var(--gold);
   border-radius: 0 4px 4px 0;
 }
+
 .b2-meta__count {
   font-family: "Nanum Myeongjo", serif;
   font-size: 15px;
   font-weight: 700;
   color: var(--navy-900);
 }
-.b2-meta__count strong { color: var(--gold-deep); font-size: 17px; }
+
+.b2-meta__count strong {
+  color: var(--gold-deep);
+  font-size: 17px;
+}
+
 .b2-meta__page {
   font-size: 13px;
   color: #595959;
@@ -151,14 +172,17 @@
   overflow: hidden;
   box-shadow: 0 4px 18px rgba(67, 53, 43, .08);
 }
+
 .b2-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
+
 .b2-table thead {
   background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
 }
+
 .b2-table thead th {
   font-family: "Nanum Myeongjo", serif;
   font-weight: 700;
@@ -170,26 +194,32 @@
   border-bottom: 2px solid var(--gold);
   white-space: nowrap;
 }
+
 .b2-table tbody tr {
   border-bottom: 1px solid #ECE5D6;
   transition: background .2s ease;
-  cursor: pointer;   /* 행 클릭 → 상세 이동 (broker2_list.js) */
+  cursor: pointer;
+  /* 행 클릭 → 상세 이동 (broker2_list.js) */
 }
+
 .b2-table tbody tr:hover {
   background: rgba(232, 137, 107, .06);
 }
+
 .b2-table tbody td {
   padding: 14px 12px;
   color: #2C2C2C;
   text-align: center;
   vertical-align: middle;
 }
+
 .b2-table tbody td.b2-name {
   text-align: left;
   font-weight: 700;
   color: var(--navy-900);
   font-family: "Nanum Myeongjo", serif;
 }
+
 .b2-table tbody td.b2-empty {
   padding: 60px 20px;
   color: #999999;
@@ -204,6 +234,7 @@
   gap: 6px;
   margin: 28px 0 16px;
 }
+
 .b2-page-btn {
   display: inline-flex;
   align-items: center;
@@ -221,11 +252,13 @@
   text-decoration: none;
   transition: all .25s ease;
 }
+
 .b2-page-btn:hover {
   background: var(--navy-900);
   color: var(--gold);
   border-color: var(--navy-900);
 }
+
 .b2-page-btn.is-active {
   background: var(--gold);
   color: var(--navy-900);
@@ -233,7 +266,92 @@
 }
 
 @media (max-width: 720px) {
-  .b2-hero { padding: 40px 20px 32px; }
-  .b2-table-wrap { overflow-x: auto; }
-  .b2-table { min-width: 720px; }
+  .b2-hero {
+    padding: 40px 20px 32px;
+  }
+
+  .b2-table-wrap {
+    overflow-x: auto;
+  }
+
+  .b2-table {
+    min-width: 720px;
+  }
+}
+
+
+/* ── 시군구 드롭다운 ─────────────────────── */
+.b2-dropdown-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.b2-dropdown-wrap .b2-dropdown-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #DCD6CB;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #2C2C2C;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .25s ease, box-shadow .25s ease;
+}
+
+.b2-dropdown-wrap .b2-dropdown-btn:hover,
+.b2-dropdown-wrap .b2-dropdown-btn:focus,
+.b2-dropdown-wrap .b2-dropdown-btn[aria-expanded="true"] {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(232, 137, 107, .15);
+  outline: none;
+}
+
+.b2-dropdown-wrap .b2-dropdown-btn>svg:first-child {
+  flex-shrink: 0;
+  color: var(--gold-deep);
+}
+
+.b2-dropdown-wrap .b2-dropdown-arrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #9A8F7E;
+}
+
+.b2-dropdown-wrap .b2-dropdown-menu {
+  min-width: 100%;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1.5px solid #DCD6CB;
+  border-radius: 6px;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(67, 53, 43, .18);
+  z-index: 9999;
+}
+
+.b2-dropdown-wrap .b2-dropdown-item {
+  display: block;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: var(--navy-900);
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .12s ease, color .12s ease;
+}
+
+.b2-dropdown-wrap .b2-dropdown-item:hover,
+.b2-dropdown-wrap .b2-dropdown-item:focus {
+  background: rgb(255, 255, 255);
+  color: var(--gold-deep);
+}
+
+.b2-dropdown-wrap .b2-dropdown-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: #ECE5D6;
 }
