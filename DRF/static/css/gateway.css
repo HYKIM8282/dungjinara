@@ -557,11 +557,7 @@ main.container:has(.gw-root) {
 .gw-cta__btn--ghost:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--gw-mustard); }
 
 
-/* ================================================================
-   사운드 토글 — 따뜻하게
-   ================================================================ */
-.gw-sound { background: var(--gw-ink); border-radius: 999px; }
-.gw-sound__bars i { background: var(--gw-accent); }
+/* 사운드 토글 버튼 스타일은 공통 header.css 로 이동 (모든 페이지) */
 
 
 /* ================================================================

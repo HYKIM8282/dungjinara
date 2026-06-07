@@ -16,53 +16,7 @@
   var canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 
-  /* ============================================================
-     0. 사운드 엔진 — AudioContext를 첫 사용자 입력 때 깨운다
-        (브라우저 자동재생 정책상 사용자 제스처 전엔 소리 못 냄)
-     ============================================================ */
-  var Sound = (function () {
-    var ctx = null;
-    // 저장된 설정 불러오기 (기본 ON)
-    var on = localStorage.getItem("gwSoundOn") !== "0";
-
-    function ensureCtx() {
-      if (ctx) return;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) ctx = new AC();
-    }
-
-    // 짧은 블립 한 번 재생 (freq=음높이, dur=길이초, vol=볼륨, type=파형)
-    function blip(freq, dur, vol, type) {
-      if (!on || !ctx) return;
-      var osc = ctx.createOscillator();
-      var gain = ctx.createGain();
-      osc.type = type || "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + dur);
-    }
-
-    return {
-      // 사용자 첫 제스처 때 호출 → 오디오 활성화
-      wake: function () { ensureCtx(); if (ctx && ctx.state === "suspended") ctx.resume(); },
-      hover: function () { blip(880, 0.05, 0.04, "sine"); },      // 호버: 아주 작은 틱
-      click: function () { blip(523, 0.06, 0.07, "triangle");      // 클릭: 두 음 살짝
-                           setTimeout(function(){ blip(784, 0.08, 0.06, "triangle"); }, 40); },
-      transition: function () { blip(196, 0.5, 0.06, "sine"); },   // 전환: 낮고 긴 음
-      isOn: function () { return on; },
-      toggle: function () {
-        on = !on;
-        localStorage.setItem("gwSoundOn", on ? "1" : "0");
-        if (on) this.wake();
-        return on;
-      }
-    };
-  })();
+  /* 사운드(효과음/토글)는 공통 sound.js(window.Sound)가 담당 — 여기선 시각효과만 다룬다 */
 
 
   /* ============================================================
@@ -100,10 +54,7 @@
     }
     requestAnimationFrame(loop);
 
-    // 링크/카드 위에서 호버음
-    document.querySelectorAll("a, button, .gw-card, .gw-cta__btn").forEach(function (el) {
-      el.addEventListener("mouseenter", function () { Sound.hover(); });
-    });
+    // (호버/클릭음은 공통 sound.js 가 모든 버튼/링크에 자동 연결)
   }
 
 
@@ -144,24 +95,7 @@
   }
 
 
-  /* ============================================================
-     3. 사운드 토글 버튼
-     ============================================================ */
-  function initSoundToggle() {
-    var btn = document.getElementById("gwSound");
-    if (!btn) return;
-
-    // 저장된 상태 반영
-    btn.classList.toggle("is-on", Sound.isOn());
-    btn.setAttribute("aria-pressed", Sound.isOn() ? "true" : "false");
-
-    btn.addEventListener("click", function () {
-      var nowOn = Sound.toggle();
-      btn.classList.toggle("is-on", nowOn);
-      btn.setAttribute("aria-pressed", nowOn ? "true" : "false");
-      if (nowOn) Sound.click();
-    });
-  }
+  /* 사운드 토글 버튼(#gwSound)은 공통 sound.js 가 담당 (헤더에 JS로 생성) */
 
 
   /* ============================================================
@@ -185,7 +119,7 @@
         var titleEl = link.querySelector(".gw-card__title");
         if (txt) txt.textContent = (titleEl ? titleEl.textContent : link.textContent).trim();
 
-        Sound.transition();
+        if (window.Sound) window.Sound.transition();   // 전환음 (공통 sound.js)
         curtain.classList.add("is-active");
 
         // 커튼이 다 덮이면 이동
@@ -258,16 +192,7 @@
   }
 
 
-  /* ── 첫 사용자 제스처에 오디오 깨우기 ── */
-  function bindFirstGesture() {
-    function wake() {
-      Sound.wake();
-      window.removeEventListener("pointerdown", wake);
-      window.removeEventListener("keydown", wake);
-    }
-    window.addEventListener("pointerdown", wake);
-    window.addEventListener("keydown", wake);
-  }
+  /* 오디오 잠금해제(첫 제스처)는 공통 sound.js 가 담당 */
 
 
   /* 숨긴 임시 영상이 계속 다운로드되며 탭이 로딩 도는 것 방지 → 소스 제거 후 중단 */
@@ -295,15 +220,9 @@
     killHeroVideo();
     initIntro();
     initCursor();
-    initSoundToggle();
     initCurtain();
     initGrain();
-    bindFirstGesture();
-
-    // 전역 클릭음 (버튼/링크 눌렀을 때)
-    document.addEventListener("click", function (e) {
-      if (e.target.closest("a, button")) Sound.click();
-    });
+    // 사운드(토글·클릭음·제스처 잠금해제)는 공통 sound.js 가 담당
   }
 
   if (document.readyState === "loading") {

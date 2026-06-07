@@ -43,6 +43,9 @@
   {% include "community/pocket_menu.html" %}
   {% endif %}
 
+  {# 공통 효과음 (모든 페이지) — gateway는 자체 사운드가 있어 sound.js가 거기선 자동으로 비켜감 #}
+  <script src="{% static 'js/sound.js' %}"></script>
+
   {% block extra_js %}
 
   <script src="https://cdn.jsdelivr.net/npm/axios@1.6.8/dist/axios.min.js"></script>
