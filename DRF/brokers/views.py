@@ -79,7 +79,7 @@ def dashboard(request):
 # API ViewSets
 # =========================================================
 
-class RealEstateAgentViewSet(viewsets.ModelViewSet):
+class RealEstateAgentViewSet(viewsets.ReadOnlyModelViewSet):
     queryset        = RealEstateAgent.objects.all().order_by("-regist_de")
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields   = ["bsnm_cmpnm", "brkr_nm", "jurirno", "ld_code_nm", "rdnmadr", "mnnmadr"]
@@ -129,7 +129,7 @@ class RealEstateAgentViewSet(viewsets.ModelViewSet):
         return Response({"message": "sync complete", "total": RealEstateAgent.objects.count()})
 
 
-class EBBrokerViewSet(viewsets.ModelViewSet):
+class EBBrokerViewSet(viewsets.ReadOnlyModelViewSet):
     queryset         = EBBrokerInfo.objects.all()
     serializer_class = EBBrokerInfoSerializer
 
