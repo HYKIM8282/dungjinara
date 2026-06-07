@@ -171,3 +171,59 @@
   .main-header .mh-auth__user { display: none; }
   .main-header .mh-auth__btn { padding: 8px 16px; }
 }
+
+/* ── 사운드 토글 (헤더 우측, sound.js가 JS로 생성) — 동작은 sound.js ──── */
+.main-header .gw-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1.8px solid var(--slate-300);
+  border-radius: 999px;
+  background: var(--paper);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.main-header .gw-sound:hover { border-color: var(--gold); background: var(--beige); }
+
+/* 막대 4개 = 이퀄라이저 모양 */
+.main-header .gw-sound__bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13px;
+}
+.main-header .gw-sound__bars i {
+  width: 3px;
+  height: 4px;
+  background: var(--text-muted);
+  border-radius: 1px;
+  transition: height .2s, background .2s;
+}
+.main-header .gw-sound__label {
+  font-family: var(--ff-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--text-muted);
+}
+
+/* 켜짐(is-on): 막대가 골드로 통통 움직이고 라벨이 진해진다 */
+.main-header .gw-sound.is-on .gw-sound__bars i {
+  background: var(--gold);
+  animation: gwBars .9s ease-in-out infinite;
+}
+.main-header .gw-sound.is-on .gw-sound__bars i:nth-child(2) { animation-delay: .15s; }
+.main-header .gw-sound.is-on .gw-sound__bars i:nth-child(3) { animation-delay: .30s; }
+.main-header .gw-sound.is-on .gw-sound__bars i:nth-child(4) { animation-delay: .45s; }
+.main-header .gw-sound.is-on .gw-sound__label { color: var(--black); }
+@keyframes gwBars { 0%, 100% { height: 4px; } 50% { height: 12px; } }
+
+/* 모션 줄이기 설정한 사용자는 막대 애니메이션 끔 */
+@media (prefers-reduced-motion: reduce) {
+  .main-header .gw-sound.is-on .gw-sound__bars i { animation: none; }
+}
+/* 좁은 화면에선 SOUND 글자 숨기고 막대만 */
+@media (max-width: 640px) {
+  .main-header .gw-sound__label { display: none; }
+}
