@@ -42,6 +42,9 @@ urlpatterns = [
     # 커뮤니티 (게시판/CRUD API)
     path("community/", include(("community.urls", "community"), namespace="community")),
 
+    # 감정분석 결과 조회 API
+    path("sentiment/", include("sentiment.urls")),
+
     # 게이트웨이 (시작 페이지) — 로그인 없이 접근 가능
     path("gateway/", TemplateView.as_view(template_name="gateway.html"), name="gateway"),
 

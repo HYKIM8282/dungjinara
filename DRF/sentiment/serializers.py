@@ -58,3 +58,25 @@ class SentimentResultSerializer(serializers.ModelSerializer):
         # FastAPI 응답에 직접 매칭되는 필드만
         fields = ["score", "label", "ai_probability", "model_version"]
         # target / method / raw_response 는 save() 시 외부에서 주입
+
+
+class SentimentResultReadSerializer(serializers.ModelSerializer):
+    """SentimentResult 조회용 — 화면에 AI 결과를 보여줄 때 (DB → 화면)."""
+
+    # GFK가 가리키는 대상 종류를 'comment'/'review'/'post' 문자열로
+    target_model = serializers.CharField(source="target_type.model", read_only=True)
+
+    class Meta:
+        model = SentimentResult
+        fields = [
+            "id",
+            "score",            # 감정 점수
+            "label",            # positive/neutral/negative
+            "ai_probability",   # AI 긍정확률
+            "method",           # ai/keyword/hybrid
+            "model_version",
+            "target_model",     # 어떤 종류에 달린 결과인지
+            "target_id",        # 그 대상의 id(=PK)
+            "created_at",       # 분석 시각
+        ]
+

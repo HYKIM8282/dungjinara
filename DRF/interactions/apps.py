@@ -2,6 +2,7 @@ from django.apps import AppConfig
 
 
 class InteractionsConfig(AppConfig):
+    default_auto_field = 'django.db.models.AutoField'   # ← 이 줄 추가
     name = 'interactions'
 
     def ready(self):
