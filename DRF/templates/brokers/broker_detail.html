@@ -174,17 +174,16 @@
 
   </div>
 
-  {# 별점 폐기(2026-05-26): rating-card/score_distribution 블록 전체 삭제됨. 신뢰도는 AI 종합점수로 일원화. #}
-  {% if trust_score is not None %}
+  {# 신뢰점수 = AgentRibbon(커뮤니티·공공 기반) 하나로 일원화 (2026-06-09). 리본 있을 때만 표시 — 없으면 카드 자체 숨김 #}
+  {% if ribbon and ribbon.level %}
   <div class="trust-score-card"
     style="padding:16px;margin-bottom:12px;background:#f4f8ff;border-radius:8px;text-align:center;">
-    <div style="font-size:14px;color:#555;">🤖 AI 종합 신뢰점수 (감정분석 기반)</div>
-    <div style="font-size:36px;font-weight:bold;color:#2c5fb3;margin:4px 0;">
-      {{ trust_score }}<span style="font-size:18px;">점</span>
+    <div style="font-size:14px;color:#555;">🎀 종합 신뢰 리본 (커뮤니티·공공 기반)</div>
+    <div style="margin:8px 0;">
+      <img src="{{ ribbon.svg_url }}" alt="{{ ribbon.get_level_display }}" style="height:48px;">
     </div>
-    <div style="font-size:12px;color:#777;">
-      감정점수 {% if avg_sentiment is not None %}{{ avg_sentiment }}{% else %}–{% endif %}
-      · 분석 {{ analyzed_count }}/{{ review_count }}건
+    <div style="font-size:13px;color:#2c5fb3;font-weight:bold;">
+      {{ ribbon.get_level_display }} · {{ ribbon.score|floatformat:1 }}점
     </div>
   </div>
   {% endif %}
@@ -228,18 +227,6 @@
       <div class="d-flex justify-content-between align-items-center">
         <div class="d-flex align-items-center gap-2">
           <span class="rv-author">{{ review.author.username }}</span>
-          {% if review.sentiment %}
-          {% if review.sentiment.label == "positive" %}
-          <span style="padding:2px 8px;border-radius:12px;background:#e8f5e9;color:#2e7d32;font-size:11px;">😊 긍정 {{
-            review.sentiment.score }}</span>
-          {% elif review.sentiment.label == "negative" %}
-          <span style="padding:2px 8px;border-radius:12px;background:#ffebee;color:#c62828;font-size:11px;">😞 부정 {{
-            review.sentiment.score }}</span>
-          {% elif review.sentiment.label == "neutral" %}
-          <span style="padding:2px 8px;border-radius:12px;background:#eceff1;color:#546e7a;font-size:11px;">😐 중립 {{
-            review.sentiment.score }}</span>
-          {% endif %}
-          {% endif %}
         </div>
         <span class="rv-date">{{ review.created_at|date:"Y.m.d" }}</span>
       </div>

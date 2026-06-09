@@ -366,47 +366,22 @@ class BrokerDetailView(LoginRequiredMixin, View):
         images       = agent.images.all()
         review_count = len(reviews)
 
-        # ─── 감정분석 결과 합산 (댓글별 감정 라벨 표시용) ─────────────
-        from sentiment.models import SentimentResult
-        from sentiment.services import calc_trust_score
-
-        review_ct = ContentType.objects.get_for_model(Review)
-        sentiment_qs = (
-            SentimentResult.objects
-            .filter(target_type=review_ct, target_id__in=[r.id for r in reviews])
-            .exclude(label="error")
-            .order_by("-created_at")
-        )
-        # target_id 별 최신 1건만 (재분석 히스토리 중 최신)
-        sentiment_map = {}
-        for sr in sentiment_qs:
-            if sr.target_id not in sentiment_map:
-                sentiment_map[sr.target_id] = sr
-
-        # Review 각각에 .sentiment attach (template 에서 review.sentiment 접근)
-        for r in reviews:
-            r.sentiment = sentiment_map.get(r.id)
-
-        # 평균 감정점수 (-1 ~ +1) — 신뢰점수 산출용
-        scores = [sr.score for sr in sentiment_map.values()]
-        avg_sentiment = round(sum(scores) / len(scores), 3) if scores else None
-
-        # 종합 신뢰점수 (0~100) — 감정점수 기반 (별점 의존 제거)
-        trust_score = calc_trust_score(avg_sentiment)
-        # ───────────────────────────────────────────────────────────
+        # 🎀 종합 신뢰점수 = AgentRibbon(community+공공 기반) 하나로 일원화.
+        #    옛 calc_trust_score(Review 감정 평균)는 이중계산이라 제거. (2026-06-09)
+        #    리본 없는 중개사도 있으니 .first()로 안전 조회 (없으면 None).
+        from interactions.models import AgentRibbon
+        ribbon = AgentRibbon.objects.filter(agent=agent).first()
 
         return render(
             request,
             "brokers/broker_detail.html",
             {
-                "agent":          agent,
-                "reviews":        reviews,
-                "review_count":   review_count,
-                "form":           ReviewForm(),
-                "images":         images,
-                "avg_sentiment":  avg_sentiment,
-                "trust_score":    trust_score,
-                "analyzed_count": len(sentiment_map),
+                "agent":        agent,
+                "reviews":      reviews,
+                "review_count": review_count,
+                "form":         ReviewForm(),
+                "images":       images,
+                "ribbon":       ribbon,
             },
         )
 
