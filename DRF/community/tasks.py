@@ -125,6 +125,16 @@ def analyze_post_task(self, post_id: int):
         logger.error("[Celery] Post #%s 분석 실패 (result=None)", post_id)
         return None
 
+    # 중앙 저장소(SentimentResult) GFK 저장 — 댓글/리뷰와 동일 경로.
+    # 글쓰기 점수(_calc_post_sentiment_part)가 이걸 읽어감. (DRY)
+    from sentiment.serializers import SentimentResultSerializer
+    sr = SentimentResultSerializer(data=result)
+    if sr.is_valid():
+        sr.save(target=post, method="ai", raw_response=result)
+    else:
+        logger.error("[Celery] Post #%s SentimentResult 검증 실패: %s", post_id, dict(sr.errors))
+
+
     # 3) 응답 dict 에서 필요한 값 추출 (없으면 안전 기본값)
     score = float(result.get("score", 0.0))
     label = result.get("label", "unknown")
