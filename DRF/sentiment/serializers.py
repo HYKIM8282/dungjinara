@@ -29,12 +29,17 @@ class SentimentRequestSerializer(serializers.Serializer):
 
     review_id = serializers.IntegerField(source="id")
     text = serializers.CharField(source="content")
-    star = serializers.IntegerField(source="score")
+    star = serializers.SerializerMethodField()
     target_type = serializers.SerializerMethodField()
 
     def get_target_type(self, obj) -> str:
         """대상 모델 종류. 향후 Post 등 확장 시 분기."""
         return "review"
+
+    def get_star(self, obj) -> int:
+    # Review 별점 폐기 → text 기반 판정. star는 FastAPI 스키마 필수(1~5)라 중립 3 고정.
+        return 3
+       
 
 
 class SentimentResultSerializer(serializers.ModelSerializer):
