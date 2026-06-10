@@ -293,53 +293,28 @@ class Command(BaseCommand):
 
     def _report(self, agent, ribbon):
         """현재 부동산의 점수 분해 + 등급을 표 형태로 출력."""
-        from sentiment.services import (
-            _calc_review_sentiment_part,
-            _calc_post_sentiment_part,
-            _calc_interaction_part,
-            _compute_mention_bonus,
-        )
-
-        rp, rn = _calc_review_sentiment_part(agent)
-        pp = _calc_post_sentiment_part(agent)
-        ip = _calc_interaction_part(agent)
-        mention = _compute_mention_bonus(agent)
-
-        def fmt(v):
-            if v is None:
-                return '   ─   '
-            return f'{v:6.2f} '
-
         self.stdout.write('')
         self.stdout.write(f'  📊 점수 분해 — {agent.bsnm_cmpnm} (#{agent.id})')
-        self.stdout.write(f'  ┌─────────────────────────────────────────┐')
-        self.stdout.write(f'  │ ① Review sentiment  : {fmt(rp)}  ({rn}건)   │')
-        self.stdout.write(f'  │ ② Post sentiment    : {fmt(pp)}           │')
-        self.stdout.write(f'  │ ③ Interaction       : {fmt(ip)}           │')
-        self.stdout.write(f'  │ ④ Mention bonus     : {fmt(mention)}           │')
-        self.stdout.write(f'  └─────────────────────────────────────────┘')
-
-        # 활성 신호 평균 계산 (logger 와 동일 로직 재현)
-        parts = [x for x in (rp, pp, ip) if x is not None]
-        if parts:
-            base = sum(parts) / len(parts)
-            self.stdout.write(
-                f'  💡 활성 신호 {len(parts)}개 평균: {base:.2f} (+ mention {mention:.2f})'
-            )
-
         if ribbon:
+            self.stdout.write('  ┌─────────────────────────────────┐')
+            self.stdout.write(f'  │ 🏢 사실(공공) : {ribbon.public_score:6.1f} / 30  │')
+            self.stdout.write(f'  │ 👥 활동(소통) : {ribbon.community_score:6.1f} / 70  │')
+            self.stdout.write('  └─────────────────────────────────┘')
             level_label = {
-                1: '🥇 BLUE  (top)',
-                2: '💎 GREEN (gem)',
-                3: '🎀 RED   (rich)',
-                0: '⚪ NONE',
+                3: '🔵 Dark blue (top)',
+                2: '🔷 Blue (gem)',
+                1: '💧 Sky blue (rich)',
+                0: '⚪ No color',
             }.get(ribbon.level, '?')
             self.stdout.write(self.style.SUCCESS(
                 f'  ⭐ 최종: {ribbon.score:.1f}점 → {level_label} → ribbon_key="{ribbon.ribbon_key}"'
             ))
+            self.stdout.write(
+                '  💡 등급(색)은 recalc_ribbon_levels(구 단위 상대평가)가 최종 결정'
+            )
         else:
             self.stdout.write(self.style.WARNING(
-                '  ⚪ AgentRibbon 캐시 없음 (모든 신호 0 → 리본 표시 안 함)'
+                '  ⚪ AgentRibbon 캐시 없음 (게이트 탈락 or 활동 0 → No color)'
             ))
 
     # ─────────────────────────────────────────────────────

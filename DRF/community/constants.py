@@ -217,7 +217,7 @@ LEGACY_TO_NEW = {
 # 6) 글 성격 제한 상수
 # ─────────────────────────────────────────────────────────
 # memory 1단계 MUST: 본문 50자 제한 + 욕설필터 + 링크 자동추출 + 제목 prefix
-# 여기엔 길이 상수만. 욕설 사전은 sentiment/lexicons/slang.py 에서 import.
+# 여기엔 길이 상수만 (욕설 필터는 FastAPI 감정분석이 담당).
 CONTENT_MAX_LENGTH = 1000   # 본문 1000자 (2026-06-04 50→1000 확대. community 규칙 — brokers 댓글에도 같은 값 재활용 예정)
 TITLE_MAX_LENGTH   = 80   # 제목 (현재 Post.title 과 동일 — 단일 출처로 끌어옴)
 

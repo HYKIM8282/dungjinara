@@ -57,9 +57,9 @@ class Command(BaseCommand):
         total = qs.count()
         for i, agent in enumerate(qs.iterator(), 1):
             ribbon = update_agent_ribbon(agent)        # score 계산 + 저장 (기존 함수)
-            # 게이트 통과(score>0)면 상대평가 대상 — 절대등급(level)이 NONE이어도 동네 순위로 재할당.
-            # (A 상대평가 핵심: 절대 61 미달이어도 "우리 동네 상위 10%"는 블루)
-            if ribbon and ribbon.score > 0:
+            # 활동(소통)이 있어야 상대평가 대상 — "활동해야 리본" (2026-06-10).
+            # 절대 점수 미달이어도 동네 순위로 리본을 받지만, 활동 0 이면 제외(No color).
+            if ribbon and ribbon.community_score > 0:
                 if opts["by_dong"]:
                     # mnnmadr(지번주소)에서 '동'으로 끝나는 토큰 = 법정동 (예: 강남구 역삼동 → 역삼동)
                     parts = (agent.mnnmadr or "").split()
@@ -71,29 +71,36 @@ class Command(BaseCommand):
             if i % 500 == 0:
                 self.stdout.write(f"  {i}/{total} 처리...")
 
-        # ── ② 시군구별 백분위 → 등급 재할당 ──
+        # ── ② 시군구별 등급 재할당 ──
+        # 큰 구: 상위 %로 끊기(백분위). 작은 구: 인원 3등분해 3색 모두 부여
+        # (작은 동네도 기준을 낮춰 Dark blue/Blue/Sky blue 가 다 나오게 — 2026-06-10).
+        # ❌ floor_score 없음: 절대 점수 미달이어도 동네 순위로 리본 (형 의도 = 상대평가).
+        from interactions.constants import SMALL_DISTRICT_SIZE
         self.stdout.write("② 시군구별 상대평가 등급 재할당...")
         blue, green, sky = opts["blue"], opts["green"], opts["sky"]
+        TIERS = [AgentRibbon.LEVEL_DARK_BLUE, AgentRibbon.LEVEL_BLUE, AgentRibbon.LEVEL_SKY_BLUE]
         for ld_code, ribbons in sorted(groups.items()):
             ribbons.sort(key=lambda r: r.score, reverse=True)   # 높은 점수 먼저
             n = len(ribbons)
             n_blue = n_green = n_sky = 0
             for rank, r in enumerate(ribbons):
-                pct = rank / n                  # 0=최상위, 1=최하위
-                if pct < blue:
-                    r.level = AgentRibbon.LEVEL_BLUE
-                    n_blue += 1
-                elif pct < green:
-                    r.level = AgentRibbon.LEVEL_GREEN
-                    n_green += 1
-                elif pct < sky:
-                    r.level = AgentRibbon.LEVEL_RED
-                    n_sky += 1
+                if n < SMALL_DISTRICT_SIZE:
+                    # 작은 구: 순위를 3등분 → 위에서부터 Dark blue/Blue/Sky blue 골고루
+                    r.level = TIERS[min(2, rank * 3 // n)]
                 else:
-                    r.level = AgentRibbon.LEVEL_NONE
+                    # 큰 구: 백분위 컷
+                    pct = rank / n              # 0=최상위, 1=최하위
+                    if   pct < blue:  r.level = AgentRibbon.LEVEL_DARK_BLUE
+                    elif pct < green: r.level = AgentRibbon.LEVEL_BLUE
+                    elif pct < sky:   r.level = AgentRibbon.LEVEL_SKY_BLUE
+                    else:             r.level = AgentRibbon.LEVEL_NONE
+                # 등급별 카운트
+                if   r.level == AgentRibbon.LEVEL_DARK_BLUE: n_blue += 1
+                elif r.level == AgentRibbon.LEVEL_BLUE:      n_green += 1
+                elif r.level == AgentRibbon.LEVEL_SKY_BLUE:  n_sky += 1
                 r.save(update_fields=["level"])
             self.stdout.write(
-                f"  {ld_code}: {n}명 → 블루 {n_blue} / 라벤더 {n_green} / 하늘 {n_sky}"
+                f"  {ld_code}: {n}명 → Dark blue {n_blue} / Blue {n_green} / Sky blue {n_sky}"
             )
 
         self.stdout.write(self.style.SUCCESS(f"✅ {len(groups)}개 구 상대평가 완료"))

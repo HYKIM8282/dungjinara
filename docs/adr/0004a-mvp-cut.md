@@ -74,7 +74,7 @@
 
 | 날짜 | 작업 | 산출물 | 비고 |
 |---|---|---|---|
-| **6/07 (오늘)** | 본 부속 합의 + ADR-0004 §2 모델 스키마 재확인 | `docs/adr/0004-mvp-cut.md` | 형 승인 후 진입 |
+| **6/07 (오늘)** | 본 부속 합의 + ADR-0004 §2 모델 스키마 재확인 | `docs/adr/0004a-mvp-cut.md` | 형 승인 후 진입 |
 | **6/08** | (오전) `AdministrativeAction` 모델 추가 (5종 메타 null=False, `effective_until`, `is_revoked`, `jurirno` 인덱스 자리) / (오후) **약관·robots·라이선스 확인 PDF 작성** | 모델 1개 + `0004-sources-tos.md` | 약관 D-2에서 D-9로 당김. 시드 짜기 전에 재배포 제한 조항 확인 필수 |
 | **6/09** | `makemigrations brokers` + `migrate` + admin 미등록 유지 + `post_save` 시그널 한 줄 (시드→자동 재계산) | 마이그레이션 + signal | `/migrate` 스킬. 디버깅 슬랙 확보 |
 | **6/10** | `brokers/utils/citation.py` 신설 — 출처별 라이선스 분기 함수 + 템플릿 import 자리 | utils 1개 | KOGL 1유형은 data.seoul/공공데이터포털만 |
@@ -124,7 +124,7 @@ P2 (한 달 뒤): 처분 종류별 가중치 A/B / 자격취소 결격 3년 분�
 ## [관련 문서]
 
 - 본 ADR — `docs/adr/0004-national-verified-data.md`
-- 출처 약관·robots·라이선스 확인 — `docs/adr/0004-sources-license-check.md`
+- 출처 약관·robots·라이선스 확인 — `docs/adr/0004b-sources-license-check.md`
 - 리본 점수 정본 — `docs/ribbon_score_formula.md`
 - 통합 진입점 — `DRF/sentiment/services.py:170` `update_agent_ribbon`
 - 시연 화면 — `DRF/templates/brokers/broker_detail.html` L173↔L178

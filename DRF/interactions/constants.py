@@ -20,9 +20,9 @@
 # ─────────────────────────────────────────────────────────
 # 등급 (코드키): top > gem > rich  (top 이 최상위)
 # 시각 매핑   : 색이 진할수록 높은 등급
-#   - top  → level3_top.svg  (짙은남색)  → 최상위
-#   - gem  → level2_gem.svg  (라벤더)    → 중간
-#   - rich → level1_rich.svg (하늘)       → 최하위
+#   - top  → level3_top.svg  (Dark blue) → 최상위
+#   - gem  → level2_gem.svg  (Blue)      → 중간
+#   - rich → level1_rich.svg (Sky blue)  → 최하위
 # 파일명 prefix(level1/2/3)은 "색 진하기 순서(연→진)"라 등급(낮은→높은)과 동일.
 #
 # 글용 임계값 의미: sentiment score(0~1, positive 기준)가 이 값 "이상"이면 해당 단계.
@@ -72,10 +72,10 @@ RIBBON_SVG_PATH = "/static/img/interactions/ribbon/"
 # ─────────────────────────────────────────────────────────
 # 글용(RIBBON_LEVELS 4번 칼럼)은 -1~+1 sentiment score 척도.
 # 중개사용은 0~100 종합점수(리뷰 평균 - 패널티) 척도라 임계값이 다름.
-# 기존 AgentRibbon.LEVEL_BLUE/GREEN/RED 의 점수 구간을 그대로 옮김:
-#   - 91~100점 → top  (옛 LEVEL_BLUE)
-#   - 81~ 90점 → gem  (옛 LEVEL_GREEN)
-#   - 61~ 80점 → rich (옛 LEVEL_RED)
+# AgentRibbon 등급(LEVEL_DARK_BLUE/BLUE/SKY_BLUE)의 점수 구간과 동일:
+#   - 91~100점 → top  (LEVEL_DARK_BLUE=3)
+#   - 81~ 90점 → gem  (LEVEL_BLUE=2)
+#   - 61~ 80점 → rich (LEVEL_SKY_BLUE=1)
 #   - 60점 미만 → 리본 부여 안 함 (Ribbon row 자체 미생성)
 # 사용처: sentiment/services.py 의 score→ribbon_type 변환 로직.
 AGENT_THRESHOLDS = {
@@ -98,16 +98,33 @@ COVERAGE_WARNING_PENALTY = 6.0
 # 지금은 공공 50 < 61 이라 자동 보장 → 미래에 공공 비중 올려도 안 깨지게 하는 보험.
 PUBLIC_ONLY_CAP = 60.0   # 리본 컷(rich=61) 바로 아래
 
+
 # ─────────────────────────────────────────────────────────
-# 6) 글 호명 기반 가산 점수 (2026-05-26 신규)
+# 8) 리본 점수 가중치 (2026-06-10 — 활동 중심 재설계)
 # ─────────────────────────────────────────────────────────
-# 흐름: 커뮤니티 글이 sentiment=positive 로 판정되면
-#       본문에서 RealEstateAgent.bsnm_cmpnm(사업자상호) 문자열을 매칭하여
-#       해당 중개사의 AgentRibbon.score 에 가산점을 누적한다.
-# 단위: 한 글에서 같은 중개사가 여러 번 호명돼도 최대 MAX_MENTIONS_PER_POST 회까지만
-#       카운트(애국판 조작/점수 폭등 방지). 한 글당 가산 상한 = 0.25 × 4 = +1.0점.
-# 사용처: sentiment/services.py extract_mentioned_agents() / bump_agent_score()
-#         community/tasks.py     analyze_post_task() positive 분기
-# 튜닝 시: 이 값만 바꾸면 끝 (호출부 수정 불필요).
-AGENT_SCORE_PER_MENTION = 0.25   # 호명 1회당 가산 점수 (AgentRibbon.score 누적 단위)
-MAX_MENTIONS_PER_POST   = 4      # 한 글에서 같은 중개사 호명 최대 카운트 횟수
+# 정본: docs/ribbon_score_formula.md
+# 사실 30 (AI 없음): 보증 유효 + 자격자 비율 (연차 점수 제거 → 신입 차별 방지)
+# 활동 70: 긍정 글 언급(AI) + 좋아요 + Q&A 답변율 + 질문 + 공감 + 북마크 (활동 비중 높임)
+# 구별 차등(상대평가)은 recalc_ribbon_levels 가 순위로 처리 → 점수 자체는 절대 카운트.
+# 숫자만 여기서 바꾸면 공식 조정 끝 (DRY).
+SCORE_BOJEUNG        = 15.0   # 보증(공제) 유효 시 만점 (게이트 통과 = 유효)
+SCORE_LICENSED_RATIO = 15.0   # 자격자 비율 만점 (자격자/사람전체 × 15)
+# 자격자 비율 분류 (EBBrokerInfo.brkr_asort_code_nm 값 기준, 2026-06-10):
+#   분자=자격자(공인중개사+중개인) / 분모=사람 전체(+중개보조원). '법인' 行은 사람 아님 → 제외.
+LICENSED_TYPES = ['공인중개사', '중개인']               # 자격자 (분자)
+STAFF_TYPES    = ['공인중개사', '중개인', '중개보조원']   # 사람 전체 (분모)
+SCORE_MENTION        = 30.0   # 긍정 글 언급(AI 긍정도) 만점
+SCORE_LIKE           = 15.0   # 좋아요 만점
+SCORE_ANSWER_RATE    = 10.0   # Q&A 답변율 만점 (답변 기능 전엔 0 — 잠자는 점수)
+SCORE_QUESTION       = 6.0    # 질문 수 만점
+SCORE_EMPATHY        = 6.0    # 공감(나도 겪었어요) 만점
+SCORE_BOOKMARK       = 3.0    # 북마크 만점
+# 만점 도달 기준 (raw 카운트) — 좋아요 등은 절대 카운트, 구별 순위는 recalc 상대평가가 담당
+LIKE_FULL_MARK       = 50     # 좋아요 N개 이상이면 만점
+QUESTION_FULL_MARK   = 10     # 질문 N개 이상이면 만점
+EMPATHY_FULL_MARK    = 5      # 공감 N개 이상이면 만점
+BOOKMARK_FULL_MARK   = 10     # 북마크 N개 이상이면 만점
+
+# 상대평가 작은 구 처리 (recalc_ribbon_levels):
+#   이 인원 미만인 구는 백분위 대신 순위 3등분 → Dark blue/Blue/Sky blue 가 다 나오게.
+SMALL_DISTRICT_SIZE  = 10
