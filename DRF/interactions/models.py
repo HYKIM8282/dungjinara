@@ -404,11 +404,12 @@ class AgentRibbon(models.Model):
       ③ 활동 70: 긍정언급 30(AI) + 좋아요 15 + 답변율 10 + 질문 6 + 공감 6 + 북마크 3
       → 0~100 점수. 등급(색)은 recalc_ribbon_levels 가 구별 상대평가(순위)로 결정.
 
-    등급 임계값 (사용자 사양 — 숫자 클수록 높은 등급):
+    등급 임계값 — update_agent_ribbon 의 "초기" 절대 매핑 (sentiment/services.py 209~214):
       91~100 → LEVEL_DARK_BLUE → ribbon_key='top'  (Dark blue, 최상위)
       81~ 90 → LEVEL_BLUE      → ribbon_key='gem'  (Blue, 중간)
       61~ 80 → LEVEL_SKY_BLUE  → ribbon_key='rich' (Sky blue, 최하위)
       0~ 60 → LEVEL_NONE      → 리본 표시 안 함 (No color, 빈칸)
+    ⚠️ 위 절대값은 "초기"일 뿐 — 최종 등급은 recalc_ribbon_levels 가 구별 상대평가(순위)로 덮어씀(405줄).
 
     재계산 트리거:
     - Review 작성/수정 → sentiment/signals.py → analyze_review_task → update_agent_ribbon
