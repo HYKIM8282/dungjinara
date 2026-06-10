@@ -149,10 +149,8 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     });
 
-  // URL에 ld_code_nm이 있으면 지도 자동 로드
-  if (new URLSearchParams(window.location.search).get("ld_code_nm")) {
-    kakao.maps.load(function () { ensureMap(); });
-  }
+  // 페이지 들어오면 지도 자동 표시 (서울 전체). 구 선택 시 그 동네로 줌.
+  kakao.maps.load(function () { ensureMap(); });
 });
 
 
@@ -160,7 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
 // 지도 표시/숨김 토글
 // ─────────────────────────────────────
 function toggleMap() {
-  var mapDiv = document.getElementById("map");
+  var mapDiv = document.getElementById("mapWrap");
   if (mapDiv.style.display === "none") {
     mapDiv.style.display = "block";
     if (!mapInitialized) kakao.maps.load(function () { initMap(); });
@@ -174,7 +172,7 @@ function toggleMap() {
 // 지도 보장 초기화
 // ─────────────────────────────────────
 function ensureMap() {
-  document.getElementById("map").style.display = "block";
+  document.getElementById("mapWrap").style.display = "block";
   if (!mapInitialized) initMap();
 }
 
@@ -187,9 +185,57 @@ function initMap() {
     center: new kakao.maps.LatLng(37.5665, 126.9780),
     level: 8,
   });
+  // ① 확대/축소 컨트롤 (카카오 기본) — 지도 오른쪽에 +/- 버튼
+  mapInstance.addControl(
+    new kakao.maps.ZoomControl(),
+    kakao.maps.ControlPosition.RIGHT
+  );
   mapInitialized = true;
-  renderAllMarkers();
-  if (mapAgentsAddr && mapAgentsAddr.length > 0) geocodeQueue(mapAgentsAddr.slice());
+
+  var params = new URLSearchParams(window.location.search);
+  if (params.get("ldcode") || params.get("ld_code_nm")) {
+    // 구 선택됨 → 마커 표시 + 그 동네로 줌 (기존 동작)
+    renderAllMarkers();
+    if (mapAgentsAddr && mapAgentsAddr.length > 0) geocodeQueue(mapAgentsAddr.slice());
+  } else {
+    // 구 미선택(중개사무소 클릭) → 서울 25구가 가독성있게 (마커 X = 가벼움)
+    //   layout 안정 후 맞춤(setTimeout) + 여백 최소화로 더 꽉 차게
+    setTimeout(function () {
+      mapInstance.relayout();
+      mapInstance.setBounds(
+        new kakao.maps.LatLngBounds(
+          new kakao.maps.LatLng(37.43, 126.79),   // 남서
+          new kakao.maps.LatLng(37.70, 127.18)    // 북동
+        ),
+        8, 8, 8, 8   // 여백(px) 최소화 → 서울이 화면에 꽉 차게
+      );
+    }, 250);
+  }
+}
+
+
+// ─────────────────────────────────────
+// ② 내 위치(GPS)로 이동 — "내 위치" 버튼이 호출
+//   HTTPS / localhost 에서만 동작 (브라우저 위치 권한 필요)
+// ─────────────────────────────────────
+function moveToMyLocation() {
+  ensureMap();  // 지도 안 떠 있으면 먼저 띄움
+  if (!navigator.geolocation) {
+    alert("이 브라우저는 위치 기능을 지원하지 않아요.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    function (pos) {
+      var loc = new kakao.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+      mapInstance.panTo(loc);   // 부드럽게 이동
+      mapInstance.setLevel(4);  // 동네 단위로 확대
+      new kakao.maps.Marker({ map: mapInstance, position: loc });  // 내 위치 마커
+    },
+    function () {
+      alert("위치를 가져오지 못했어요. 브라우저에서 위치 권한을 허용해 주세요.");
+    },
+    { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }  // GPS 우선 — 모바일에서 정확도↑
+  );
 }
 
 
@@ -310,6 +356,14 @@ function createMarker(lat, lng, agent) {
 
 
 // ─────────────────────────────────────
+// 서울 범위 밖(지오코딩 오류 등) 좌표는 줌 계산에서 제외 — 한 점 때문에 멀어지는 것 방지
+// ─────────────────────────────────────
+function inSeoulRange(lat, lng) {
+  return lat > 37.30 && lat < 37.80 && lng > 126.60 && lng < 127.30;
+}
+
+
+// ─────────────────────────────────────
 // 모든 마커 렌더링
 // ─────────────────────────────────────
 function renderAllMarkers() {
@@ -319,10 +373,31 @@ function renderAllMarkers() {
     if (!agent.lat || !agent.lng) return;
     if (!markerMap[String(agent.id)]) createMarker(agent.lat, agent.lng, agent);
     else markerMap[String(agent.id)].marker.setMap(mapInstance);
-    bounds.extend(new kakao.maps.LatLng(agent.lat, agent.lng));
+    if (inSeoulRange(agent.lat, agent.lng)) bounds.extend(new kakao.maps.LatLng(agent.lat, agent.lng));
   });
   Object.keys(markerMap).forEach(function (id) { markerMap[id].marker.setMap(mapInstance); });
-  if (Object.keys(markerMap).length > 0) mapInstance.setBounds(bounds);
+  if (Object.keys(markerMap).length > 0) {
+    mapInstance.relayout();      // ★ 숨겨졌던 지도가 보일 때 크기 재계산 (안 하면 줌이 멀리 어긋남)
+    mapInstance.setBounds(bounds);
+  }
+}
+
+
+// ─────────────────────────────────────
+// 전체 마커(좌표 + 지오코딩) 범위로 지도 맞춤 — 선택 동네에 꽉 차게
+// ─────────────────────────────────────
+function refitToAllMarkers() {
+  var ids = Object.keys(markerMap);
+  if (!ids.length) return;
+  var b = new kakao.maps.LatLngBounds();
+  var n = 0;
+  ids.forEach(function (id) {
+    var p = markerMap[id].position;
+    if (inSeoulRange(p.getLat(), p.getLng())) { b.extend(p); n++; }   // outlier 제외
+  });
+  if (!n) return;
+  mapInstance.relayout();
+  mapInstance.setBounds(b);
 }
 
 
@@ -405,7 +480,11 @@ function geocodeQueue(queue) {
   var progressEl = document.getElementById("geocode-progress");
   statusDiv.style.display = "flex";
   function processBatch(remaining) {
-    if (!remaining || remaining.length === 0) { statusDiv.style.display = "none"; return; }
+    if (!remaining || remaining.length === 0) {
+      statusDiv.style.display = "none";
+      refitToAllMarkers();   // ★ 지오코딩 끝 → 좌표+지오코딩 마커 전체로 지도 맞춤
+      return;
+    }
     var batch = remaining.splice(0, 5);
     var geocoder = new kakao.maps.services.Geocoder();
     var done = 0;

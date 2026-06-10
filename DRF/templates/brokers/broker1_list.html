@@ -192,7 +192,15 @@
   </div>
   {% endif %}
 
-  <div id="map" class="al-map" style="display:none;"></div>
+  <div id="mapWrap" class="al-map-wrap" style="position:relative; display:none;">
+    <div id="map" class="al-map"></div>
+    <button type="button" id="gpsBtn" onclick="moveToMyLocation()"
+      style="position:absolute; right:12px; bottom:12px; z-index:5; display:flex; align-items:center; gap:5px;
+             padding:8px 13px; background:#fff; border:1px solid #E2E8F0; border-radius:9px;
+             box-shadow:0 2px 8px rgba(0,0,0,.18); font-size:13px; font-weight:700; color:#0B1D3A; cursor:pointer;">
+      📍 내 위치
+    </button>
+  </div>
 
   {{ map_agents_json|json_script:"map-data" }}
   {{ map_agents_addr_json|json_script:"map-addr-data" }}
