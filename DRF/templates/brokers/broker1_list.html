@@ -151,14 +151,29 @@
         </div>
 
         <div class="al-form-actions">
-          <button type="button" class="al-btn al-btn--map" onclick="toggleMap()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6" />
-              <line x1="8" y1="2" x2="8" y2="18" />
-              <line x1="16" y1="6" x2="16" y2="22" />
-            </svg>
-            지도 보기
-          </button>
+          <div class="al-dropdown-wrap">
+            <button class="al-dropdown-btn" type="button" id="ribbonFilterBtn" data-bs-toggle="dropdown" aria-expanded="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span id="ribbonFilterLabel">리본</span>
+              <svg class="al-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <ul class="dropdown-menu al-dropdown-menu" aria-labelledby="ribbonFilterBtn">
+              <li><a class="al-dropdown-item" href="#" data-level="0">전체</a></li>
+              <li>
+                <div class="al-dropdown-divider"></div>
+              </li>
+              {% for opt in ribbon_options %}
+              <li><a class="al-dropdown-item" href="#" data-level="{{ opt.level }}">
+                <img src="{{ opt.svg_url }}" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;">{{ opt.name }}
+              </a></li>
+              {% endfor %}
+            </ul>
+          </div>
           <button type="submit" class="al-btn al-btn--search">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <circle cx="11" cy="11" r="8" />

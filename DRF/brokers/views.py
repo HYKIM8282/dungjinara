@@ -314,11 +314,22 @@ class BrokerListView(LoginRequiredMixin, View):
             for r in AgentRibbon.objects.filter(agent__in=qs).exclude(level=0)
         }
 
+        # 리본 메타 (constants.py = SSOT) — 드롭다운 옵션 + 마커 한글이름 (하드코딩 X)
+        from interactions.constants import RIBBON_LEVELS
+        _key_to_level  = {v: k for k, v in AgentRibbon.RIBBON_KEY_BY_LEVEL.items()}
+        _level_to_name = {_key_to_level[key]: name for key, name, _, _ in RIBBON_LEVELS}
+        ribbon_options = [
+            {"level": _key_to_level[key], "name": name,
+             "svg_url": f"/static/img/interactions/ribbon/{svg}"}
+            for key, name, svg, _ in RIBBON_LEVELS
+        ]
+
         def _attach_ribbon(agent):
             ribbon = map_ribbons.get(agent["id"])
             agent["ribbon_level"]   = ribbon.level if ribbon else 0
             agent["ribbon_score"]   = ribbon.score if ribbon else None
             agent["ribbon_svg_url"] = ribbon.svg_url if ribbon else ""
+            agent["ribbon_name"]    = _level_to_name.get(ribbon.level, "") if ribbon else ""
             return agent
 
         # 그룹 A: DB에 좌표 있음 → 즉시 마커 (ribbon 정보 포함)
@@ -346,6 +357,7 @@ class BrokerListView(LoginRequiredMixin, View):
             "dong_list":            dong_list,
             "selected_dong":        selected_dong,
             "dongs_by_code":        dongs_by_code,
+            "ribbon_options":       ribbon_options,
         })
 
 

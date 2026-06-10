@@ -853,8 +853,8 @@
 /*   model level 2=gem(Blue, 중간)        → 42px (중간) */
 /*   model level 1=rich(Sky blue, 최하위) → 38px (작음) */
 .ribbon-marker[data-level="3"] img {
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
 }
 
 .ribbon-marker[data-level="2"] img {
@@ -863,8 +863,8 @@
 }
 
 .ribbon-marker[data-level="1"] img {
-  width: 38px;
-  height: 38px;
+  width: 28px;
+  height: 28px;
 }
 
 .ribbon-marker.pulse img {
