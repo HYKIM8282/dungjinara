@@ -149,22 +149,30 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     });
 
+  // 리본 필터 드롭다운 — 등급 클릭 시 그 리본만 지도에 표시
+  document.querySelectorAll("#ribbonFilterBtn ~ .al-dropdown-menu .al-dropdown-item")
+    .forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        ensureMap();
+        filterByRibbon(parseInt(this.dataset.level, 10) || 0);
+        document.getElementById("ribbonFilterLabel").textContent = this.textContent.trim();
+      });
+    });
+
   // 페이지 들어오면 지도 자동 표시 (서울 전체). 구 선택 시 그 동네로 줌.
   kakao.maps.load(function () { ensureMap(); });
 });
 
 
 // ─────────────────────────────────────
-// 지도 표시/숨김 토글
+// 리본 등급으로 지도 마커 필터 (0=전체, 3/2/1=그 리본만)
 // ─────────────────────────────────────
-function toggleMap() {
-  var mapDiv = document.getElementById("mapWrap");
-  if (mapDiv.style.display === "none") {
-    mapDiv.style.display = "block";
-    if (!mapInitialized) kakao.maps.load(function () { initMap(); });
-  } else {
-    mapDiv.style.display = "none";
-  }
+function filterByRibbon(level) {
+  Object.keys(markerMap).forEach(function (id) {
+    var lv = markerMap[id].agent.ribbon_level || 0;
+    markerMap[id].marker.setMap((level === 0 || lv === level) ? mapInstance : null);
+  });
 }
 
 
@@ -194,12 +202,26 @@ function initMap() {
 
   var params = new URLSearchParams(window.location.search);
   if (params.get("ldcode") || params.get("ld_code_nm")) {
-    // 구 선택됨 → 마커 표시 + 그 동네로 줌 (기존 동작)
+    // 구 선택됨 → 마커 표시 + 선택한 구(+동)로 즉시·안정적으로 줌
+    //   ★ 마커가 아니라 "지명"을 지오코딩해서 줌 → 좌표없는 구/클러스터 타이밍과 무관
     renderAllMarkers();
     if (mapAgentsAddr && mapAgentsAddr.length > 0) geocodeQueue(mapAgentsAddr.slice());
+    var gu = (mapAgents[0] && mapAgents[0].ld_code_nm)
+          || (mapAgentsAddr[0] && mapAgentsAddr[0].ld_code_nm) || "";
+    var dong = params.get("dong") || "";
+    var region = (gu + " " + dong).trim();
+    if (region) {
+      new kakao.maps.services.Geocoder().addressSearch(region, function (res, st) {
+        if (st === kakao.maps.services.Status.OK && res.length) {
+          mapInstance.relayout();
+          mapInstance.setCenter(new kakao.maps.LatLng(parseFloat(res[0].y), parseFloat(res[0].x)));
+          mapInstance.setLevel(dong ? 4 : 5);   // 구=5(조금 멀리) / 동=4. 숫자↑=더 멀리, ↓=더 확대
+        }
+      });
+    }
   } else {
-    // 구 미선택(중개사무소 클릭) → 서울 25구가 가독성있게 (마커 X = 가벼움)
-    //   layout 안정 후 맞춤(setTimeout) + 여백 최소화로 더 꽉 차게
+    // 구 미선택(전체 구) → 서울 25구 지도만 (마커 X = 빠르고 클릭 잘 됨)
+    //   ※ 전체 리본을 다 찍으면 수백~천 개라 느려짐 → 마커는 "구 선택" 시에만 표시
     setTimeout(function () {
       mapInstance.relayout();
       mapInstance.setBounds(
@@ -239,12 +261,7 @@ function moveToMyLocation() {
 }
 
 
-// ─────────────────────────────────────
-// 리본 라벨 매핑 (단계 → 한글이름) — Phase B (2026-05-27)
-// 백엔드(brokers/views.py)가 map_agents 에 ribbon_level(3=top/2/1)을 내려주면
-// InfoWindow 에서 사람이 읽을 수 있는 이름으로 변환.
-// ─────────────────────────────────────
-var RIBBON_LABEL_BY_LEVEL = { 3: 'Dark blue (top)', 2: 'Blue (gem)', 1: 'Sky blue (rich)' };
+// 리본 한글이름은 백엔드(views.py)가 constants.py(SSOT)에서 agent.ribbon_name 으로 내려줌 (하드코딩 X)
 
 
 // ─────────────────────────────────────
@@ -259,7 +276,7 @@ function makeInfoContent(agent) {
   // 리본 정보 블록 — ribbon_level 있을 때만 추가 (Phase B)
   var ribbonHtml = '';
   if (agent.ribbon_level && agent.ribbon_svg_url) {
-    var ribbonName = RIBBON_LABEL_BY_LEVEL[agent.ribbon_level] || '';
+    var ribbonName = agent.ribbon_name || '';
     var scoreText = (agent.ribbon_score != null) ? (' (' + agent.ribbon_score.toFixed(1) + '점)') : '';
     ribbonHtml = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;'
       + 'padding:6px 10px;background:#F5F7FB;border-radius:6px;">'
@@ -356,48 +373,18 @@ function createMarker(lat, lng, agent) {
 
 
 // ─────────────────────────────────────
-// 서울 범위 밖(지오코딩 오류 등) 좌표는 줌 계산에서 제외 — 한 점 때문에 멀어지는 것 방지
-// ─────────────────────────────────────
-function inSeoulRange(lat, lng) {
-  return lat > 37.30 && lat < 37.80 && lng > 126.60 && lng < 127.30;
-}
-
-
-// ─────────────────────────────────────
 // 모든 마커 렌더링
 // ─────────────────────────────────────
 function renderAllMarkers() {
   if (!mapAgents || !mapAgents.length) return;
-  var bounds = new kakao.maps.LatLngBounds();
   mapAgents.forEach(function (agent) {
     if (!agent.lat || !agent.lng) return;
     if (!markerMap[String(agent.id)]) createMarker(agent.lat, agent.lng, agent);
     else markerMap[String(agent.id)].marker.setMap(mapInstance);
-    if (inSeoulRange(agent.lat, agent.lng)) bounds.extend(new kakao.maps.LatLng(agent.lat, agent.lng));
   });
   Object.keys(markerMap).forEach(function (id) { markerMap[id].marker.setMap(mapInstance); });
-  if (Object.keys(markerMap).length > 0) {
-    mapInstance.relayout();      // ★ 숨겨졌던 지도가 보일 때 크기 재계산 (안 하면 줌이 멀리 어긋남)
-    mapInstance.setBounds(bounds);
-  }
-}
-
-
-// ─────────────────────────────────────
-// 전체 마커(좌표 + 지오코딩) 범위로 지도 맞춤 — 선택 동네에 꽉 차게
-// ─────────────────────────────────────
-function refitToAllMarkers() {
-  var ids = Object.keys(markerMap);
-  if (!ids.length) return;
-  var b = new kakao.maps.LatLngBounds();
-  var n = 0;
-  ids.forEach(function (id) {
-    var p = markerMap[id].position;
-    if (inSeoulRange(p.getLat(), p.getLng())) { b.extend(p); n++; }   // outlier 제외
-  });
-  if (!n) return;
-  mapInstance.relayout();
-  mapInstance.setBounds(b);
+  // 줌(view)은 구 지오코딩이 담당 → 여기선 크기 재계산만 (마커 setBounds는 불안정해서 제거)
+  if (Object.keys(markerMap).length > 0) mapInstance.relayout();
 }
 
 
@@ -480,11 +467,7 @@ function geocodeQueue(queue) {
   var progressEl = document.getElementById("geocode-progress");
   statusDiv.style.display = "flex";
   function processBatch(remaining) {
-    if (!remaining || remaining.length === 0) {
-      statusDiv.style.display = "none";
-      refitToAllMarkers();   // ★ 지오코딩 끝 → 좌표+지오코딩 마커 전체로 지도 맞춤
-      return;
-    }
+    if (!remaining || remaining.length === 0) { statusDiv.style.display = "none"; return; }
     var batch = remaining.splice(0, 5);
     var geocoder = new kakao.maps.services.Geocoder();
     var done = 0;
