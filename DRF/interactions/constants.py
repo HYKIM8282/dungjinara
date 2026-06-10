@@ -128,17 +128,3 @@ BOOKMARK_FULL_MARK   = 10     # 북마크 N개 이상이면 만점
 # 상대평가 작은 구 처리 (recalc_ribbon_levels):
 #   이 인원 미만인 구는 백분위 대신 순위 3등분 → Dark blue/Blue/Sky blue 가 다 나오게.
 SMALL_DISTRICT_SIZE  = 10
-
-# ─────────────────────────────────────────────────────────
-# 6) 글 호명 기반 가산 점수 (2026-05-26 신규)
-# ─────────────────────────────────────────────────────────
-# 흐름: 커뮤니티 글이 sentiment=positive 로 판정되면
-#       본문에서 RealEstateAgent.bsnm_cmpnm(사업자상호) 문자열을 매칭하여
-#       해당 중개사의 AgentRibbon.score 에 가산점을 누적한다.
-# 단위: 한 글에서 같은 중개사가 여러 번 호명돼도 최대 MAX_MENTIONS_PER_POST 회까지만
-#       카운트(애국판 조작/점수 폭등 방지). 한 글당 가산 상한 = 0.25 × 4 = +1.0점.
-# 사용처: sentiment/services.py extract_mentioned_agents() / bump_agent_score()
-#         community/tasks.py     analyze_post_task() positive 분기
-# 튜닝 시: 이 값만 바꾸면 끝 (호출부 수정 불필요).
-AGENT_SCORE_PER_MENTION = 0.25   # 호명 1회당 가산 점수 (AgentRibbon.score 누적 단위)
-MAX_MENTIONS_PER_POST   = 4      # 한 글에서 같은 중개사 호명 최대 카운트 횟수

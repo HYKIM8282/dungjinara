@@ -196,8 +196,7 @@ def analyze_post_task(self, post_id: int):
         return None
 
     # 5) 긍정 글이면 본문에서 호명된 중개사들의 AgentRibbon 캐시 갱신
-    #    호명 가산 자체는 sentiment/services.py 의 _compute_mention_bonus 가
-    #    stateless 로 재계산하므로, 여기선 "어떤 agent 의 캐시를 다시 매길지" 만 알리면 끝.
+    #    본문에 호명된 agent 를 찾아 각각 update_agent_ribbon 으로 재계산만 트리거.
     #    DRY: 호명 매칭 로직은 sentiment.services.find_mentioned_agents 단일 출처.
     if label == 'positive':
         from sentiment.services import find_mentioned_agents, update_agent_ribbon
