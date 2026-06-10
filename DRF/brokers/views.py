@@ -308,28 +308,35 @@ class BrokerListView(LoginRequiredMixin, View):
         #         broker1_list.js 가 받아서 SVG MarkerImage 로 표시.
         # 왜 별도 쿼리: 위 ribbons 는 현재 페이지(10개)만 대상이라 지도 마커엔 부족.
         # ─────────────────────────────────────────────────────────
+        # 리본 보유(level>0) 중개사만 — 좌표 유무 무관하게 (그룹 A·B 둘 다 사용)
         map_ribbons = {
             r.agent_id: r
-            for r in AgentRibbon.objects.filter(agent__in=qs.filter(lat__isnull=False, lng__isnull=False))
+            for r in AgentRibbon.objects.filter(agent__in=qs).exclude(level=0)
         }
 
-        # 그룹 A: DB에 좌표 있음 → 즉시 마커 (ribbon 정보 포함)
-        map_agents = []
-        for agent in qs.filter(lat__isnull=False, lng__isnull=False).values(
-            "id", "bsnm_cmpnm", "rdnmadr", "ld_code_nm", "lat", "lng", "sttus_se_code",
-        ):
+        def _attach_ribbon(agent):
             ribbon = map_ribbons.get(agent["id"])
-            agent["ribbon_level"]  = ribbon.level if ribbon else 0
-            agent["ribbon_score"]  = ribbon.score if ribbon else None
+            agent["ribbon_level"]   = ribbon.level if ribbon else 0
+            agent["ribbon_score"]   = ribbon.score if ribbon else None
             agent["ribbon_svg_url"] = ribbon.svg_url if ribbon else ""
-            map_agents.append(agent)
+            return agent
+
+        # 그룹 A: DB에 좌표 있음 → 즉시 마커 (ribbon 정보 포함)
+        map_agents = [
+            _attach_ribbon(a)
+            for a in qs.filter(lat__isnull=False, lng__isnull=False).values(
+                "id", "bsnm_cmpnm", "rdnmadr", "ld_code_nm", "lat", "lng", "sttus_se_code",
+            )
+        ]
         # 그룹 B: 좌표 없음 → JS 가 Kakao 지오코딩 후 마커 (최대 500건)
-        map_agents_addr = list(
-            qs.filter(lat__isnull=True)
+        #   ⭐ 리본 보유 중개사가 좌표 없을 수 있어 — 그룹 A처럼 리본 정보도 실어 보냄 (2026-06-10)
+        map_agents_addr = [
+            _attach_ribbon(a)
+            for a in qs.filter(lat__isnull=True)
               .exclude(rdnmadr__isnull=True)
               .exclude(rdnmadr="")
               .values("id", "bsnm_cmpnm", "rdnmadr", "ld_code_nm", "sttus_se_code")[:500]
-        )
+        ]
 
         return render(request, "brokers/broker1_list.html", {
             "page_obj":             page_obj,

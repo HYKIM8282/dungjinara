@@ -75,17 +75,17 @@
 ## 4. 등급 매핑 — ⭐ 상대평가 (구 단위 순위)
 
 등급(색)은 절대 점수가 아니라 **구(ld_code) 안에서의 순위**로 정한다 — `recalc_ribbon_levels` 배치가 담당.
-→ 점수 낮은 구도 **동네 상위는 리본을 받음**(점수 미달이어도 리본). 단 **활동 0이면 제외**, 폐업·보증만료는 게이트에서 컷.
+→ **공공+활동 하이브리드(2026-06-10):** 공공점수(보증·자격)만으로도 구 순위 상위면 리본을 받는다(**모든 구에 리본**). 활동(글·좋아요)은 점수를 높여 **순위를 올리는 부스터**. 폐업·보증만료는 게이트에서 score=0 → 컷(No color).
 
 | level | 점수 상수 | SVG | 색 | 부여 기준(구 내 순위) |
 |:---:|---|---|---|---|
 | 3 | `LEVEL_DARK_BLUE` | `level3_top.svg` | Dark blue | 상위 % (큰 구) |
 | 2 | `LEVEL_BLUE` | `level2_gem.svg` | Blue | 그다음 % |
 | 1 | `LEVEL_SKY_BLUE` | `level1_rich.svg` | Sky blue | 그다음 % |
-| 0 | `LEVEL_NONE` | (없음) | No color | 활동 0 / 게이트 탈락 |
+| 0 | `LEVEL_NONE` | (없음) | No color | 게이트 탈락(폐업·보증만료) / 구 순위 밖 |
 
 > 작은 구(`SMALL_DISTRICT_SIZE` 미만)는 인원을 3등분해 Dark blue/Blue/Sky blue 가 다 나오게 한다.
-> 컷 비율은 `recalc_ribbon_levels --blue/--green/--sky` 로 조절 (리본 개수 다이얼).
+> 컷 비율은 `recalc_ribbon_levels --dark-blue/--blue/--sky-blue` 로 조절 (리본 개수 다이얼).
 
 ---
 
