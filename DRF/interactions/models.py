@@ -311,7 +311,7 @@ class Ribbon(Attachable):
     Ribbon 의 RealEstateAgent 매칭은 더 이상 사용 안 함 — 부동산 점수는 AgentRibbon 단일 출처.
 
     단계 정의는 interactions/constants.py RIBBON_LEVELS 단일 출처.
-    색 진할수록 높은 등급: top(짙은남색) > gem(라벤더) > rich(하늘).
+    색 진할수록 높은 등급: top(Dark blue) > gem(Blue) > rich(Sky blue).
     DB 저장값: 'top' / 'gem' / 'rich' (코드키).
 
     필드:
@@ -398,17 +398,17 @@ class AgentRibbon(models.Model):
     - score (0~100) 가 핵심. 등급(level)은 score 임계값으로 자동 결정.
     - brokers 목록 페이지에 표시되는 리본의 데이터 원천.
 
-    점수 공식 (sentiment/services.py:update_agent_ribbon):
-      ┌─ Review sentiment 평균 (그 부동산 댓글들 긍정 점수)
-      ├─ Post sentiment 평균   (Post.related_agent FK 로 묶인 글들 긍정 점수)
-      └─ 인터랙션 정규화      ((view+like+bookmark) 합산 / 임계값 × 100)
-      → 있는 신호만 평균 → 0~100 → 등급 매핑
+    점수 공식 (정본: docs/ribbon_score_formula.md / 구현: sentiment/services.py:update_agent_ribbon):
+      ① 게이트(영업 중·보증 유효) 통과 못 하면 → 리본 없음(LEVEL_NONE)
+      ② 사실 30 (AI 없음): 보증 유효 15 + 자격자 비율 15 (연차 점수 없음 — 신입 차별 방지)
+      ③ 활동 70: 긍정언급 30(AI) + 좋아요 15 + 답변율 10 + 질문 6 + 공감 6 + 북마크 3
+      → 0~100 점수. 등급(색)은 recalc_ribbon_levels 가 구별 상대평가(순위)로 결정.
 
-    등급 임계값 (사용자 사양):
-      91~100 → LEVEL_BLUE  → ribbon_key='top'  (최상위, 짙은남색)
-      81~ 90 → LEVEL_GREEN → ribbon_key='gem'  (중간, 라벤더)
-      61~ 80 → LEVEL_RED   → ribbon_key='rich' (최하위, 하늘)
-      0~ 60 → LEVEL_NONE  → 리본 표시 안 함
+    등급 임계값 (사용자 사양 — 숫자 클수록 높은 등급):
+      91~100 → LEVEL_DARK_BLUE → ribbon_key='top'  (Dark blue, 최상위)
+      81~ 90 → LEVEL_BLUE      → ribbon_key='gem'  (Blue, 중간)
+      61~ 80 → LEVEL_SKY_BLUE  → ribbon_key='rich' (Sky blue, 최하위)
+      0~ 60 → LEVEL_NONE      → 리본 표시 안 함 (No color, 빈칸)
 
     재계산 트리거:
     - Review 작성/수정 → sentiment/signals.py → analyze_review_task → update_agent_ribbon
@@ -416,18 +416,18 @@ class AgentRibbon(models.Model):
     - PostLike/PostBookmark 변동 → community/signals.py → update_agent_ribbon
     """
 
-    # 리본 단계: 0=없음(0~60점), 1=블루(91~100), 2=녹색(81~90), 3=빨강(61~80)
-    # 1단계가 가장 높은 등급 (블루) — 사용자 요청 사양
-    LEVEL_NONE  = 0
-    LEVEL_BLUE  = 1   # 91~100점
-    LEVEL_GREEN = 2   # 81~90점
-    LEVEL_RED   = 3   # 61~80점
+    # 리본 단계 (숫자 클수록 높은 등급 — SVG 파일명 level3/2/1 과 일치, 2026-06-10):
+    #   3=Dark blue(91~100, 최상위) / 2=Blue(81~90) / 1=Sky blue(61~80) / 0=No color(0~60, 빈칸)
+    LEVEL_NONE      = 0   # 0~60점   → 리본 없음 (No color, 빈칸 — 모양 표시 안 함)
+    LEVEL_SKY_BLUE  = 1   # 61~80점  → rich (Sky blue, 최하위)
+    LEVEL_BLUE      = 2   # 81~90점  → gem  (Blue, 중간)
+    LEVEL_DARK_BLUE = 3   # 91~100점 → top  (Dark blue, 최상위)
 
     LEVEL_CHOICES = [
-        (LEVEL_NONE,  "리본 없음"),
-        (LEVEL_BLUE,  "🎀 1단계 (블루)"),
-        (LEVEL_GREEN, "🎀 2단계 (녹색)"),
-        (LEVEL_RED,   "🎀 3단계 (빨강)"),
+        (LEVEL_NONE,      "리본 없음 (No color)"),
+        (LEVEL_SKY_BLUE,  "🎀 Sky blue (61~80)"),
+        (LEVEL_BLUE,      "🎀 Blue (81~90)"),
+        (LEVEL_DARK_BLUE, "🎀 Dark blue (91~100)"),
     ]
 
     # ✅ 어느 중개사의 리본인지 (1:1 — 중개사당 1개)
@@ -463,6 +463,16 @@ class AgentRibbon(models.Model):
         verbose_name='기반 리뷰 수',
     )
 
+    # ✅ 사실/활동 점수 분리 저장 (2026-06-10 — 투명성 + 상대평가 활동 게이트용)
+    public_score = models.FloatField(
+        default=0.0,
+        verbose_name='사실 점수(0~30)',
+    )
+    community_score = models.FloatField(
+        default=0.0,
+        verbose_name='활동 점수(0~70)',
+    )
+
     updated_at = models.DateTimeField(auto_now=True, verbose_name='갱신 시각')
 
     class Meta:
@@ -475,13 +485,13 @@ class AgentRibbon(models.Model):
 
     # ─────────────────────────────────────────────────────
     # 글용 Ribbon 과 동일한 SVG 시스템 사용 (2026-05-27 통합)
-    # AgentRibbon.level (1/2/3) → 글용 코드키 (top/gem/rich) 매핑.
+    # AgentRibbon.level (3/2/1) → 글용 코드키 (top/gem/rich) 매핑.
     # interactions/constants.py 의 RIBBON_SVG_PATH/RIBBON_SVG_FILENAMES 단일 출처 재활용.
     # ─────────────────────────────────────────────────────
     RIBBON_KEY_BY_LEVEL = {
-        LEVEL_BLUE:  "top",    # 91~100 → top (최상위, 짙은남색)
-        LEVEL_GREEN: "gem",    # 81~ 90 → gem (중간, 라벤더)
-        LEVEL_RED:   "rich",   # 61~ 80 → rich (최하위, 하늘)
+        LEVEL_DARK_BLUE: "top",    # 91~100 → top  (Dark blue, 최상위)
+        LEVEL_BLUE:      "gem",    # 81~ 90 → gem  (Blue, 중간)
+        LEVEL_SKY_BLUE:  "rich",   # 61~ 80 → rich (Sky blue, 최하위)
     }
 
     @property

@@ -195,10 +195,10 @@ function initMap() {
 
 // ─────────────────────────────────────
 // 리본 라벨 매핑 (단계 → 한글이름) — Phase B (2026-05-27)
-// 백엔드(brokers/views.py)가 map_agents 에 ribbon_level(1/2/3)을 내려주면
+// 백엔드(brokers/views.py)가 map_agents 에 ribbon_level(3=top/2/1)을 내려주면
 // InfoWindow 에서 사람이 읽을 수 있는 이름으로 변환.
 // ─────────────────────────────────────
-var RIBBON_LABEL_BY_LEVEL = { 1: '으뜸 (top)', 2: '보석 (gem)', 3: '알찬 (rich)' };
+var RIBBON_LABEL_BY_LEVEL = { 3: 'Dark blue (top)', 2: 'Blue (gem)', 1: 'Sky blue (rich)' };
 
 
 // ─────────────────────────────────────
@@ -278,7 +278,7 @@ function createMarker(lat, lng, agent) {
     // ───── 리본 보유 broker: CustomOverlay ─────
     var contentEl = document.createElement('div');
     contentEl.className = 'ribbon-marker pulse';   // CSS 애니메이션 클래스
-    // data-level: model level (1=top, 2=gem, 3=rich) — CSS 가 단계별 사이즈 적용
+    // data-level: model level (3=top, 2=gem, 1=rich) — CSS 가 단계별 사이즈 적용
     contentEl.dataset.level = String(agent.ribbon_level);
     contentEl.innerHTML =
       '<img src="' + agent.ribbon_svg_url + '" '

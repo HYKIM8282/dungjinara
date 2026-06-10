@@ -201,18 +201,21 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
         ribbon, _ = AgentRibbon.objects.update_or_create(
             agent=agent,
             defaults={
-                "level":        AgentRibbon.LEVEL_NONE,   # 리본 없음
-                "score":        0.0,
-                "penalty":      0.0,
-                "review_count": 0,
+                "level":           AgentRibbon.LEVEL_NONE,   # 리본 없음
+                "score":           0.0,
+                "penalty":         0.0,
+                "review_count":    0,
+                "public_score":    0.0,
+                "community_score": 0.0,
             },
         )
         return ribbon
 
-    # ───── 점수 계산 (2026-06-05 새 공식: 공공 50 + 소통 50) ─────
+    # ───── 점수 계산 (2026-06-10 새 공식: 사실 30 + 활동 70) ─────
     # 정본: docs/ribbon_score_formula.md
-    #   🏢 공공 50 (사실, AI X): 보증+자격 30 / Q&A 답변율 10 / 커뮤답변 10
-    #   👥 소통 50 (AI는 글쓰기만): 글쓰기 20 / 질문 10 / 공감 10 / 좋아요 6 / 북마크 4
+    #   🏢 사실 30 (AI X): 보증 15 + 자격자 비율 15
+    #   👥 활동 70 (AI는 글 언급만): 긍정언급 30 + 좋아요 15 + 답변율 10 + 질문 6 + 공감 6 + 북마크 3
+    #   등급(색)은 recalc_ribbon_levels 가 구별 순위로 결정 (점수는 절대로 쌓기).
     public_score                  = _calc_public_score(agent)
     community_score, review_count = _calc_community_score(agent)
 
@@ -233,11 +236,11 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
 
     # 점수 → 등급 (사용자 사양 — interactions/models.py AgentRibbon docstring 참조)
     if final >= 91:
-        level = AgentRibbon.LEVEL_BLUE      # top  (짙은남색)
+        level = AgentRibbon.LEVEL_DARK_BLUE   # top  (Dark blue)
     elif final >= 81:
-        level = AgentRibbon.LEVEL_GREEN     # gem  (라벤더)
+        level = AgentRibbon.LEVEL_BLUE        # gem  (Blue)
     elif final >= 61:
-        level = AgentRibbon.LEVEL_RED       # rich (하늘)
+        level = AgentRibbon.LEVEL_SKY_BLUE    # rich (Sky blue)
     else:
         level = AgentRibbon.LEVEL_NONE
 
@@ -245,10 +248,12 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
     ribbon, _created = AgentRibbon.objects.update_or_create(
         agent=agent,
         defaults={
-            'level':        level,
-            'score':        round(final, 1),
-            'penalty':      round(penalty, 1),
-            'review_count': review_count,
+            'level':           level,
+            'score':           round(final, 1),
+            'penalty':         round(penalty, 1),
+            'review_count':    review_count,
+            'public_score':    round(public_score, 1),     # 사실 0~30 (활동 게이트·투명성용)
+            'community_score': round(community_score, 1),   # 활동 0~70
         },
     )
     return ribbon
@@ -258,71 +263,78 @@ def update_agent_ribbon(agent) -> Optional["AgentRibbon"]:  # type: ignore[name-
 # 새 공식 헬퍼 — 공공 50 / 소통 50 (2026-06-05, docs/ribbon_score_formula.md)
 # ─────────────────────────────────────────────────────────
 def _calc_public_score(agent) -> float:
-    """🏢 공공 50점 (사실 — AI 없음): 보증 + 자격경력 + Q&A답변율 + 커뮤답변.
+    """🏢 사실 30점 (AI 없음): 보증 유효 + 자격자 비율.
 
-    - 보증 15: 게이트 통과 = 보증 유효 → 15점 고정
-    - 자격경력 15: 사무소 '대표'의 자격취득일(crqfc_acqdt) 기준, 10년=만점 (2026-06-05 구현)
-    - Q&A 답변율 10: (답변한 질문 / 전체 질문) × 10
-    - 커뮤답변 0: 데이터 미정 → 임시 0
+    - 보증 15: 게이트 통과 = 보증 유효 → 15점 고정 (기한 임박 시 update_agent_ribbon 에서 감점)
+    - 자격자 비율 15: 사무소(jurirno) 직원 중 '공인중개사' 비율 × 15.
+        · 중개보조원/일반인을 제대로 구분 등록(표시)한, 자격자 위주 사무소에 가점.
+        · 연차(취득일)는 보지 않음 → 신입 공인중개사도 불이익 없음 (차별 방지, 2026-06-10).
     """
-    from django.utils import timezone
-    from interactions.models import Question
     from brokers.models import EBBrokerInfo
-
-    bojeung = 15.0           # 게이트 통과 = 보증 유효
-
-    # 자격경력 15점 — 사무소 '대표'의 자격취득일(crqfc_acqdt) 기준 (10년=만점)
-    jagyeok = 0.0
-    rep = (
-        EBBrokerInfo.objects
-        .filter(jurirno=agent.jurirno, ofcps_se_code_nm='대표',
-                crqfc_acqdt__isnull=False)
-        .order_by('crqfc_acqdt')          # 가장 오래된 = 경력이 긴 대표 1명
-        .first()
+    from interactions.constants import (
+        SCORE_BOJEUNG, SCORE_LICENSED_RATIO, LICENSED_TYPES, STAFF_TYPES,
     )
-    if rep:
-        years = max(0.0, (timezone.localdate() - rep.crqfc_acqdt).days / 365.25)
-        jagyeok = min(15.0, years / 10.0 * 15.0)
 
-    q_total    = Question.objects.filter(agent=agent).count()
-    q_answered = Question.objects.filter(agent=agent).exclude(answer='').count()
-    answer_rate = (q_answered / q_total * 10.0) if q_total else 0.0
+    bojeung = SCORE_BOJEUNG          # 게이트 통과 = 보증 유효
 
-    comm_answer = 0.0        # 임시 (커뮤니티 답변 데이터 미정)
-    return bojeung + jagyeok + answer_rate + comm_answer
+    # 자격자 비율 15 — 자격자(공인중개사+중개인) / 사람 전체(+중개보조원) × 15 (2026-06-10)
+    #   · 연차(취득일) 안 봄 → 신입 차별 X
+    #   · 중개보조원 많을수록 ↓ (무자격 실무 의존 = 위험 신호)
+    #   · '법인' 行은 사람 아님 → STAFF_TYPES 로 분모에서 제외
+    #   ⚠️ 사무소 직원 데이터(EBBrokerInfo)가 있어야 작동 — 없으면 0 (fetch_broker2 재수집 선행)
+    staff = EBBrokerInfo.objects.filter(
+        jurirno=agent.jurirno, brkr_asort_code_nm__in=STAFF_TYPES,
+    )
+    total_staff = staff.count()
+    if total_staff:
+        licensed = staff.filter(brkr_asort_code_nm__in=LICENSED_TYPES).count()
+        licensed_score = (licensed / total_staff) * SCORE_LICENSED_RATIO
+    else:
+        licensed_score = 0.0
+
+    return bojeung + licensed_score
 
 
 def _calc_community_score(agent):
-    """👥 소통 50점: 글쓰기20(AI) + 질문10 + 공감10 + 좋아요6 + 북마크4.
+    """👥 활동 70점: 긍정언급 30(AI) + 좋아요 15 + 답변율 10 + 질문 6 + 공감 6 + 북마크 3. (2026-06-10)
 
-    Returns: (소통점수 0~50, 관련 글 수)  — 관련 글 수는 AgentRibbon.review_count 로 저장.
+    좋아요·질문 등은 절대 카운트 — 구별 차등(상대평가)은 recalc_ribbon_levels 가 순위로 처리.
+    Returns: (활동점수 0~70, 관련 글 수)  — 관련 글 수는 AgentRibbon.review_count 로 저장.
     """
-    
     from interactions.models import Question
     from community.models import Post, PostLike, PostBookmark, PostMeToo
+    from interactions.constants import (
+        SCORE_MENTION, SCORE_LIKE, SCORE_ANSWER_RATE,
+        SCORE_QUESTION, SCORE_EMPATHY, SCORE_BOOKMARK,
+        LIKE_FULL_MARK, QUESTION_FULL_MARK, EMPATHY_FULL_MARK, BOOKMARK_FULL_MARK,
+    )
 
-    # ✍️ 글쓰기 20 — 관련 글 AI 긍정도 평균(0~100) → ×0.2 (⭐ AI는 여기만)
+    # ✍️ 긍정 글 언급 30 — 관련 글 AI 긍정도 평균(0~100) × 0.3 (⭐ AI는 여기만)
     post_part = _calc_post_sentiment_part(agent)            # 0~100 or None
-    writing = (post_part / 100.0 * 20.0) if post_part is not None else 0.0
+    mention = (post_part / 100.0 * SCORE_MENTION) if post_part is not None else 0.0
     post_count = Post.objects.filter(related_agent=agent).count()
 
-    # 💬 질문 수 10 — 10개 만점
-    q_count  = Question.objects.filter(agent=agent).count()
-    question = min(10.0, q_count / 10.0 * 10.0)
-
-    # 🤝 공감 10 — 관련 글의 '나도 겪었어요' 5개 만점
-    metoo   = PostMeToo.objects.filter(post__related_agent=agent).count()
-    empathy = min(10.0, metoo / 5.0 * 10.0)
-
-    # 👍 좋아요 6 — 20개 만점
+    # 👍 좋아요 15 — LIKE_FULL_MARK 개 만점 (절대 카운트, 순위는 recalc 가)
     likes      = PostLike.objects.filter(post__related_agent=agent).count()
-    like_score = min(6.0, likes / 20.0 * 6.0)
+    like_score = min(SCORE_LIKE, likes / LIKE_FULL_MARK * SCORE_LIKE)
 
-    # 🔖 북마크 4 — 10개 만점
+    # 💬 Q&A 답변율 10 — (답변한 질문 / 전체 질문) × 10. ⚠️ 답변 기능 전엔 0 (잠자는 점수)
+    q_total    = Question.objects.filter(agent=agent).count()
+    q_answered = Question.objects.filter(agent=agent).exclude(answer='').count()
+    answer_rate = (q_answered / q_total * SCORE_ANSWER_RATE) if q_total else 0.0
+
+    # ❓ 질문 수 6 — QUESTION_FULL_MARK 개 만점
+    question = min(SCORE_QUESTION, q_total / QUESTION_FULL_MARK * SCORE_QUESTION)
+
+    # 🤝 공감(나도 겪었어요) 6 — EMPATHY_FULL_MARK 개 만점
+    metoo   = PostMeToo.objects.filter(post__related_agent=agent).count()
+    empathy = min(SCORE_EMPATHY, metoo / EMPATHY_FULL_MARK * SCORE_EMPATHY)
+
+    # 🔖 북마크 3 — BOOKMARK_FULL_MARK 개 만점
     bookmarks      = PostBookmark.objects.filter(post__related_agent=agent).count()
-    bookmark_score = min(4.0, bookmarks / 10.0 * 4.0)
+    bookmark_score = min(SCORE_BOOKMARK, bookmarks / BOOKMARK_FULL_MARK * SCORE_BOOKMARK)
 
-    total = writing + question + empathy + like_score + bookmark_score
+    total = mention + like_score + answer_rate + question + empathy + bookmark_score
     return total, post_count
 
 
