@@ -186,8 +186,7 @@
         href="?ldcode={{ request.GET.ldcode }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">전체</a>
       {% for dong in dong_list %}
       <a class="al-dong-btn {% if selected_dong == dong %}is-active{% endif %}"
-        href="?ldcode={{ request.GET.ldcode }}&dong={{ dong }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">{{
-        dong }}</a>
+        href="?ldcode={{ request.GET.ldcode }}&dong={{ dong }}&bsnm_cmpnm={{ request.GET.bsnm_cmpnm }}&jurirno={{ request.GET.jurirno }}&sttus={{ request.GET.sttus }}">{{ dong }}</a>
       {% endfor %}
     </div>
   </div>
