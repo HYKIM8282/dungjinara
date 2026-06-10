@@ -301,10 +301,10 @@ class Command(BaseCommand):
             self.stdout.write(f'  │ 👥 활동(소통) : {ribbon.community_score:6.1f} / 70  │')
             self.stdout.write('  └─────────────────────────────────┘')
             level_label = {
-                3: '🔵 Dark blue (top)',
-                2: '🔷 Blue (gem)',
-                1: '💧 Sky blue (rich)',
-                0: '⚪ No color',
+                3: '🔵 으뜸 리본',
+                2: '🔷 보석 리본',
+                1: '💧 알찬 리본',
+                0: '⚪ 리본 없음',
             }.get(ribbon.level, '?')
             self.stdout.write(self.style.SUCCESS(
                 f'  ⭐ 최종: {ribbon.score:.1f}점 → {level_label} → ribbon_key="{ribbon.ribbon_key}"'
