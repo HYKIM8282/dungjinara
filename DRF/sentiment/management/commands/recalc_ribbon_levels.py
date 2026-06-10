@@ -37,10 +37,10 @@ class Command(BaseCommand):
             "--ldcode", type=str, default=None,
             help="특정 시군구코드만 (예: 11680 강남). 없으면 전체.",
         )
-        # 상대평가 컷 (상위 누적 비율) — 필요하면 발표 때 조정
-        parser.add_argument("--blue", type=float, default=0.10, help="상위 ~10% 블루")
-        parser.add_argument("--green", type=float, default=0.30, help="상위 ~30% 라벤더")
-        parser.add_argument("--sky", type=float, default=0.60, help="상위 ~60% 하늘")
+        # 상대평가 컷 (상위 누적 비율) — 리본 색 이름과 통일 (2026-06-10)
+        parser.add_argument("--dark-blue", type=float, default=0.10, help="상위 ~10% Dark blue(최상위)")
+        parser.add_argument("--blue",      type=float, default=0.30, help="상위 ~30% Blue(중간)")
+        parser.add_argument("--sky-blue",  type=float, default=0.60, help="상위 ~60% Sky blue(최하위)")
         parser.add_argument(
             "--by-dong", action="store_true",
             help="동(洞) 단위 상대평가 (mnnmadr 지번주소에서 법정동 추출). 없으면 구 단위.",
@@ -57,9 +57,10 @@ class Command(BaseCommand):
         total = qs.count()
         for i, agent in enumerate(qs.iterator(), 1):
             ribbon = update_agent_ribbon(agent)        # score 계산 + 저장 (기존 함수)
-            # 활동(소통)이 있어야 상대평가 대상 — "활동해야 리본" (2026-06-10).
-            # 절대 점수 미달이어도 동네 순위로 리본을 받지만, 활동 0 이면 제외(No color).
-            if ribbon and ribbon.community_score > 0:
+            # 게이트(영업·보증) 통과 = 공공점수>0 이면 상대평가 대상 (2026-06-10 공공+활동 하이브리드).
+            # 공공데이터(보증·자격)로 모든 구에 리본 부여 + 활동은 점수 부스터로 순위 상승.
+            # (폐업·보증만료는 update_agent_ribbon 게이트에서 score=0 → 자동 제외 = No color)
+            if ribbon and ribbon.score > 0:
                 if opts["by_dong"]:
                     # mnnmadr(지번주소)에서 '동'으로 끝나는 토큰 = 법정동 (예: 강남구 역삼동 → 역삼동)
                     parts = (agent.mnnmadr or "").split()
@@ -77,12 +78,12 @@ class Command(BaseCommand):
         # ❌ floor_score 없음: 절대 점수 미달이어도 동네 순위로 리본 (형 의도 = 상대평가).
         from interactions.constants import SMALL_DISTRICT_SIZE
         self.stdout.write("② 시군구별 상대평가 등급 재할당...")
-        blue, green, sky = opts["blue"], opts["green"], opts["sky"]
+        dark_blue, blue, sky_blue = opts["dark_blue"], opts["blue"], opts["sky_blue"]
         TIERS = [AgentRibbon.LEVEL_DARK_BLUE, AgentRibbon.LEVEL_BLUE, AgentRibbon.LEVEL_SKY_BLUE]
         for ld_code, ribbons in sorted(groups.items()):
             ribbons.sort(key=lambda r: r.score, reverse=True)   # 높은 점수 먼저
             n = len(ribbons)
-            n_blue = n_green = n_sky = 0
+            n_dark = n_blue = n_sky = 0
             for rank, r in enumerate(ribbons):
                 if n < SMALL_DISTRICT_SIZE:
                     # 작은 구: 순위를 3등분 → 위에서부터 Dark blue/Blue/Sky blue 골고루
@@ -90,17 +91,17 @@ class Command(BaseCommand):
                 else:
                     # 큰 구: 백분위 컷
                     pct = rank / n              # 0=최상위, 1=최하위
-                    if   pct < blue:  r.level = AgentRibbon.LEVEL_DARK_BLUE
-                    elif pct < green: r.level = AgentRibbon.LEVEL_BLUE
-                    elif pct < sky:   r.level = AgentRibbon.LEVEL_SKY_BLUE
+                    if   pct < dark_blue: r.level = AgentRibbon.LEVEL_DARK_BLUE
+                    elif pct < blue:      r.level = AgentRibbon.LEVEL_BLUE
+                    elif pct < sky_blue:  r.level = AgentRibbon.LEVEL_SKY_BLUE
                     else:             r.level = AgentRibbon.LEVEL_NONE
                 # 등급별 카운트
-                if   r.level == AgentRibbon.LEVEL_DARK_BLUE: n_blue += 1
-                elif r.level == AgentRibbon.LEVEL_BLUE:      n_green += 1
-                elif r.level == AgentRibbon.LEVEL_SKY_BLUE:  n_sky += 1
+                if   r.level == AgentRibbon.LEVEL_DARK_BLUE: n_dark += 1
+                elif r.level == AgentRibbon.LEVEL_BLUE:      n_blue += 1
+                elif r.level == AgentRibbon.LEVEL_SKY_BLUE:  n_sky  += 1
                 r.save(update_fields=["level"])
             self.stdout.write(
-                f"  {ld_code}: {n}명 → Dark blue {n_blue} / Blue {n_green} / Sky blue {n_sky}"
+                f"  {ld_code}: {n}명 → Dark blue {n_dark} / Blue {n_blue} / Sky blue {n_sky}"
             )
 
         self.stdout.write(self.style.SUCCESS(f"✅ {len(groups)}개 구 상대평가 완료"))
