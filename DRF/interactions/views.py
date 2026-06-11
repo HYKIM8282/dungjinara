@@ -8,6 +8,7 @@ from rest_framework.response import Response
 from django.utils import timezone
 
 from brokers.models import RealEstateAgent
+from accounts.permissions import IsBroker   # 중개사(broker 그룹)만 답변 허용 — C 단계 부품 재사용
 from .models import Image, Review, Question
 from .forms import ReviewForm
 from .serializers import ImageSerializer, ReviewSerializer, QuestionSerializer
@@ -61,9 +62,12 @@ class QuestionViewSet(viewsets.ModelViewSet):
         serializer.save(author=self.request.user)
 
     @action(detail=True, methods=['post'],
-            permission_classes=[permissions.IsAuthenticated])
+            permission_classes=[permissions.IsAuthenticated, IsBroker])
     def answer(self, request, pk=None):
-        """중개사(대표) 답변 — 답변 본문을 채우고 답변일을 기록."""
+        """중개사(대표) 답변 — 답변 본문을 채우고 답변일을 기록.
+
+        권한: IsAuthenticated + IsBroker (broker 그룹만). 비중개사는 403.
+        """
         question = self.get_object()
         question.answer      = (request.data.get('answer') or '').strip()
         question.answered_at = timezone.now()
