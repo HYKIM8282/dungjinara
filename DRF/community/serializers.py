@@ -5,6 +5,8 @@ from rest_framework import serializers
 from brokers.models import RealEstateAgent
 from interactions.models import Ribbon
 from interactions.serializers import ImageSerializer, RibbonSerializer
+from .permissions import can_write
+
 
 from .constants import (
     CONTENT_MAX_LENGTH,
@@ -200,6 +202,15 @@ class PostSerializer(serializers.ModelSerializer):
         tab          = attrs.get("tab",          getattr(self.instance, "tab",          None))
         subcategory  = attrs.get("subcategory",  getattr(self.instance, "subcategory",  None))
         extra_fields = attrs.get("extra_fields", getattr(self.instance, "extra_fields", {}) or {})
+
+        # 0) 글쓰기 권한 — 이 사용자가 이 탭에 쓸 수 있나 (작성·수정 공통)
+        write_tab = tab or "commune"          # tab 미지정 새 글은 모델 기본값 commune
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user is not None and not can_write(user, write_tab):
+            raise serializers.ValidationError({
+                "tab": "이 카테고리에는 글을 쓸 권한이 없어요."
+            })
 
         # 1) 탭↔서브 정합성 — 예: tab=commune 인데 subcategory=contract_review 차단
         if tab and subcategory:
