@@ -1,3 +1,105 @@
-from django.test import TestCase
+from datetime import date
 
-# Create your tests here.
+from django.test import TestCase
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from rest_framework.test import APIClient
+
+from accounts.constants import GROUP_BROKER
+from brokers.models import RealEstateAgent
+from interactions.models import Question
+
+User = get_user_model()
+
+
+def make_agent(jurirno="1111"):
+    """테스트용 중개사무소 1개 — 필수 필드만 채움."""
+    return RealEstateAgent.objects.create(
+        ld_code="11680", ld_code_nm="강남구", jurirno=jurirno,
+        bsnm_cmpnm="테스트공인", brkr_nm="홍길동",
+        sttus_se_code="01", sttus_se_code_nm="영업중",
+        regist_de=date(2020, 1, 1), last_updt_dt=date(2026, 1, 1),
+    )
+
+
+def _items(resp):
+    """페이지네이션(dict) / 비페이지(list) 양쪽에서 목록 꺼내기."""
+    data = resp.data
+    return data["results"] if isinstance(data, dict) and "results" in data else data
+
+
+class QnaAnonymousConsultTest(TestCase):
+    """❓ 중개사 Q&A — 익명 1:1 상담 (2026-06-11)."""
+
+    def setUp(self):
+        self.agent  = make_agent()
+        self.member = User.objects.create_user("member1", password="x")   # 질문자
+        self.other  = User.objects.create_user("other1",  password="x")   # 무관한 회원
+        self.broker = User.objects.create_user("broker1", password="x")   # 중개사
+        self.broker.groups.add(Group.objects.get(name=GROUP_BROKER))
+        self.staff  = User.objects.create_user("staff1",  password="x", is_staff=True)
+
+    def _post(self, user, **extra):
+        c = APIClient(); c.force_authenticate(user=user)
+        payload = {"agent": self.agent.id, "content": "상담 문의", **extra}
+        return c.post("/interactions/api/questions/", payload, format="json")
+
+    def _list(self, user=None):
+        c = APIClient()
+        if user:
+            c.force_authenticate(user=user)
+        return c.get(f"/interactions/api/questions/?agent={self.agent.id}")
+
+    # ── 조건 수집 ────────────────────────────────────────────
+    def test_create_with_conditions(self):
+        r = self._post(self.member, deal_type="전세",
+                       wish_conditions={"household": "신혼", "must_have": ["주차", "반려동물"], "budget": "2억"})
+        self.assertEqual(r.status_code, 201, r.content)
+        q = Question.objects.get()
+        self.assertEqual(q.author, self.member)          # DB엔 진짜 author 저장
+        self.assertEqual(q.deal_type, "전세")
+        self.assertEqual(q.wish_conditions["must_have"], ["주차", "반려동물"])
+
+    def test_invalid_deal_type_rejected(self):
+        self.assertEqual(self._post(self.member, deal_type="없는값").status_code, 400)
+
+    def test_invalid_must_have_rejected(self):
+        self.assertEqual(self._post(self.member, wish_conditions={"must_have": ["존재안함"]}).status_code, 400)
+
+    # ── 익명 ────────────────────────────────────────────────
+    def test_author_name_is_anonymous(self):
+        self._post(self.member, deal_type="전세")
+        items = _items(self._list(self.member))   # 본인이 봐도 이름은 '익명'
+        self.assertEqual(items[0]["author_name"], "익명")
+        self.assertTrue(items[0]["is_mine"])       # 본인 구분은 is_mine 으로
+
+    # ── 1:1 비공개 (3역할) ──────────────────────────────────
+    def test_privacy_member_sees_only_own(self):
+        self._post(self.member)
+        self.assertEqual(len(_items(self._list(self.other))), 0)   # 남의 질문 안 보임
+
+    def test_privacy_broker_sees_all(self):
+        self._post(self.member)
+        self.assertEqual(len(_items(self._list(self.broker))), 1)  # 중개사는 전체
+
+    def test_privacy_staff_sees_all(self):
+        self._post(self.member)
+        self.assertEqual(len(_items(self._list(self.staff))), 1)   # 관리자는 전체
+
+    def test_privacy_anon_sees_none(self):
+        self._post(self.member)
+        self.assertEqual(len(_items(self._list(None))), 0)         # 비로그인 차단
+
+    # ── 답변 권한 (IsBroker) ────────────────────────────────
+    def test_answer_requires_broker(self):
+        self._post(self.member)
+        q = Question.objects.get()
+        # 일반 회원 → 403
+        c = APIClient(); c.force_authenticate(user=self.other)
+        self.assertEqual(c.post(f"/interactions/api/questions/{q.id}/answer/", {"answer": "x"}, format="json").status_code, 403)
+        # 중개사 → 200
+        c2 = APIClient(); c2.force_authenticate(user=self.broker)
+        r = c2.post(f"/interactions/api/questions/{q.id}/answer/", {"answer": "답변입니다"}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)
+        q.refresh_from_db()
+        self.assertTrue(q.is_answered)

@@ -2,6 +2,7 @@ from django.utils.timesince import timesince
 from rest_framework import serializers
 from .models import Review, Image, Ribbon, Comment, CommentLike, CommentBookmark, Question
 from .constants import RIBBON_SVG_PATH, RIBBON_SVG_FILENAMES
+from . import qna_constants   # 손님 조건 수집 선택지(거래유형/입주시기/… ) 단일 출처
 
 
 class ImageSerializer(serializers.ModelSerializer):
@@ -78,20 +79,79 @@ class ReviewSerializer(serializers.ModelSerializer):
 # answer 는 read_only — 'answer' 액션으로만 채움(중개사 대표 답변).
 # ─────────────────────────────────────────────────────────
 class QuestionSerializer(serializers.ModelSerializer):
-    """❓ 중개사 Q&A 직렬화 — 질문 + 답변. ReviewSerializer 패턴 차용."""
+    """❓ 중개사 Q&A 직렬화 — 익명 1:1 상담 (2026-06-11 개편).
 
-    author_name = serializers.CharField(source='author.username',    read_only=True)
-    agent_name  = serializers.CharField(source='agent.bsnm_cmpnm',   read_only=True)
+    - author_name 은 항상 '익명' — 질문자/중개사 양쪽 익명 소통.
+      (DB 엔 진짜 author 가 저장됨 → admin 에서만 실명 검수)
+    - is_mine 으로 작성자 본인은 '내 질문' 을 구분.
+    - deal_type / wish_conditions = 손님 조건 7종 (qna_constants.py 화이트리스트 검증).
+    """
+
+    author_name = serializers.SerializerMethodField()   # 익명 고정
+    agent_name  = serializers.CharField(source='agent.bsnm_cmpnm', read_only=True)
     is_answered = serializers.BooleanField(read_only=True)
+    is_mine     = serializers.SerializerMethodField()
 
     class Meta:
         model  = Question
         fields = [
-            'id', 'agent', 'author', 'author_name', 'agent_name',
-            'content', 'answer', 'answered_at', 'is_answered', 'created_at',
+            'id', 'agent', 'author', 'author_name', 'agent_name', 'is_mine',
+            'content', 'deal_type', 'wish_conditions',
+            'answer', 'answered_at', 'is_answered', 'created_at',
         ]
         # author 자동 / answer·answered_at 은 'answer' 액션으로만 채움
         read_only_fields = ['author', 'answer', 'answered_at', 'created_at']
+
+    def get_author_name(self, obj):
+        # 익명 1:1 상담 — 화면엔 항상 '익명'. 본인 구분은 is_mine 으로.
+        return "익명"
+
+    def get_is_mine(self, obj):
+        # 로그인 사용자가 이 질문의 작성자인가 (비로그인 False) — Comment.get_is_mine 과 동일 패턴
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+        return obj.author_id == request.user.id
+
+    def validate_deal_type(self, value):
+        # 빈 값(선택 안 함) 허용. 값이 있으면 화이트리스트 안이어야 함.
+        if value and value not in qna_constants.DEAL_TYPE_CHOICES:
+            raise serializers.ValidationError("거래유형 값이 올바르지 않습니다.")
+        return value
+
+    def validate_wish_conditions(self, value):
+        # JSONField — dict 만 허용, 각 키를 qna_constants.WISH_CONDITION_SPEC 규칙으로 검사.
+        # 모르는 키는 조용히 버려서(잔재 방지) 항목이 바뀌어도 옛 데이터가 에러 안 나게.
+        if value in (None, ""):
+            return {}
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("희망 조건 형식이 올바르지 않습니다.")
+        spec = qna_constants.WISH_CONDITION_SPEC
+        cleaned = {}
+        for key, raw in value.items():
+            rule = spec.get(key)
+            if rule is None:
+                continue
+            kind = rule["kind"]
+            if kind == "single":
+                if raw and raw not in rule["choices"]:
+                    raise serializers.ValidationError(f"'{key}' 값이 선택지에 없습니다.")
+                cleaned[key] = raw
+            elif kind == "multi":
+                if not isinstance(raw, list):
+                    raise serializers.ValidationError(f"'{key}' 는 목록이어야 합니다.")
+                bad = [v for v in raw if v not in rule["choices"]]
+                if bad:
+                    raise serializers.ValidationError(f"'{key}' 에 선택지 밖 값: {bad}")
+                cleaned[key] = raw
+            elif kind == "free":
+                text = (raw or "").strip()
+                if len(text) > qna_constants.WISH_FREETEXT_MAX_LENGTH:
+                    raise serializers.ValidationError(
+                        f"'{key}' 는 {qna_constants.WISH_FREETEXT_MAX_LENGTH}자 이내로 적어주세요."
+                    )
+                cleaned[key] = text
+        return cleaned
 
 
 # ─────────────────────────────────────────────────────────

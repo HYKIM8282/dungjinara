@@ -73,6 +73,23 @@ class Question(models.Model):
     )
     content = models.TextField(verbose_name='질문 내용')
 
+    # ── 손님 조건 수집 (2026-06-11 — 익명 1:1 상담 개편) ──────────
+    # 선택지 단일 출처: interactions/qna_constants.py (검증은 serializers.py 에서).
+    # deal_type 만 별도 컬럼인 이유: "전세 문의만 모아보기" 같은 필터를 살리려고.
+    #   나머지(입주시기·가구·주택유형·필수조건·예산·지역)는 wish_conditions 하나에 모아,
+    #   항목을 바꿔도 마이그레이션 없이 qna_constants.py 한 줄만 고치면 되게 한다.
+    deal_type = models.CharField(
+        max_length=10, blank=True, default='',
+        verbose_name='거래유형',           # 매매/전세/월세 (DEAL_TYPE_CHOICES)
+    )
+    wish_conditions = models.JSONField(
+        default=dict, blank=True,
+        verbose_name='희망 조건',
+        # 예: {"budget":"보증금2억/대출1억", "region":"강남구 역삼동",
+        #      "move_in":"1개월 내", "household":"신혼", "home_type":"아파트",
+        #      "must_have":["주차","반려동물"]}
+    )
+
     # 중개사(대표) 답변 — 비어있으면 '미답변'
     answer      = models.TextField(blank=True, default='', verbose_name='중개사 답변')
     answered_at = models.DateTimeField(null=True, blank=True, verbose_name='답변일')
