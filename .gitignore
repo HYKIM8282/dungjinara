@@ -37,6 +37,8 @@ data/raw/
 
 # 옵시디언 vault (심볼릭 링크 또는 디렉토리)
 docs-vault
+# 깨진 심볼릭링크(개인 vault 경로) — 정본은 docs/commands_cheatsheet.md (2026-06-12)
+CHEATSHEET.md
 data_backup*.json
 db.sqlite3.backup*
 # DB 백업 (pg_dump .dump + backups 폴더) — 데이터/용량 커서 깃 제외
