@@ -11,7 +11,7 @@
 | [0001](0001-viewset-based-drf-structure.md) | ViewSet 기반 DRF 구조 채택 | Accepted |
 | [0002](0002-manageable-frontend-layout.md) | 관리 가능한 프론트엔드 레이아웃 | Accepted |
 | [0004](0004-national-verified-data.md) | 국가 확인 데이터 통합 원칙 | Accepted |
-| ┗ [0004a](0004a-mvp-cut.md) | (부속) 발표 MVP cut | Accepted |
+| ┗ [0004a](0004a-mvp-cut.md) | (부속) 발표 MVP cut | Proposed |
 | ┗ [0004b](0004b-sources-license-check.md) | (부속) 데이터 출처 약관·라이선스 확인 | Accepted |
 | [0005](0005-public-data-first.md) | 공공데이터 우선 정책 | Accepted |
 

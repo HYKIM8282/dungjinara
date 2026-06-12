@@ -355,34 +355,81 @@ document.querySelectorAll(".btn-review-delete").forEach(function (btn) {
   const section = document.querySelector(".qna-section");
   if (!section) return;
   const agentId = section.dataset.agentId;
+  const isBroker = section.dataset.isBroker === "1";   // 중개사만 답변창 노출 (게이팅)
   const listEl = document.getElementById("qnaList");
   const chip = document.getElementById("qnaCountChip");
 
   function esc(s) { return (s || "").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
+  // 손님이 제출한 희망 조건을 한 줄 요약으로 (있는 것만)
+  function condLine(q) {
+    var parts = [];
+    if (q.deal_type) parts.push(q.deal_type);
+    var w = q.wish_conditions || {};
+    if (w.home_type) parts.push(w.home_type);
+    if (w.household) parts.push(w.household);
+    if (w.move_in)   parts.push("입주:" + w.move_in);
+    if (w.budget)    parts.push("예산:" + w.budget);
+    if (w.region)    parts.push("지역:" + w.region);
+    if (w.must_have && w.must_have.length) parts.push("필수:" + w.must_have.join("·"));
+    if (!parts.length) return "";
+    return '<div style="font-size:12px;color:#666;margin-top:4px;">📋 ' + esc(parts.join(" / ")) + "</div>";
+  }
+
   function render(items) {
     if (chip) chip.textContent = items.length + "건";
     if (!items.length) {
-      listEl.innerHTML = '<p style="color:#999;padding:12px 0;">아직 질문이 없어요. 첫 질문을 남겨보세요!</p>';
+      listEl.innerHTML = '<p style="color:#999;padding:12px 0;">아직 상담 내역이 없어요.</p>';
       return;
     }
     listEl.innerHTML = items.map(function (q) {
-      var ans = q.is_answered
-        ? '<div style="background:#e8f5e9;padding:8px;border-radius:8px;margin-top:6px;"><b>💬 중개사 답변</b><br>' + esc(q.answer) + "</div>"
-        : '<div style="margin-top:6px;display:flex;gap:6px;">'
+      var ans;
+      if (q.is_answered) {
+        ans = '<div style="background:#e8f5e9;padding:8px;border-radius:8px;margin-top:6px;"><b>💬 중개사 답변</b><br>' + esc(q.answer) + "</div>";
+      } else if (isBroker) {
+        // ✅ 중개사에게만 답변 입력칸 노출 (이전: 모든 사용자에게 노출되던 버그 수정)
+        ans = '<div style="margin-top:6px;display:flex;gap:6px;">'
           + '<input type="text" class="qna-ans-input" data-qid="' + q.id + '" placeholder="중개사 답변 입력" style="flex:1;padding:6px;border:1px solid #ddd;border-radius:6px;">'
           + '<button type="button" class="btn-write-review qna-ans-btn" data-qid="' + q.id + '" style="white-space:nowrap;">답변</button></div>';
+      } else {
+        ans = '<div style="margin-top:6px;color:#f59e0b;font-size:13px;">⏳ 답변 대기중</div>';
+      }
+      var mine = q.is_mine ? ' <span style="font-size:11px;color:#2563eb;">(내 질문)</span>' : "";
       return '<div class="review-card" style="margin:8px 0;">'
-        + '<div class="d-flex justify-content-between"><span class="rv-author">' + esc(q.author_name) + "</span>"
+        + '<div class="d-flex justify-content-between"><span class="rv-author">' + esc(q.author_name) + mine + "</span>"
         + '<span class="rv-date">' + (q.created_at || "").slice(0, 10) + "</span></div>"
-        + '<p class="rv-content">❓ ' + esc(q.content) + "</p>" + ans + "</div>";
+        + '<p class="rv-content">❓ ' + esc(q.content) + "</p>" + condLine(q) + ans + "</div>";
     }).join("");
   }
 
   function load() {
     apiClient.get("/interactions/api/questions/?agent=" + agentId)
       .then(function (r) { render(r.data.results || r.data); })  // DRF 페이지네이션 대응
-      .catch(function () { listEl.innerHTML = '<p style="color:#c62828;">질문을 불러오지 못했어요.</p>'; });
+      .catch(function () { listEl.innerHTML = '<p style="color:#c62828;">상담 내역을 불러오지 못했어요.</p>'; });
+  }
+
+  // 희망 조건을 폼에서 모아 wish_conditions(dict) 로 — 선택 안 한 칸은 제외
+  function collectWish() {
+    var wish = {};
+    [["qnaMoveIn", "move_in"], ["qnaHousehold", "household"], ["qnaHomeType", "home_type"]].forEach(function (p) {
+      var el = document.getElementById(p[0]);
+      if (el && el.value) wish[p[1]] = el.value;
+    });
+    var budget = (document.getElementById("qnaBudget") || {}).value;
+    if (budget && budget.trim()) wish.budget = budget.trim();
+    var region = (document.getElementById("qnaRegion") || {}).value;
+    if (region && region.trim()) wish.region = region.trim();
+    var must = Array.prototype.slice.call(document.querySelectorAll(".qna-must:checked")).map(function (c) { return c.value; });
+    if (must.length) wish.must_have = must;
+    return wish;
+  }
+
+  function resetForm() {
+    ["qnaInput", "qnaDealType", "qnaMoveIn", "qnaHousehold", "qnaHomeType", "qnaBudget", "qnaRegion"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    document.querySelectorAll(".qna-must:checked").forEach(function (c) { c.checked = false; });
   }
 
   var submitBtn = document.getElementById("qnaSubmit");
@@ -390,9 +437,12 @@ document.querySelectorAll(".btn-review-delete").forEach(function (btn) {
     submitBtn.addEventListener("click", function () {
       var input = document.getElementById("qnaInput");
       var content = input.value.trim();
-      if (!content) return;
-      apiClient.post("/interactions/api/questions/", { agent: agentId, content: content })
-        .then(function () { input.value = ""; load(); })
+      if (!content) { alert("질문 내용을 적어주세요."); return; }
+      var dealType = (document.getElementById("qnaDealType") || {}).value || "";
+      apiClient.post("/interactions/api/questions/", {
+        agent: agentId, content: content, deal_type: dealType, wish_conditions: collectWish(),
+      })
+        .then(function () { resetForm(); load(); })
         .catch(function () { alert("질문 등록 실패 (로그인 필요할 수 있어요)"); });
     });
   }

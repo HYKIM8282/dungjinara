@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from django.utils import timezone
 
 from brokers.models import RealEstateAgent
-from accounts.permissions import IsBroker   # 중개사(broker 그룹)만 답변 허용 — C 단계 부품 재사용
+from accounts.permissions import IsBroker, is_broker   # 중개사 판정 부품 재사용 (복붙 금지)
 from .models import Image, Review, Question
 from .forms import ReviewForm
 from .serializers import ImageSerializer, ReviewSerializer, QuestionSerializer
@@ -55,7 +55,18 @@ class QuestionViewSet(viewsets.ModelViewSet):
         agent_id = self.request.query_params.get('agent')
         if agent_id:
             qs = qs.filter(agent_id=agent_id)
-        return qs
+
+        # ── 익명 1:1 비공개 (2026-06-11) ─────────────────────────
+        # 질문은 본인/중개사/관리자만 볼 수 있다. 익명이라 '목록 자체'를 권한으로 거른다.
+        #   - 비로그인        → 아무것도 안 보임
+        #   - 중개사·관리자    → 전체 열람(답변하려면 봐야 함)
+        #   - 일반 로그인 회원 → 내 질문만
+        user = self.request.user
+        if not user.is_authenticated:
+            return qs.none()
+        if user.is_staff or is_broker(user):
+            return qs
+        return qs.filter(author=user)
 
     def perform_create(self, serializer):
         # ✅ 질문자(author) 자동 저장 — agent 는 body 로 받음

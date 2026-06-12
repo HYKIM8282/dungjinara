@@ -188,17 +188,58 @@
   </div>
   {% endif %}
 
-  {# ❓ 중개사 Q&A — axios 동적 렌더 (static/js/brokers/broker_detail.js) #}
-  <div class="qna-section" data-agent-id="{{ agent.pk }}" style="margin:24px 0;">
+  {# ❓ 중개사 Q&A — 익명 1:1 상담 (axios 동적 렌더: static/js/brokers/broker_detail.js) #}
+  {# 폼 선택지(qna_*)와 is_broker_user 는 brokers/views.py BrokerDetailView 가 내려줌 — JS 하드코딩 금지 #}
+  <div class="qna-section" data-agent-id="{{ agent.pk }}"
+       data-is-broker="{% if is_broker_user %}1{% else %}0{% endif %}" style="margin:24px 0;">
     <div class="review-title">
-      ❓ 중개사에게 질문하기 <span class="count-chip" id="qnaCountChip">0건</span>
+      ❓ 중개사에게 1:1 익명 상담 <span class="count-chip" id="qnaCountChip">0건</span>
     </div>
+    <p style="color:#888;font-size:13px;margin:4px 0 10px;">🔒 익명으로 진행돼요. 작성한 내용은 담당 중개사와 본인만 볼 수 있어요.</p>
     {% if user.is_authenticated %}
-    <div style="margin:8px 0;">
+    <div class="qna-form" style="margin:8px 0;display:flex;flex-direction:column;gap:8px;">
+
+      {# 드롭다운 4종 — 거래유형/입주시기/가구구성/주택유형 #}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <select id="qnaDealType" class="qna-field">
+          <option value="">거래유형</option>
+          {% for opt in qna_deal_types %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+        </select>
+        <select id="qnaMoveIn" class="qna-field">
+          <option value="">입주시기</option>
+          {% for opt in qna_move_ins %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+        </select>
+        <select id="qnaHousehold" class="qna-field">
+          <option value="">가구구성</option>
+          {% for opt in qna_households %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+        </select>
+        <select id="qnaHomeType" class="qna-field">
+          <option value="">주택유형</option>
+          {% for opt in qna_home_types %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+        </select>
+      </div>
+
+      {# 자유입력 2종 — 예산/희망지역 #}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="qnaBudget" maxlength="100" placeholder="예산 (예: 보증금 2억 / 대출 1억)" style="flex:1;min-width:180px;padding:6px;border:1px solid #ddd;border-radius:6px;">
+        <input type="text" id="qnaRegion" maxlength="100" placeholder="희망지역·동선 (예: 강남구 역삼동, 역세권)" style="flex:1;min-width:180px;padding:6px;border:1px solid #ddd;border-radius:6px;">
+      </div>
+
+      {# 체크박스 — 필수조건(여러 개) #}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;">
+        <span style="color:#555;">필수조건:</span>
+        {% for opt in qna_must_haves %}
+        <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" class="qna-must" value="{{ opt }}"> {{ opt }}
+        </label>
+        {% endfor %}
+      </div>
+
+      {# 질문 내용 #}
       <textarea id="qnaInput" rows="2" maxlength="500"
-        placeholder="중개사에게 궁금한 점을 물어보세요 (예: 이 매물 아직 거래 가능한가요?)"
+        placeholder="중개사에게 궁금한 점을 적어주세요 (예: 이 조건에 맞는 매물 있을까요?)"
         style="width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;resize:vertical;box-sizing:border-box;"></textarea>
-      <button type="button" id="qnaSubmit" class="btn-write-review" style="margin-top:6px;">질문 등록</button>
+      <button type="button" id="qnaSubmit" class="btn-write-review" style="align-self:flex-start;">질문 등록</button>
     </div>
     {% else %}
     <a href="{% url 'login' %}?next={{ request.path }}" class="btn-write-review disabled">🔒 로그인 후 질문 가능</a>

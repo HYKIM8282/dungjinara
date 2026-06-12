@@ -1,5 +1,17 @@
 from django.contrib import admin
-from .models import Review, Image, Ribbon, AgentRibbon
+from .models import Review, Image, Ribbon, AgentRibbon, Question
+
+
+# ─────────────────────────────────────────────────────────
+# QuestionAdmin — 익명 1:1 상담 검수 (2026-06-11)
+# 화면(API)엔 '익명'이지만 admin 에선 실제 author 를 봐야 신고·검수가 가능.
+# ─────────────────────────────────────────────────────────
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display   = ['id', 'agent', 'author', 'deal_type', 'is_answered', 'created_at']
+    list_filter    = ['deal_type', 'created_at']
+    search_fields  = ['content', 'answer', 'author__username', 'agent__bsnm_cmpnm']
+    readonly_fields = ['created_at', 'updated_at']
 
 
 @admin.register(Review)

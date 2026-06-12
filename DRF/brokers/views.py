@@ -1,5 +1,5 @@
 from django.core.paginator import Paginator
-from django.db.models import Avg, Q
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -391,6 +391,12 @@ class BrokerDetailView(LoginRequiredMixin, View):
         from interactions.models import AgentRibbon
         ribbon = AgentRibbon.objects.filter(agent=agent).first()
 
+        # ── Q&A 익명 1:1 상담 (2026-06-11) ───────────────────────
+        # 폼 선택지는 서버가 내려준다(=qna_constants SSOT). JS 하드코딩 금지.
+        # is_broker_user: 중개사일 때만 템플릿/JS 가 답변창을 그리게 하는 게이팅용.
+        from interactions import qna_constants as _qc
+        from accounts.permissions import is_broker
+
         return render(
             request,
             "brokers/broker_detail.html",
@@ -401,6 +407,14 @@ class BrokerDetailView(LoginRequiredMixin, View):
                 "form":         ReviewForm(),
                 "images":       images,
                 "ribbon":       ribbon,
+                # Q&A 폼 선택지 (드롭다운/체크박스)
+                "qna_deal_types": _qc.DEAL_TYPE_CHOICES,
+                "qna_move_ins":   _qc.MOVE_IN_CHOICES,
+                "qna_households": _qc.HOUSEHOLD_CHOICES,
+                "qna_home_types": _qc.HOME_TYPE_CHOICES,
+                "qna_must_haves": _qc.MUST_HAVE_CHOICES,
+                # 중개사 여부 (답변창 게이팅)
+                "is_broker_user": is_broker(request.user),
             },
         )
 
