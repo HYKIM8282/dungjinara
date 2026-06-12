@@ -112,6 +112,6 @@ class AgentRibbonAdmin(admin.ModelAdmin):
         'agent', 'level', 'score', 'penalty', 'review_count', 'updated_at',
     ]
     list_filter   = ['level', 'updated_at']
-    search_fields = ['agent__bsnm_cmpnm', 'agent__brno']
+    search_fields = ['agent__bsnm_cmpnm', 'agent__jurirno']
     readonly_fields = ['updated_at']
     ordering      = ['-score']
