@@ -113,6 +113,15 @@ class QuestionSerializer(serializers.ModelSerializer):
             return False
         return obj.author_id == request.user.id
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not self.get_is_mine(instance):
+            data['content'] = "🔒 비공개 상담입니다"
+            data['deal_type'] = ""
+            data['wish_conditions'] = {}
+            data['answer'] = "🔒 비공개 답변입니다"
+        return data
+
     def validate_deal_type(self, value):
         # 빈 값(선택 안 함) 허용. 값이 있으면 화이트리스트 안이어야 함.
         if value and value not in qna_constants.DEAL_TYPE_CHOICES:

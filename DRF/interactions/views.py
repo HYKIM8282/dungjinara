@@ -66,7 +66,7 @@ class QuestionViewSet(viewsets.ModelViewSet):
             return qs.none()
         if user.is_staff or is_broker(user):
             return qs
-        return qs.filter(author=user)
+        return qs
 
     def perform_create(self, serializer):
         # ✅ 질문자(author) 자동 저장 — agent 는 body 로 받음
