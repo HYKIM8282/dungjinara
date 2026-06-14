@@ -231,8 +231,14 @@ class PostViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         post = serializer.save(author=request.user)
+        # 비동기 감정분석 task_id — 프론트가 /sentiment/task-status/<id>/ 폴링에 사용 (라이브 데모)
+        task_id = getattr(post, "_sentiment_task_id", None)
         return Response(
-            {"success": True, "data": PostSerializer(post, context={"request": request}).data},
+            {
+                "success": True,
+                "data": PostSerializer(post, context={"request": request}).data,
+                "meta": {"task_id": task_id},
+            },
             status=status.HTTP_201_CREATED,
         )
 

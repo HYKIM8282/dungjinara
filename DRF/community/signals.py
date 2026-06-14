@@ -40,8 +40,10 @@ def analyze_on_post_save(sender, instance, created, **kwargs):
 
     def enqueue():
         try:
-            analyze_post_task.delay(instance.id)
-            logger.info("Post #%s 감정분석 task 큐 등록", instance.id)
+            result = analyze_post_task.delay(instance.id)
+            # 뷰가 응답 meta 에 task_id 를 담아, 프론트가 task-status 를 폴링하게 함 (라이브 데모)
+            instance._sentiment_task_id = result.id
+            logger.info("Post #%s 감정분석 task 큐 등록 (task_id=%s)", instance.id, result.id)
         except Exception as e:
             # Redis 다운 등 매우 드문 케이스 — Post 저장 자체는 살림
             logger.error(
