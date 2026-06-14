@@ -3,10 +3,16 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.views.generic import RedirectView, TemplateView
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+
+    # API 명세서 (drf-spectacular 자동생성)
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),                          # 원본 스키마
+    path("api/docs/",  SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),  # Swagger UI 화면 ★
+    path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),         # Redoc(선택)
 
     # Prometheus 메트릭 (/metrics) — django-prometheus 가 자동 노출
     path("", include("django_prometheus.urls")),

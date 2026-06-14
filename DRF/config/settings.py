@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'interactions',
     'community',
     'sentiment',
+    'drf_spectacular',   # API 명세 자동생성(Swagger)
 
     'django_prometheus',   # 앱 메트릭(요청수/응답시간/DB) 수집
 ]
@@ -144,6 +145,13 @@ REST_FRAMEWORK = {
         "rest_framework_simplejwt.authentication.JWTAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",   # API 명세 자동생성
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "둥지날아 API",
+    "DESCRIPTION": "부동산 신뢰 커뮤니티 — DRF API 명세서",
+    "VERSION": "1.0.0",
 }
 
 from datetime import timedelta

@@ -4,9 +4,11 @@ from django.utils.http import url_has_allowed_host_and_scheme
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
+from rest_framework import status, serializers
 from rest_framework.permissions import AllowAny
 from rest_framework_simplejwt.tokens import RefreshToken
+from drf_spectacular.utils import extend_schema, inline_serializer
+from drf_spectacular.types import OpenApiTypes
 
 from .forms import SignUpForm
 
@@ -50,6 +52,18 @@ def logout_view(request):
 class LoginAPIView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=inline_serializer("LoginRequest", {
+            "username": serializers.CharField(),
+            "password": serializers.CharField(),
+        }),
+        responses=inline_serializer("LoginResponse", {
+            "access": serializers.CharField(),
+            "refresh": serializers.CharField(),
+            "username": serializers.CharField(),
+        }),
+        description="JWT 로그인 — username/password로 access·refresh 토큰 발급",
+    )
     def post(self, request):
         username = request.data.get('username', '').strip()
         password = request.data.get('password', '')
@@ -79,6 +93,15 @@ class LoginAPIView(APIView):
 class SignupAPIView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=OpenApiTypes.OBJECT,
+        responses=inline_serializer("SignupResponse", {
+            "access": serializers.CharField(),
+            "refresh": serializers.CharField(),
+            "username": serializers.CharField(),
+        }),
+        description="회원가입 — SignUpForm 필드(username/password 등) 검증 후 토큰 발급",
+    )
     def post(self, request):
         form = SignUpForm(request.data)
         if not form.is_valid():
@@ -101,6 +124,15 @@ class LogoutAPIView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(
+        request=inline_serializer("LogoutRequest", {
+            "refresh": serializers.CharField(required=False),
+        }),
+        responses=inline_serializer("LogoutResponse", {
+            "message": serializers.CharField(),
+        }),
+        description="로그아웃 — refresh 토큰 전달 시 블랙리스트 처리",
+    )
     def post(self, request):
         # refresh 토큰이 전달되면 만료 처리
         refresh_token = request.data.get('refresh')

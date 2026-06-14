@@ -7,6 +7,8 @@ from .serializers import SentimentResultReadSerializer
 from celery.result import AsyncResult
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework import serializers
+from drf_spectacular.utils import extend_schema, inline_serializer
 
 
 class TaskStatusView(APIView):
@@ -15,6 +17,14 @@ class TaskStatusView(APIView):
     프론트가 task_id로 "분석중 → 완료"를 폴링(주기 조회)할 때 사용.
     """
 
+    @extend_schema(
+        responses=inline_serializer("TaskStatusResponse", {
+            "task_id": serializers.CharField(),
+            "state": serializers.CharField(),
+            "ready": serializers.BooleanField(),
+        }),
+        description="Celery 작업 상태 폴링 — PENDING/STARTED/SUCCESS/FAILURE",
+    )
     def get(self, request, task_id):
         result = AsyncResult(task_id)
         return Response({

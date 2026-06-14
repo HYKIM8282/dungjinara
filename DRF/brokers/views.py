@@ -5,12 +5,13 @@ from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
 
-from rest_framework import filters, status, viewsets
+from rest_framework import filters, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from drf_spectacular.utils import extend_schema, inline_serializer
 
 from django.contrib.contenttypes.models import ContentType
 
@@ -501,6 +502,15 @@ class BrokerImageUploadView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes     = [MultiPartParser, FormParser]
 
+    @extend_schema(
+        request=inline_serializer("BrokerImageUploadRequest", {
+            "image": serializers.ImageField(),
+            "caption": serializers.CharField(required=False),
+            "is_primary": serializers.BooleanField(required=False),
+        }),
+        responses=ImageSerializer,
+        description="중개업소 이미지 업로드 (multipart/form-data)",
+    )
     def post(self, request, pk):
         agent = get_object_or_404(RealEstateAgent, pk=pk)
 
@@ -547,6 +557,12 @@ class BrokerImageDeleteView(APIView):
     permission_classes = [IsAuthenticated]
     parser_classes     = [JSONParser]
 
+    @extend_schema(
+        responses=inline_serializer("BrokerImageDeleteResponse", {
+            "success": serializers.BooleanField(),
+        }),
+        description="이미지 삭제 (본인 또는 staff)",
+    )
     def delete(self, request, image_pk):
         # 통합 Image(GFK) 모델 사용 — 어떤 도메인 이미지든 같은 엔드포인트로 삭제
         img = get_object_or_404(Image, pk=image_pk)
