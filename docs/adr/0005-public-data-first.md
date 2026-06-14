@@ -62,7 +62,7 @@ BOOTCAMP_HY는 중개사 **신뢰 점수** 를 산정하여 사용자에게 제�
 ### 3. 사용자 후기는 가중치를 제한하고 보정한다
 
 리뷰/게시판 데이터는 **조작 가능성이 크다** 는 점을 인정하고:
-- 전체 점수의 30% 이내로 비중 제한 ([trust_score_formula.md](../trust_score_formula.md) 참고)
+- 전체 점수의 30% 이내로 비중 제한 ([ribbon_score_formula.md](../ribbon_score_formula.md) 참고)
 - 베이지안 평균으로 소수 리뷰 영향 완화
 - 동일 IP/사용자 중복 차단
 
@@ -101,5 +101,5 @@ AI 감정분석 모델은 **Phase 4 이후 도입** 하며:
 ## 관련 문서
 
 - [docs/data_sources.md](../data_sources.md) — 4가지 입장별 데이터 출처 상세
-- [docs/trust_score_formula.md](../trust_score_formula.md) — 100점 산정 공식
+- [docs/ribbon_score_formula.md](../ribbon_score_formula.md) — 점수 산정 정본 공식 (사실30/활동70)
 - [docs/principles.md](../principles.md) — 신뢰 약속 7가지

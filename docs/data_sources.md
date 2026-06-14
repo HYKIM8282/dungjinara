@@ -3,6 +3,8 @@
 > BOOTCAMP_HY 부동산 신뢰 플랫폼이 활용할 4가지 입장별 데이터 출처를 정리한 문서.
 > 모든 데이터는 **공공/공식 출처 우선** 원칙을 따른다. (법적 안전성 + 신뢰도)
 
+> ⚠️ **점수 숫자 갱신 안내 (2026-06-10 개정):** 아래 활용 방향의 구체적 점수(+10 / +15 / −30점, "10년 이상 운영 +15" 등)는 **초기 예시 모델**입니다. 현행 정본 점수 공식은 **사실30 / 활동70**(연차 점수 폐지 → 자격자 비율로 교체)이며 [ribbon_score_formula.md](ribbon_score_formula.md)가 단일 출처입니다. 이 문서의 숫자는 "어떤 데이터가 신뢰에 기여하는가"의 방향 설명으로만 참고하세요.
+
 ---
 
 ## 0. 데이터 활용 원칙
@@ -166,7 +168,6 @@
 
 ## 관련 문서
 
-- 점수 산정 공식: `docs/trust_score_formula.md` (작성 예정)
-- 신뢰 약속 7가지: `docs/principles.md` (작성 예정)
-- 감정분석 라벨링 가이드: `docs/sentiment_labeling_guide.md` (작성 예정)
+- 점수 산정 공식: [docs/ribbon_score_formula.md](ribbon_score_formula.md) (정본)
+- 신뢰 약속 7가지: [docs/principles.md](principles.md)
 - ADR: `docs/adr/` (기술 결정 기록)

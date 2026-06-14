@@ -28,9 +28,9 @@
 - 중개사 입장에서도 "어떻게 점수를 올릴 수 있는지" 알 수 있어야 공정
 
 ### 어떻게
-- [docs/trust_score_formula.md](trust_score_formula.md) 공식 사이트에 게시
+- [docs/ribbon_score_formula.md](ribbon_score_formula.md) 공식 사이트에 게시
 - 중개사 상세 페이지에서 **점수 항목별 breakdown** 표시
-  - 예: "법적 신뢰성 30/30 ✓, 운영 안정성 15/15 ✓, 평판 24/30"
+  - 예: "사실 30/30 ✓ (보증·자격자 비율), 활동 56/70 (긍정·좋아요·답변율 등)"
 - 점수 변경 시 **변경 내역 로그** 사용자에게 표시
 - 알고리즘 변경 시 **변경 공지 30일 전 사전 공지**
 
@@ -89,7 +89,7 @@
 - 반대로 별점 5점 1건만으로 신뢰 부여하는 것도 위험
 
 ### 어떻게
-- **베이지안 평균 공식** 적용 (`trust_score_formula.md` 참고)
+- **베이지안 평균 공식** 적용 ([ribbon_score_formula.md](ribbon_score_formula.md) 참고)
 - 최소 유의미 리뷰 수: 5건 (그 미만은 "평가 중" 표시)
 - 동일 IP / 동일 사용자의 중복 리뷰 자동 차단
 - 비정상 패턴 감지 (단기간 다수 리뷰, 동일 문구 등) → 검수 큐
@@ -206,6 +206,5 @@
 ## 관련 문서
 
 - 데이터 출처: [docs/data_sources.md](data_sources.md)
-- 점수 공식: [docs/trust_score_formula.md](trust_score_formula.md)
-- 감정분석 가이드: `docs/sentiment_labeling_guide.md` (작성 예정)
+- 점수 공식: [docs/ribbon_score_formula.md](ribbon_score_formula.md)
 - ADR: [docs/adr/](adr/)

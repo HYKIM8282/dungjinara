@@ -178,7 +178,7 @@ class AdministrativeAction(models.Model):
 - **발표 시연 가능**: 1순위(새올) 1~3개 구만 동작하면 사무소 상세 페이지에 처분 row가 뜬다. D-2026-06-17 안에 동작 화면 확보.
 - **명예훼손 방어선**: `source_url`·`source_doc_no`·`source_snapshot_path`·`last_verified_at` 4종 + KOGL 출처 라벨 + PII 마스킹이 모든 row에 강제되어, 분쟁 시 진실성·공익성 입증 자료 확보.
 - **이력 보존**: V-WORLD 스냅샷이 갱신돼도 과거 처분이 살아남고, 매칭 보조키 비정규화로 사무소 재적재 후에도 처분 row가 고아되지 않는다.
-- **레이어 분리**: 사실(brokers)·해석(sentiment)을 모델 단위·UI 단위로 분리. `trust_score_formula.md`의 위험 감점 항목에 깔끔히 연결.
+- **레이어 분리**: 사실(brokers)·해석(sentiment)을 모델 단위·UI 단위로 분리. `ribbon_score_formula.md`의 사실 점수(보증·자격자 비율) 항목에 깔끔히 연결.
 - **삭제 요구 대응**: row 삭제 대신 `match_status='disputed'`·`is_revoked`로 점수·표시만 차단 → 정보주체 권리와 공익 보존 동시 충족.
 - **확장 자리**: `broker_person` FK·매칭 보조키·시효 정책 분리 덕에 자격자 처분·HUG 보증사고·분쟁조정 등 후속 사실 모델 합류 시 같은 패턴으로 확장 가능.
 
@@ -210,6 +210,6 @@ class AdministrativeAction(models.Model):
 ## 관련 문서
 
 - [ADR-0005: 공공 데이터 우선 원칙](0005-public-data-first.md) — 본 ADR은 공공 데이터 우선 원칙을 행정처분 도메인에 구체화한 것
-- [trust_score_formula.md](../trust_score_formula.md) — 위험 감점 항목에 본 ADR의 처분 신호가 합산됨
+- [ribbon_score_formula.md](../ribbon_score_formula.md) — 사실 점수 항목에 본 ADR의 처분 신호가 연결됨 (정본, 사실30/활동70)
 - [principles.md](../principles.md) — 신뢰 약속 1번(투명한 공식)·3번(조합 신호) 준수
 - [dry_guide.md](../dry_guide.md) — `SourcedFactMixin` 추출을 두 번째 사실 모델 합류 시점으로 미루는 근거
