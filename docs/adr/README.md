@@ -14,6 +14,7 @@
 | ┗ [0004a](0004a-mvp-cut.md) | (부속) 발표 MVP cut | Proposed |
 | ┗ [0004b](0004b-sources-license-check.md) | (부속) 데이터 출처 약관·라이선스 확인 | Accepted |
 | [0005](0005-public-data-first.md) | 공공데이터 우선 정책 | Accepted |
+| [0007](0007-sentiment-pipeline.md) | sentiment 앱 도입 (AI 감정분석 파이프라인) | Proposed |
 
 ### 예약된 번호 (옵시디언 `_overview.md` 에 등록되어 작성 대기 중)
 
@@ -21,7 +22,6 @@
 |------|------|--------|
 | 0003 | axios 채택 | Proposed |
 | 0006 | navy/amber 디자인 시스템 | Proposed |
-| 0007 | sentiment 앱 도입 (감정분석 파이프라인) | Proposed |
 
 > ⚠️ 번호 0004 는 "국가 확인 데이터 통합 원칙"에 배정됨(위 표). 예약했던 "CSS 3레벨 로드 정책"은 미작성 — 추후 빈 번호로 작성.
 
