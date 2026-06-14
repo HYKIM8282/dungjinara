@@ -1,0 +1,11 @@
+# Grafana 데이터소스 자동 설정 — Prometheus 연결
+# (컨테이너 네트워크에서 서비스명 prometheus 로 접근, localhost 아님)
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    uid: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
