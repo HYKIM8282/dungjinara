@@ -66,8 +66,10 @@ def on_comment_created(sender, instance, created, **kwargs):
 
     def enqueue():
         try:
-            analyze_comment_task.delay(instance.id)
-            logger.info("Comment #%s 감정분석 task 큐 등록", instance.id)
+            result = analyze_comment_task.delay(instance.id)
+            # 뷰가 응답 meta 에 task_id 를 담아 프론트가 task-status 를 폴링하게 함 (Post 와 동일)
+            instance._sentiment_task_id = result.id
+            logger.info("Comment #%s 감정분석 task 큐 등록 (task_id=%s)", instance.id, result.id)
         except Exception as e:
             # Redis 다운 등 드문 케이스 — 댓글 저장 자체는 살림
             logger.error("자동 감정분석 task 등록 실패 (Comment #%s): %s", instance.id, e)

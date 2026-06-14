@@ -546,8 +546,14 @@ class PostViewSet(viewsets.ModelViewSet):
         )
         # 💬 comment_count +1 과 감정분석 task 등록은 interactions/signals.py on_comment_created 가 처리.
         #    (모든 생성 경로에서 일관되게 — 뷰에서 직접 세지 않음)
+        # 비동기 감정분석 task_id — 프론트가 /sentiment/task-status/<id>/ 폴링에 사용 (Post 와 동일)
+        task_id = getattr(comment, "_sentiment_task_id", None)
         return Response(
-            {"success": True, "data": CommentSerializer(comment, context={"request": request}).data},
+            {
+                "success": True,
+                "data": CommentSerializer(comment, context={"request": request}).data,
+                "meta": {"task_id": task_id},
+            },
             status=status.HTTP_201_CREATED,
         )
 
