@@ -93,6 +93,7 @@ def _ai_analyze(req: AnalyzeRequest) -> AnalyzeResponse:
         score=round(score, 4),
         label=label,
         ai_probability=round(p_positive, 4),
+        confidence=round(abs(score), 4),   # 확신도 = 중립경계(0)에서 떨어진 거리
         model_version=MODEL_VERSION,
     )
 
@@ -104,12 +105,12 @@ def _dummy_analyze(req: AnalyzeRequest) -> AnalyzeResponse:
     """
     if req.star >= 4:
         return AnalyzeResponse(
-            score=0.7, label="positive", ai_probability=0.85, model_version="dummy-v0"
+            score=0.7, label="positive", ai_probability=0.85, confidence=0.7, model_version="dummy-v0"
         )
     if req.star == 3:
         return AnalyzeResponse(
-            score=0.0, label="neutral", ai_probability=0.5, model_version="dummy-v0"
+            score=0.0, label="neutral", ai_probability=0.5, confidence=0.0, model_version="dummy-v0"
         )
     return AnalyzeResponse(
-        score=-0.7, label="negative", ai_probability=0.15, model_version="dummy-v0"
+        score=-0.7, label="negative", ai_probability=0.15, confidence=0.7, model_version="dummy-v0"
     )

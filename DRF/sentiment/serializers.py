@@ -61,7 +61,7 @@ class SentimentResultSerializer(serializers.ModelSerializer):
     class Meta:
         model = SentimentResult
         # FastAPI 응답에 직접 매칭되는 필드만
-        fields = ["score", "label", "ai_probability", "model_version"]
+        fields = ["score", "label", "ai_probability", "confidence", "model_version"]
         # target / method / raw_response 는 save() 시 외부에서 주입
 
 

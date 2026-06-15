@@ -28,4 +28,5 @@ class AnalyzeResponse(BaseModel):
     score: float = Field(..., description="종합 점수 (-1 ~ +1)")
     label: str = Field(..., description="positive / neutral / negative")
     ai_probability: float = Field(..., ge=0.0, le=1.0, description="AI 긍정 확률")
+    confidence: float = Field(..., ge=0.0, le=1.0, description="결과 확신도 (0~1, 중립경계서 멀수록↑)")
     model_version: str = Field(..., description="분석에 쓴 모델 식별자 (추적용)")
