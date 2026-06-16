@@ -340,9 +340,9 @@ python manage.py runserver          # http://localhost:8000
 | 채널 | 링크 |
 |---|---|
 | 🎨 ArtStation | **[ArtStation URL 플레이스홀더]** |
-| 🎬 데모릴 영상 | **[YouTube/Vimeo URL 플레이스홀더]** |
+| 🎬 데모릴 영상 | **[[https://vimeo.com/1201694215?fl=ip&fe=ec]** |
 | 🌐 포트폴리오 | **[포트폴리오 URL 플레이스홀더]** |
-| 💼 LinkedIn | **[LinkedIn URL 플레이스홀더]** |
+| 💼 LinkedIn | **[www.linkedin.com/in/heeyoung-kim-4a1768337]** |
 | 📧 Email | heeyoungs9210@gmail.com |
 | 🐙 GitHub | [github.com/HYKIM8282](https://github.com/HYKIM8282) |
 
