@@ -1,71 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
   <defs>
-    <linearGradient id="bowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#8fd4fa"/>
-      <stop offset="100%" stop-color="#64bbed"/>
-    </linearGradient>
-    
-    <linearGradient id="shadowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#3d8dc9"/>
-      <stop offset="100%" stop-color="#3076a8"/>
-    </linearGradient>
-
-    <style>
-      .base { 
-        fill: url(#bowGradient); 
-        stroke: #4092cf; 
-        stroke-width: 14; 
-        stroke-linejoin: round; 
-        stroke-linecap: round; 
-      }
-      .knot {
-        fill: url(#bowGradient); 
-        stroke: #4092cf; 
-        stroke-width: 14; 
-        stroke-linejoin: round; 
-      }
-      .inner-shadow { 
-        fill: url(#shadowGradient); 
-        stroke: #4092cf; 
-        stroke-width: 10; 
-        stroke-linecap: round; 
-        stroke-linejoin: round;
-      }
-      .hl-pill { 
-        fill: none; 
-        stroke: #ffffff; 
-        stroke-width: 12; 
-        stroke-linecap: round; 
-        opacity: 0.85; 
-      }
-      .hl-dot { 
-        fill: #ffffff; 
-        opacity: 0.85; 
-      }
-    </style>
+    <linearGradient id="bowGradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#8fd4fa"></stop><stop offset="100%" stop-color="#64bbed"></stop></linearGradient>
+    <linearGradient id="shadowGradient" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3d8dc9"></stop><stop offset="100%" stop-color="#3076a8"></stop></linearGradient>
   </defs>
-
-  <g id="ribbon-bow">
-    <path class="base" d="M 230 270 C 150 320 120 420 130 430 C 150 440 180 390 200 400 C 220 410 240 440 250 430 C 260 390 250 300 240 270 Z" />
-    <path class="hl-pill" d="M 160 380 L 140 405" />
-    <circle class="hl-dot" cx="170" cy="365" r="6" />
-
-    <path class="base" d="M 270 270 C 350 320 380 420 370 430 C 350 440 320 390 300 400 C 280 410 260 440 250 430 C 240 390 250 300 260 270 Z" />
-    <path class="hl-pill" d="M 340 380 L 360 405" />
-    <circle class="hl-dot" cx="330" cy="365" r="6" />
-
-    <path class="base" d="M 230 250 C 130 330 20 260 35 150 C 50 40 190 70 230 180 Z" />
-    <path class="inner-shadow" d="M 185 230 C 130 230 100 190 100 160 C 130 170 170 190 185 230 Z" />
-    <path class="hl-pill" d="M 140 85 C 100 90 70 115 60 155" />
-    <circle class="hl-dot" cx="165" cy="88" r="6" />
-
-    <path class="base" d="M 270 250 C 370 330 480 260 465 150 C 450 40 310 70 270 180 Z" />
-    <path class="inner-shadow" d="M 315 230 C 370 230 400 190 400 160 C 370 170 330 190 315 230 Z" />
-    <path class="hl-pill" d="M 360 85 C 400 90 430 115 440 155" />
-    <circle class="hl-dot" cx="335" cy="88" r="6" />
-
-    <rect class="knot" x="195" y="160" width="110" height="110" rx="35" ry="35" />
-    <path class="hl-pill" d="M 220 185 L 210 200" />
-    <circle class="hl-dot" cx="215" cy="220" r="6" />
+  <g>
+    <path fill="url(#bowGradient)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 270 C 150 320 120 420 130 430 C 150 440 180 390 200 400 C 220 410 240 440 250 430 C 260 390 250 300 240 270 Z"></path>
+    <path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 160 380 L 140 405"></path><circle fill="#ffffff" opacity="0.85" cx="170" cy="365" r="6"></circle>
+    <path fill="url(#bowGradient)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 270 C 350 320 380 420 370 430 C 350 440 320 390 300 400 C 280 410 260 440 250 430 C 240 390 250 300 260 270 Z"></path>
+    <path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 340 380 L 360 405"></path><circle fill="#ffffff" opacity="0.85" cx="330" cy="365" r="6"></circle>
+    <path fill="url(#bowGradient)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 250 C 130 330 20 260 35 150 C 50 40 190 70 230 180 Z"></path>
+    <path fill="url(#shadowGradient)" stroke="#4092cf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 185 230 C 130 230 100 190 100 160 C 130 170 170 190 185 230 Z"></path>
+    <path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 140 85 C 100 90 70 115 60 155"></path><circle fill="#ffffff" opacity="0.85" cx="165" cy="88" r="6"></circle>
+    <path fill="url(#bowGradient)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 250 C 370 330 480 260 465 150 C 450 40 310 70 270 180 Z"></path>
+    <path fill="url(#shadowGradient)" stroke="#4092cf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 315 230 C 370 230 400 190 400 160 C 370 170 330 190 315 230 Z"></path>
+    <path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 360 85 C 400 90 430 115 440 155"></path><circle fill="#ffffff" opacity="0.85" cx="335" cy="88" r="6"></circle>
+    <rect fill="url(#bowGradient)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" x="195" y="160" width="110" height="110" rx="35" ry="35"></rect>
+    <path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 220 185 L 210 200"></path><circle fill="#ffffff" opacity="0.85" cx="215" cy="220" r="6"></circle>
   </g>
 </svg>
