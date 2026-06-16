@@ -1,0 +1,2563 @@
+openapi: 3.0.3
+info:
+  title: 둥지날아 API
+  version: 1.0.0
+  description: 부동산 신뢰 커뮤니티 — DRF API 명세서
+paths:
+  /accounts/api/login/:
+    post:
+      operationId: accounts_api_login_create
+      description: JWT 로그인 — username/password로 access·refresh 토큰 발급
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+          description: ''
+  /accounts/api/logout/:
+    post:
+      operationId: accounts_api_logout_create
+      description: 로그아웃 — refresh 토큰 전달 시 블랙리스트 처리
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoutRequest'
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+          description: ''
+  /accounts/api/signup/:
+    post:
+      operationId: accounts_api_signup_create
+      description: 회원가입 — SignUpForm 필드(username/password 등) 검증 후 토큰 발급
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignupResponse'
+          description: ''
+  /accounts/api/token/refresh/:
+    post:
+      operationId: accounts_api_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/schema/:
+    get:
+      operationId: api_schema_retrieve
+      description: |-
+        OpenApi3 schema for this API. Format can be selected via content negotiation.
+
+        - YAML: application/vnd.oai.openapi
+        - JSON: application/vnd.oai.openapi+json
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /brokers/api/agents/:
+    get:
+      operationId: brokers_api_agents_list
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - brokers
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRealEstateAgentList'
+          description: ''
+  /brokers/api/agents/{id}/:
+    get:
+      operationId: brokers_api_agents_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 부동산 중개업소.
+        required: true
+      tags:
+      - brokers
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RealEstateAgentDetail'
+          description: ''
+  /brokers/api/agents/sync/:
+    post:
+      operationId: brokers_api_agents_sync_create
+      tags:
+      - brokers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RealEstateAgent'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RealEstateAgent'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RealEstateAgent'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RealEstateAgent'
+          description: ''
+  /brokers/api/eb-brokers/:
+    get:
+      operationId: brokers_api_eb_brokers_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - brokers
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEBBrokerInfoList'
+          description: ''
+  /brokers/api/eb-brokers/{id}/:
+    get:
+      operationId: brokers_api_eb_brokers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 부동산중개업자정보.
+        required: true
+      tags:
+      - brokers
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EBBrokerInfo'
+          description: ''
+  /brokers/api/eb-brokers/search/:
+    get:
+      operationId: brokers_api_eb_brokers_search_retrieve
+      tags:
+      - brokers
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EBBrokerInfo'
+          description: ''
+  /brokers/api/eb-brokers/sync/:
+    post:
+      operationId: brokers_api_eb_brokers_sync_create
+      tags:
+      - brokers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EBBrokerInfo'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EBBrokerInfo'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EBBrokerInfo'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EBBrokerInfo'
+          description: ''
+  /brokers/detail1/{id}/images/upload/:
+    post:
+      operationId: brokers_detail1_images_upload_create
+      description: 중개업소 이미지 업로드 (multipart/form-data)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - brokers
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BrokerImageUploadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BrokerImageUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Image'
+          description: ''
+  /brokers/images/{image_pk}/delete/:
+    delete:
+      operationId: brokers_images_delete_destroy
+      description: 이미지 삭제 (본인 또는 staff)
+      parameters:
+      - in: path
+        name: image_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - brokers
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /community/api/posts/:
+    get:
+      operationId: community_api_posts_list
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostList'
+          description: ''
+    post:
+      operationId: community_api_posts_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/:
+    get:
+      operationId: community_api_posts_retrieve
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    put:
+      operationId: community_api_posts_update
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    patch:
+      operationId: community_api_posts_partial_update
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPost'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    delete:
+      operationId: community_api_posts_destroy
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /community/api/posts/{id}/bookmark/:
+    post:
+      operationId: community_api_posts_bookmark_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/comments/:
+    get:
+      operationId: community_api_posts_comments_retrieve
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+    post:
+      operationId: community_api_posts_comments_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/comments/{comment_pk}/:
+    delete:
+      operationId: community_api_posts_comments_destroy
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: comment_pk
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /community/api/posts/{id}/comments/{comment_pk}/bookmark/:
+    post:
+      operationId: community_api_posts_comments_bookmark_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: comment_pk
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/comments/{comment_pk}/like/:
+    post:
+      operationId: community_api_posts_comments_like_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: comment_pk
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/comments/{comment_pk}/upload_image/:
+    post:
+      operationId: community_api_posts_comments_upload_image_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: comment_pk
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Post'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/images/{image_pk}/:
+    delete:
+      operationId: community_api_posts_images_destroy
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      - in: path
+        name: image_pk
+        schema:
+          type: string
+        required: true
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /community/api/posts/{id}/like/:
+    post:
+      operationId: community_api_posts_like_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/metoo/:
+    post:
+      operationId: community_api_posts_metoo_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/{id}/upload_image/:
+    post:
+      operationId: community_api_posts_upload_image_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 커뮤니티 글.
+        required: true
+      tags:
+      - community
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Post'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/bookmarked/:
+    get:
+      operationId: community_api_posts_bookmarked_retrieve
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/hot/:
+    get:
+      operationId: community_api_posts_hot_retrieve
+      description: "\U0001F525 인기글 — 좋아요+조회수 합이 50 이상인 글만, 합계 내림차순."
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/api/posts/recent/:
+    get:
+      operationId: community_api_posts_recent_retrieve
+      description: "\U0001F195 최신글 — 최근 7일 이내 작성된 글만 최신순으로."
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/posts/:
+    get:
+      operationId: community_posts_list
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostList'
+          description: ''
+    post:
+      operationId: community_posts_create
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      tags:
+      - community
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Post'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+          description: ''
+  /community/posts/{id}/delete/:
+    delete:
+      operationId: community_posts_delete_destroy
+      description: |-
+        /community/api/posts/         GET   목록
+        /community/api/posts/         POST  작성 (로그인 필요)
+        /community/api/posts/<pk>/    GET   상세 (조회수 +1)
+        /community/api/posts/<pk>/    PATCH 수정 (작성자 본인만)
+        /community/api/posts/<pk>/    DELETE 삭제 (작성자 본인만)
+        /community/api/posts/<pk>/like/   POST 좋아요 +1 (로그인 필요)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - community
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /interactions/api/questions/:
+    get:
+      operationId: interactions_api_questions_list
+      description: |-
+        ❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+        - 목록: GET  /interactions/api/questions/?agent=<id>
+        - 질문: POST /interactions/api/questions/   {agent, content}
+        - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - interactions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedQuestionList'
+          description: ''
+    post:
+      operationId: interactions_api_questions_create
+      description: |-
+        ❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+        - 목록: GET  /interactions/api/questions/?agent=<id>
+        - 질문: POST /interactions/api/questions/   {agent, content}
+        - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+      tags:
+      - interactions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Question'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Question'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+          description: ''
+  /interactions/api/questions/{id}/:
+    get:
+      operationId: interactions_api_questions_retrieve
+      description: |-
+        ❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+        - 목록: GET  /interactions/api/questions/?agent=<id>
+        - 질문: POST /interactions/api/questions/   {agent, content}
+        - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 중개사 질문.
+        required: true
+      tags:
+      - interactions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+          description: ''
+    put:
+      operationId: interactions_api_questions_update
+      description: |-
+        ❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+        - 목록: GET  /interactions/api/questions/?agent=<id>
+        - 질문: POST /interactions/api/questions/   {agent, content}
+        - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 중개사 질문.
+        required: true
+      tags:
+      - interactions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Question'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Question'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+          description: ''
+    patch:
+      operationId: interactions_api_questions_partial_update
+      description: |-
+        ❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+        - 목록: GET  /interactions/api/questions/?agent=<id>
+        - 질문: POST /interactions/api/questions/   {agent, content}
+        - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 중개사 질문.
+        required: true
+      tags:
+      - interactions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQuestion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedQuestion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedQuestion'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+          description: ''
+    delete:
+      operationId: interactions_api_questions_destroy
+      description: |-
+        ❓ 중개사 Q&A API — 질문 등록·목록·답변. (2026-06-05)
+
+        - 목록: GET  /interactions/api/questions/?agent=<id>
+        - 질문: POST /interactions/api/questions/   {agent, content}
+        - 답변: POST /interactions/api/questions/<pk>/answer/   {answer}
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 중개사 질문.
+        required: true
+      tags:
+      - interactions
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /interactions/api/questions/{id}/answer/:
+    post:
+      operationId: interactions_api_questions_answer_create
+      description: |-
+        중개사(대표) 답변 — 답변 본문을 채우고 답변일을 기록.
+
+        권한: IsAuthenticated + IsBroker (broker 그룹만). 비중개사는 403.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 중개사 질문.
+        required: true
+      tags:
+      - interactions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Question'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Question'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Question'
+          description: ''
+  /sentiment/results/:
+    get:
+      operationId: sentiment_results_list
+      description: |-
+        AI 감정분석 결과 조회 API (읽기 전용).
+
+        - GET /sentiment/results/                              → 전체(최신순)
+        - GET /sentiment/results/?target_model=comment&target_id=5 → 특정 대상 결과
+        - GET /sentiment/results/<id>/                         → 하나
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - sentiment
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSentimentResultReadList'
+          description: ''
+  /sentiment/results/{id}/:
+    get:
+      operationId: sentiment_results_retrieve
+      description: |-
+        AI 감정분석 결과 조회 API (읽기 전용).
+
+        - GET /sentiment/results/                              → 전체(최신순)
+        - GET /sentiment/results/?target_model=comment&target_id=5 → 특정 대상 결과
+        - GET /sentiment/results/<id>/                         → 하나
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this 감정분석 결과.
+        required: true
+      tags:
+      - sentiment
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SentimentResultRead'
+          description: ''
+  /sentiment/task-status/{task_id}/:
+    get:
+      operationId: sentiment_task_status_retrieve
+      description: Celery 작업 상태 폴링 — PENDING/STARTED/SUCCESS/FAILURE
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - sentiment
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskStatusResponse'
+          description: ''
+components:
+  schemas:
+    BrokerImageUploadRequest:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+        caption:
+          type: string
+        is_primary:
+          type: boolean
+      required:
+      - image
+    CategoryEnum:
+      enum:
+      - first_home_story
+      - is_this_normal
+      - check_with_me
+      - neighborhood_story
+      - gov_news
+      - latest
+      - hot
+      - region
+      type: string
+      description: "* `first_home_story` - \U0001F331 첫집 일기\n* `is_this_normal` -
+        ❓ 이게 정상인가요?\n* `check_with_me` - \U0001F4CB 계약서 같이 봐요\n* `neighborhood_story`
+        - \U0001F4CD 우리 동네 이야기\n* `gov_news` - \U0001F4E2 나라소식\n* `latest` - 최신글 (이전)\n*
+        `hot` - 인기글 (이전)\n* `region` - 관심동네 (이전)"
+    EBBrokerInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ld_code:
+          type: string
+          title: 시군구코드
+          maxLength: 10
+        ld_code_nm:
+          type: string
+          title: 시군구명
+          maxLength: 100
+        jurirno:
+          type: string
+          title: 등록번호
+          maxLength: 50
+        bsnm_cmpnm:
+          type: string
+          title: 사업자상호
+          maxLength: 200
+        brkr_nm:
+          type: string
+          title: 중개업자명
+          maxLength: 100
+        brkr_asort_code:
+          type: string
+          title: 중개업자종별코드
+          maxLength: 10
+        brkr_asort_code_nm:
+          type: string
+          title: 중개업자종별명
+          maxLength: 50
+        crqfc_no:
+          type: string
+          title: 자격증번호
+          maxLength: 50
+        crqfc_acqdt:
+          type: string
+          format: date
+          nullable: true
+          title: 자격증취득일
+        ofcps_se_code:
+          type: string
+          title: 직위구분코드
+          maxLength: 10
+        ofcps_se_code_nm:
+          type: string
+          title: 직위구분명
+          maxLength: 50
+        last_updt_dt:
+          type: string
+          format: date
+          nullable: true
+          title: 데이터기준일자
+        fetched_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 수집일시
+      required:
+      - fetched_at
+      - id
+      - ld_code
+    Image:
+      type: object
+      description: |-
+        범용 Image(GFK) 시리얼라이저 — 입력 검증과 응답 직렬화를 모두 담당.
+
+        write 필드: image, caption, is_primary
+        read 필드 : id, image_url, caption, is_primary, uploaded_by, uploaded_at
+        GFK 필드(content_type, object_id) 와 uploaded_by 는 뷰에서 .save(**kwargs)로 주입.
+        응답 필드는 기존 BrokerImageSerializer와 호환 → 프론트엔드 JS 변경 없이 전환.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          writeOnly: true
+          title: 이미지
+        image_url:
+          type: string
+          readOnly: true
+        caption:
+          type: string
+          title: 설명
+          maxLength: 200
+        is_primary:
+          type: boolean
+          title: 대표 이미지
+        uploaded_by:
+          type: string
+          readOnly: true
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 업로드일시
+      required:
+      - id
+      - image
+      - image_url
+      - uploaded_at
+      - uploaded_by
+    LabelEnum:
+      enum:
+      - positive
+      - neutral
+      - negative
+      - error
+      type: string
+      description: |-
+        * `positive` - 긍정
+        * `neutral` - 중립
+        * `negative` - 부정
+        * `error` - 분석 실패
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+      - password
+      - username
+    LoginResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        username:
+          type: string
+      required:
+      - access
+      - refresh
+      - username
+    LogoutRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+    LogoutResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    MethodEnum:
+      enum:
+      - keyword
+      - ai
+      - hybrid
+      type: string
+      description: |-
+        * `keyword` - 키워드 사전
+        * `ai` - AI 모델
+        * `hybrid` - 하이브리드
+    PaginatedEBBrokerInfoList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EBBrokerInfo'
+    PaginatedPostList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Post'
+    PaginatedQuestionList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
+    PaginatedRealEstateAgentList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RealEstateAgent'
+    PaginatedSentimentResultReadList:
+      type: object
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SentimentResultRead'
+    PatchedPost:
+      type: object
+      description: |-
+        커뮤니티 글 직렬화 — JSON 응답 + 입력 검증.
+
+        검증 항목 (constants.py 단일 출처):
+        - title 길이 (TITLE_MAX_LENGTH)
+        - content 길이 (CONTENT_MAX_LENGTH = 50자, community 규칙)
+        - tab↔subcategory 정합성 (TAB_TO_SUBS)
+        - 서브별 필수 extra_fields (REQUIRED_EXTRA_FIELDS)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: 제목
+          maxLength: 80
+        content:
+          type: string
+          title: 본문
+        tab:
+          allOf:
+          - $ref: '#/components/schemas/TabEnum'
+          title: 메인 탭
+          description: "5탭 중 하나 — constants.TAB_CHOICES\n\n* `commune` - \U0001F3E1
+            소통소통\n* `neighborhood` - \U0001F4CD 우리 동네 이야기\n* `gov_news` - \U0001F4E2
+            나라소식\n* `is_this_normal` - ❓ 잠깐만! 이게 정상인가요?\n* `check_with_me` - \U0001F4CB
+            계약서 같이 봐요"
+        tab_display:
+          type: string
+          readOnly: true
+        subcategory:
+          allOf:
+          - $ref: '#/components/schemas/SubcategoryEnum'
+          title: 서브 카테고리
+          description: |-
+            15서브 중 하나 — constants.SUB_CHOICES. 탭 정합성은 serializer 가 검증
+
+            * `always_searching` - 늘 구하는 집
+            * `viewing_review` - 집 보러 다닌 후기
+            * `contract_moving_story` - 계약 ~ 이사 경험담
+            * `praise_broker` - 칭찬하고 싶은 부동산
+            * `town_pros_cons` - 우리 동네 자랑·단점
+            * `town_news` - 동네 새로운 소식
+            * `redev_channel` - 재건축·재개발 소통방
+            * `policy_announce` - 정책 발표·해석
+            * `tax_loan_subscription` - 세금·대출·청약
+            * `policy_news` - 정책뉴스
+            * `owner_normal` - 집주인이 이래도 되나요?
+            * `broker_normal` - 부동산이 이래도 되나요?
+            * `damage_share` - 피해 사례 공유
+            * `contract_review` - 계약 전 검토 요청
+            * `contract_follow_up` - 계약 후속: 갱신·보증금·중도해지
+        subcategory_display:
+          type: string
+          readOnly: true
+        extra_fields:
+          title: 서브별 추가 입력
+          description: 피해유형·계약유형 등 서브별 dict — REQUIRED_EXTRA_FIELDS 참조
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          readOnly: true
+          title: 카테고리 (레거시)
+        category_display:
+          type: string
+          readOnly: true
+        author:
+          type: integer
+          readOnly: true
+          title: 작성자
+        author_name:
+          type: string
+          readOnly: true
+        nickname:
+          type: string
+          title: 익명 닉네임
+          description: 입력 시 이 닉네임으로 표시. 비우면 회원 username 사용.
+          maxLength: 30
+        like_count:
+          type: integer
+          readOnly: true
+          title: 좋아요수
+        view_count:
+          type: integer
+          readOnly: true
+          title: 조회수
+        comment_count:
+          type: integer
+          readOnly: true
+          title: 댓글수
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 작성일
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 수정일
+        time_ago:
+          type: string
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          readOnly: true
+        ribbons:
+          type: string
+          readOnly: true
+        is_bookmarked:
+          type: string
+          readOnly: true
+        metoo_count:
+          type: string
+          readOnly: true
+        is_metoo:
+          type: string
+          readOnly: true
+        is_new:
+          type: string
+          readOnly: true
+        related_agent_id:
+          type: integer
+          nullable: true
+          description: brokers.RealEstateAgent.id (선택)
+        related_agent_name:
+          type: string
+          readOnly: true
+        related_agent_rep:
+          type: string
+          readOnly: true
+        related_agent_region:
+          type: string
+          readOnly: true
+    PatchedQuestion:
+      type: object
+      description: |-
+        ❓ 중개사 Q&A 직렬화 — 익명 1:1 상담 (2026-06-11 개편).
+
+        - author_name 은 항상 '익명' — 질문자/중개사 양쪽 익명 소통.
+          (DB 엔 진짜 author 가 저장됨 → admin 에서만 실명 검수)
+        - is_mine 으로 작성자 본인은 '내 질문' 을 구분.
+        - deal_type / wish_conditions = 손님 조건 7종 (qna_constants.py 화이트리스트 검증).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        agent:
+          type: integer
+          title: 질문 대상 중개사
+        author:
+          type: integer
+          readOnly: true
+          title: 질문자
+        author_name:
+          type: string
+          readOnly: true
+        agent_name:
+          type: string
+          readOnly: true
+        is_mine:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          title: 질문 내용
+        deal_type:
+          type: string
+          title: 거래유형
+          maxLength: 10
+        wish_conditions:
+          title: 희망 조건
+        answer:
+          type: string
+          readOnly: true
+          title: 중개사 답변
+        answered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 답변일
+        is_answered:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Post:
+      type: object
+      description: |-
+        커뮤니티 글 직렬화 — JSON 응답 + 입력 검증.
+
+        검증 항목 (constants.py 단일 출처):
+        - title 길이 (TITLE_MAX_LENGTH)
+        - content 길이 (CONTENT_MAX_LENGTH = 50자, community 규칙)
+        - tab↔subcategory 정합성 (TAB_TO_SUBS)
+        - 서브별 필수 extra_fields (REQUIRED_EXTRA_FIELDS)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: 제목
+          maxLength: 80
+        content:
+          type: string
+          title: 본문
+        tab:
+          allOf:
+          - $ref: '#/components/schemas/TabEnum'
+          title: 메인 탭
+          description: "5탭 중 하나 — constants.TAB_CHOICES\n\n* `commune` - \U0001F3E1
+            소통소통\n* `neighborhood` - \U0001F4CD 우리 동네 이야기\n* `gov_news` - \U0001F4E2
+            나라소식\n* `is_this_normal` - ❓ 잠깐만! 이게 정상인가요?\n* `check_with_me` - \U0001F4CB
+            계약서 같이 봐요"
+        tab_display:
+          type: string
+          readOnly: true
+        subcategory:
+          allOf:
+          - $ref: '#/components/schemas/SubcategoryEnum'
+          title: 서브 카테고리
+          description: |-
+            15서브 중 하나 — constants.SUB_CHOICES. 탭 정합성은 serializer 가 검증
+
+            * `always_searching` - 늘 구하는 집
+            * `viewing_review` - 집 보러 다닌 후기
+            * `contract_moving_story` - 계약 ~ 이사 경험담
+            * `praise_broker` - 칭찬하고 싶은 부동산
+            * `town_pros_cons` - 우리 동네 자랑·단점
+            * `town_news` - 동네 새로운 소식
+            * `redev_channel` - 재건축·재개발 소통방
+            * `policy_announce` - 정책 발표·해석
+            * `tax_loan_subscription` - 세금·대출·청약
+            * `policy_news` - 정책뉴스
+            * `owner_normal` - 집주인이 이래도 되나요?
+            * `broker_normal` - 부동산이 이래도 되나요?
+            * `damage_share` - 피해 사례 공유
+            * `contract_review` - 계약 전 검토 요청
+            * `contract_follow_up` - 계약 후속: 갱신·보증금·중도해지
+        subcategory_display:
+          type: string
+          readOnly: true
+        extra_fields:
+          title: 서브별 추가 입력
+          description: 피해유형·계약유형 등 서브별 dict — REQUIRED_EXTRA_FIELDS 참조
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryEnum'
+          readOnly: true
+          title: 카테고리 (레거시)
+        category_display:
+          type: string
+          readOnly: true
+        author:
+          type: integer
+          readOnly: true
+          title: 작성자
+        author_name:
+          type: string
+          readOnly: true
+        nickname:
+          type: string
+          title: 익명 닉네임
+          description: 입력 시 이 닉네임으로 표시. 비우면 회원 username 사용.
+          maxLength: 30
+        like_count:
+          type: integer
+          readOnly: true
+          title: 좋아요수
+        view_count:
+          type: integer
+          readOnly: true
+          title: 조회수
+        comment_count:
+          type: integer
+          readOnly: true
+          title: 댓글수
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 작성일
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 수정일
+        time_ago:
+          type: string
+          readOnly: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          readOnly: true
+        ribbons:
+          type: string
+          readOnly: true
+        is_bookmarked:
+          type: string
+          readOnly: true
+        metoo_count:
+          type: string
+          readOnly: true
+        is_metoo:
+          type: string
+          readOnly: true
+        is_new:
+          type: string
+          readOnly: true
+        related_agent_id:
+          type: integer
+          nullable: true
+          description: brokers.RealEstateAgent.id (선택)
+        related_agent_name:
+          type: string
+          readOnly: true
+        related_agent_rep:
+          type: string
+          readOnly: true
+        related_agent_region:
+          type: string
+          readOnly: true
+      required:
+      - author
+      - author_name
+      - category
+      - category_display
+      - comment_count
+      - content
+      - created_at
+      - id
+      - images
+      - is_bookmarked
+      - is_metoo
+      - is_new
+      - like_count
+      - metoo_count
+      - related_agent_name
+      - related_agent_region
+      - related_agent_rep
+      - ribbons
+      - subcategory_display
+      - tab_display
+      - time_ago
+      - title
+      - updated_at
+      - view_count
+    Question:
+      type: object
+      description: |-
+        ❓ 중개사 Q&A 직렬화 — 익명 1:1 상담 (2026-06-11 개편).
+
+        - author_name 은 항상 '익명' — 질문자/중개사 양쪽 익명 소통.
+          (DB 엔 진짜 author 가 저장됨 → admin 에서만 실명 검수)
+        - is_mine 으로 작성자 본인은 '내 질문' 을 구분.
+        - deal_type / wish_conditions = 손님 조건 7종 (qna_constants.py 화이트리스트 검증).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        agent:
+          type: integer
+          title: 질문 대상 중개사
+        author:
+          type: integer
+          readOnly: true
+          title: 질문자
+        author_name:
+          type: string
+          readOnly: true
+        agent_name:
+          type: string
+          readOnly: true
+        is_mine:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          title: 질문 내용
+        deal_type:
+          type: string
+          title: 거래유형
+          maxLength: 10
+        wish_conditions:
+          title: 희망 조건
+        answer:
+          type: string
+          readOnly: true
+          title: 중개사 답변
+        answered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 답변일
+        is_answered:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agent
+      - agent_name
+      - answer
+      - answered_at
+      - author
+      - author_name
+      - content
+      - created_at
+      - id
+      - is_answered
+      - is_mine
+    RealEstateAgent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ld_code:
+          type: string
+          title: 시군구코드
+          maxLength: 10
+        ld_code_nm:
+          type: string
+          title: 시군구명
+          maxLength: 50
+        jurirno:
+          type: string
+          title: 등록번호
+          maxLength: 20
+        bsnm_cmpnm:
+          type: string
+          title: 사업자상호
+          maxLength: 100
+        brkr_nm:
+          type: string
+          title: 중개업자명
+          maxLength: 50
+        sttus_se_code:
+          type: string
+          title: 상태구분코드
+          maxLength: 5
+        sttus_se_code_nm:
+          type: string
+          title: 상태구분명
+          maxLength: 20
+        regist_de:
+          type: string
+          format: date
+          title: 등록일자
+        estbs_begin_de:
+          type: string
+          format: date
+          nullable: true
+          title: 보증설정시작일
+        estbs_end_de:
+          type: string
+          format: date
+          nullable: true
+          title: 보증설정종료일
+        last_updt_dt:
+          type: string
+          format: date
+          title: 데이터기준일자
+        mnnmadr:
+          type: string
+          title: 지번주소
+          maxLength: 200
+        rdnmadr:
+          type: string
+          title: 도로명주소
+          maxLength: 200
+        rdnmadr_code:
+          type: string
+          title: 도로명주소코드
+          maxLength: 25
+        lat:
+          type: number
+          format: double
+          nullable: true
+          title: 위도
+        lng:
+          type: number
+          format: double
+          nullable: true
+          title: 경도
+      required:
+      - brkr_nm
+      - bsnm_cmpnm
+      - id
+      - jurirno
+      - last_updt_dt
+      - ld_code
+      - ld_code_nm
+      - regist_de
+      - sttus_se_code
+      - sttus_se_code_nm
+    RealEstateAgentDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        ld_code:
+          type: string
+          title: 시군구코드
+          maxLength: 10
+        ld_code_nm:
+          type: string
+          title: 시군구명
+          maxLength: 50
+        jurirno:
+          type: string
+          title: 등록번호
+          maxLength: 20
+        bsnm_cmpnm:
+          type: string
+          title: 사업자상호
+          maxLength: 100
+        brkr_nm:
+          type: string
+          title: 중개업자명
+          maxLength: 50
+        sttus_se_code:
+          type: string
+          title: 상태구분코드
+          maxLength: 5
+        sttus_se_code_nm:
+          type: string
+          title: 상태구분명
+          maxLength: 20
+        regist_de:
+          type: string
+          format: date
+          title: 등록일자
+        estbs_begin_de:
+          type: string
+          format: date
+          nullable: true
+          title: 보증설정시작일
+        estbs_end_de:
+          type: string
+          format: date
+          nullable: true
+          title: 보증설정종료일
+        mnnmadr:
+          type: string
+          title: 지번주소
+          maxLength: 200
+        rdnmadr:
+          type: string
+          title: 도로명주소
+          maxLength: 200
+        last_updt_dt:
+          type: string
+          format: date
+          title: 데이터기준일자
+        review_count:
+          type: string
+          readOnly: true
+        reviews:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+          readOnly: true
+      required:
+      - brkr_nm
+      - bsnm_cmpnm
+      - id
+      - jurirno
+      - last_updt_dt
+      - ld_code
+      - ld_code_nm
+      - regist_de
+      - review_count
+      - reviews
+      - sttus_se_code
+      - sttus_se_code_nm
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        agent:
+          type: integer
+          readOnly: true
+        author:
+          type: integer
+          readOnly: true
+        author_name:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          maxLength: 50
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - agent
+      - author
+      - author_name
+      - content
+      - created_at
+      - id
+      - images
+      - updated_at
+    SentimentResultRead:
+      type: object
+      description: SentimentResult 조회용 — 화면에 AI 결과를 보여줄 때 (DB → 화면).
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        score:
+          type: number
+          format: double
+          title: 종합 점수
+        label:
+          allOf:
+          - $ref: '#/components/schemas/LabelEnum'
+          title: 감정 라벨
+        ai_probability:
+          type: number
+          format: double
+          nullable: true
+          title: AI 긍정 확률(0~1)
+        method:
+          allOf:
+          - $ref: '#/components/schemas/MethodEnum'
+          title: 분석 방식
+        model_version:
+          type: string
+          title: 모델 버전
+          description: '어느 분석기로 만든 결과인지 추적용 (예: dummy-v0, klue-bert-v1)'
+          maxLength: 50
+        target_model:
+          type: string
+          readOnly: true
+        target_id:
+          type: integer
+          title: 대상 ID
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 분석 시각
+      required:
+      - created_at
+      - id
+      - score
+      - target_id
+      - target_model
+    SignupResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        username:
+          type: string
+      required:
+      - access
+      - refresh
+      - username
+    SubcategoryEnum:
+      enum:
+      - always_searching
+      - viewing_review
+      - contract_moving_story
+      - praise_broker
+      - town_pros_cons
+      - town_news
+      - redev_channel
+      - policy_announce
+      - tax_loan_subscription
+      - policy_news
+      - owner_normal
+      - broker_normal
+      - damage_share
+      - contract_review
+      - contract_follow_up
+      type: string
+      description: |-
+        * `always_searching` - 늘 구하는 집
+        * `viewing_review` - 집 보러 다닌 후기
+        * `contract_moving_story` - 계약 ~ 이사 경험담
+        * `praise_broker` - 칭찬하고 싶은 부동산
+        * `town_pros_cons` - 우리 동네 자랑·단점
+        * `town_news` - 동네 새로운 소식
+        * `redev_channel` - 재건축·재개발 소통방
+        * `policy_announce` - 정책 발표·해석
+        * `tax_loan_subscription` - 세금·대출·청약
+        * `policy_news` - 정책뉴스
+        * `owner_normal` - 집주인이 이래도 되나요?
+        * `broker_normal` - 부동산이 이래도 되나요?
+        * `damage_share` - 피해 사례 공유
+        * `contract_review` - 계약 전 검토 요청
+        * `contract_follow_up` - 계약 후속: 갱신·보증금·중도해지
+    TabEnum:
+      enum:
+      - commune
+      - neighborhood
+      - gov_news
+      - is_this_normal
+      - check_with_me
+      type: string
+      description: "* `commune` - \U0001F3E1 소통소통\n* `neighborhood` - \U0001F4CD 우리
+        동네 이야기\n* `gov_news` - \U0001F4E2 나라소식\n* `is_this_normal` - ❓ 잠깐만! 이게 정상인가요?\n*
+        `check_with_me` - \U0001F4CB 계약서 같이 봐요"
+    TaskStatusResponse:
+      type: object
+      properties:
+        task_id:
+          type: string
+        state:
+          type: string
+        ready:
+          type: boolean
+      required:
+      - ready
+      - state
+      - task_id
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          writeOnly: true
+      required:
+      - access
+      - refresh
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
