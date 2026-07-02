@@ -6,6 +6,8 @@
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
 <link rel="stylesheet" href="{% static 'css/interactions/review_form.css' %}">
+{# 둥지날아 에디토리얼 오버레이 — 가장 마지막에 로드(네이비/골드 위에 크림/블루 덮어쓰기). 상세페이지 전용 #}
+<link rel="stylesheet" href="{% static 'css/brokers/broker_detail_dn.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -20,9 +22,9 @@
 }
 </script>
 
-<div class="page-wrap">
+<div class="page-wrap dn-detail">
 
-  <a href="{% url 'brokers:broker1_list' %}" class="back-btn">← 목록으로</a>
+  <a href="{% url 'brokers:broker1_list' %}" class="back-btn">← 중개업소 목록</a>
 
   <div class="detail-header">
 
@@ -179,15 +181,17 @@
   </div>
 
   {# 신뢰점수 = AgentRibbon(커뮤니티·공공 기반) 하나로 일원화 (2026-06-09). 리본 있을 때만 표시 — 없으면 카드 자체 숨김 #}
+  {# 신뢰 리본 카드 — 둥지날아 에디토리얼(블루 패널). 리본 있을 때만 표시 #}
   {% if ribbon and ribbon.level %}
-  <div class="trust-score-card"
-    style="padding:16px;margin-bottom:12px;background:#f4f8ff;border-radius:8px;text-align:center;">
-    <div style="font-size:14px;color:#555;">🎀 종합 신뢰 리본 (커뮤니티·공공 기반)</div>
-    <div style="margin:8px 0;">
-      <img src="{{ ribbon.svg_url }}" alt="{{ ribbon.get_level_display }}" style="height:48px;">
+  <div class="dn-trust">
+    <div class="dn-trust__visual">
+      <img class="dn-trust__ribbon" src="{{ ribbon.svg_url }}" alt="{{ ribbon.get_level_display }}">
+      <div class="dn-trust__level">{{ ribbon.get_level_display }}</div>
+      <div class="dn-trust__score">{{ ribbon.score|floatformat:1 }}<span>점</span></div>
     </div>
-    <div style="font-size:13px;color:#2c5fb3;font-weight:bold;">
-      {{ ribbon.get_level_display }} · {{ ribbon.score|floatformat:1 }}점
+    <div class="dn-trust__body">
+      <div class="dn-trust__eyebrow">종합 신뢰 리본 — 커뮤니티·공공 기반</div>
+      <p class="dn-trust__desc">사실(보증·자격)과 이웃의 활동(글·반응·답변)을 합산해 산정한 종합 신뢰 등급입니다. 리본은 중개사 개인이 아니라 누적된 사실·활동 기록에 답니다.</p>
     </div>
   </div>
   {% endif %}
@@ -251,6 +255,7 @@
     <div id="qnaList"></div>
   </div>
 
+  {% comment %} 매물 섹션으로 전환 — 댓글 작성 바 숨김
   {% if user.is_authenticated %}
   <a href="{% url 'interactions:review_create' agent.pk %}" class="btn-write-review">
     ✏️ 댓글 작성하기 (50자 이내)
@@ -260,13 +265,15 @@
     🔒 로그인 후 댓글 작성 가능
   </a>
   {% endif %}
+  {% endcomment %}
 
   <div class="review-title">
-    💬 중개사 댓글
-    <span class="count-chip" id="reviewCountChip">{{ review_count }}건</span>
+    🏠 매물
+    <span class="count-chip" id="reviewCountChip">준비중</span>
   </div>
 
   <div id="reviewList">
+    {% comment %} 매물 섹션 전환 — 중개사 댓글(리뷰) 목록 숨김
     {% for review in reviews %}
     <div class="review-card" id="review-{{ review.pk }}">
       <div class="d-flex justify-content-between align-items-center">
@@ -293,12 +300,12 @@
       {% endif %}
     </div>
     {% endfor %}
+    {% endcomment %}
 
-    {# 항상 DOM 에 두고 리뷰 있을 땐 숨김 — JS 삭제 시 hidden=false 만 풀면 노출 #}
-    <div class="no-review" id="noReviewBox" {% if reviews %} hidden{% endif %}>
-      <span class="icon">💬</span>
-      <p class="mb-0 fw-semibold">아직 등록된 후기가 없습니다</p>
-      <p class="small mt-1">첫 번째 후기를 작성해보세요!</p>
+    <div class="no-review" id="noReviewBox">
+      <span class="icon">🏠</span>
+      <p class="mb-0 fw-semibold">아직 등록된 매물이 없습니다</p>
+      <p class="small mt-1">곧 이 중개업소의 매물 정보가 제공될 예정입니다.</p>
     </div>
   </div>
 

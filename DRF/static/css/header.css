@@ -1,229 +1,143 @@
 /* ================================================================
-   header.css — 단일 바 헤더 [따뜻한 꼬띠샵풍]
+   header.css — 둥지날아 블루 에디토리얼 헤더 (전 페이지 공통)
    ----------------------------------------------------------------
-   현재 header.html(.main-header > .mh-brand + .mh-nav + .mh-auth) 구조에 맞춤.
-   각 메뉴 탭 = 로그아웃 버튼처럼 동글 알약(pill).
-   색은 base.css 공통 토큰(var) 사용해 전 페이지와 톤 통일.
+   홈 디자인(.dc.html)과 톤 통일: 크림 #FBF7F0 / 먹 #33302A / 블루 #2C6184
+   구조: header.html(.dn-masthead + .main-header > .mh-brand/.mh-nav/.mh-auth)
    ================================================================ */
+
+/* ── 마스트헤드 스트립 ───────────────────── */
+.dn-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 48px;
+  background: #FBF7F0;
+  border-bottom: 1px solid #E7DECF;
+  font-family: "Pretendard", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #8C8173;
+  font-weight: 500;
+}
+.dn-masthead__right { display: flex; gap: 22px; white-space: nowrap; }
+.dn-masthead__edition { color: #33302A; }
 
 /* ── 메인 바 ───────────────────────────── */
 .main-header {
   position: sticky;
   top: 0;
   z-index: 200;
-  background: var(--cream);
-  border-bottom: 1.5px solid var(--slate-200);
-  transition: box-shadow .35s ease;
+  background: rgba(251, 247, 240, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid #33302A;
 }
-.main-header.is-scrolled { box-shadow: var(--shadow-card); }
-
 .main-header .mh-inner {
-  max-width: 1320px;
+  max-width: 1440px;
   margin: 0 auto;
-  height: 72px;                 /* 헤더 높이 고정 → 본문이 바로 시작 */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 0 28px;
+  gap: 24px;
+  padding: 18px 48px;
 }
 
-/* ── 브랜드 워드마크 ───────────────────── */
+/* ── 워드마크 ───────────────────────────── */
 .main-header .mh-brand {
-  font-family: var(--ff-display);    /* 명조 — 정감 있게 */
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -.02em;
-  color: var(--black);
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
   text-decoration: none;
+  color: #33302A;
   white-space: nowrap;
-  transition: color .25s ease;
 }
-.main-header .mh-brand sup {
-  font-size: .5em;
-  color: var(--gold);
-  margin-left: 2px;
-  top: -.7em;
+.main-header .mh-brand__name {
+  font-family: "Pretendard", sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: -0.01em;
 }
-.main-header .mh-brand:hover { color: var(--gold-deep); }
+.main-header .mh-brand__tag {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #8C8173;
+  font-weight: 600;
+}
 
-/* ── 네비게이션 (탭 = 알약) ───────────── */
+/* ── 네비게이션 (언더라인 호버) ──────────── */
 .main-header .mh-nav {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 30px;
   flex: 1;
   justify-content: center;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.main-header .mh-nav::-webkit-scrollbar { display: none; }
-
-/* 탭 하나하나가 로그아웃 버튼 같은 알약 */
 .main-header .mh-nav__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  font-family: var(--ff-sans);
+  font-family: "Pretendard", sans-serif;
   font-size: 14px;
-  font-weight: 700;
-  color: var(--slate-700);
+  font-weight: 500;
+  color: #33302A;
   text-decoration: none;
-  padding: 9px 18px;
-  border: 1.8px solid var(--slate-300);    /* 로그아웃 버튼과 동일한 외곽선 */
-  border-radius: 999px;                    /* 알약 */
-  background: var(--paper);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
   white-space: nowrap;
-  letter-spacing: -.1px;
-  transition: var(--transition);
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
-/* 한국어 옆에 붙는 영문 보조(<span>HOME</span>) — 작은 코랄 라벨 */
-.main-header .mh-nav__link span {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  color: var(--gold);
-  margin-left: 2px;
-}
-.main-header .mh-nav__link:hover {
-  background: var(--yellow-pale);          /* 파스텔 호버 */
-  border-color: var(--gold);
-  color: var(--black);
-  transform: translateY(-1px);
-}
-.main-header .mh-nav__link:hover span { color: var(--gold-deep); }
-.main-header .mh-nav__link.active {
-  background: var(--gold);                  /* 활성 = 코랄 채움 */
-  border-color: var(--gold);
-  color: #FFFFFF;
-}
-.main-header .mh-nav__link.active span { color: #FFFDF8; }
+.main-header .mh-nav__link:hover { border-bottom-color: #33302A; }
+.main-header .mh-nav__link.active { border-bottom-color: #2C6184; color: #2C6184; font-weight: 600; }
 
-/* ── 우측: 메타 + 인증 ───────────────── */
+/* ── 우측: 인증 ───────────────────────── */
 .main-header .mh-auth {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
   white-space: nowrap;
 }
-.main-header .mh-meta {
-  font-family: var(--ff-sans);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .2em;
-  color: var(--text-muted);
-}
 .main-header .mh-auth__user {
-  font-family: var(--ff-sans);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--slate-700);
-  letter-spacing: -.2px;
+  font-family: "Pretendard", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #33302A;
 }
+.main-header .mh-auth__login {
+  font-family: "Pretendard", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #33302A;
+  text-decoration: none;
+}
+.main-header .mh-auth__login:hover { text-decoration: underline; }
 
-/* 로그인/로그아웃 — 탭과 동일한 알약 스타일 */
-.main-header .mh-auth__btn {
+/* CTA (회원가입 / 로그아웃) — 블루 채움 */
+.main-header .mh-cta {
   display: inline-flex;
   align-items: center;
-  font-family: var(--ff-sans);
-  font-size: 13px;
-  font-weight: 700;
-  padding: 9px 20px;
-  border-radius: 999px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: var(--transition);
-}
-.main-header .mh-auth__btn--login {
-  background: var(--gold);
-  border: 1.8px solid var(--gold);
+  gap: 8px;
+  background: #2C6184;
   color: #FFFFFF;
+  border: none;
+  font-family: "Pretendard", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s ease;
 }
-.main-header .mh-auth__btn--login:hover {
-  background: var(--gold-deep);
-  border-color: var(--gold-deep);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-yellow);
-}
-.main-header .mh-auth__btn--logout {
-  background: var(--paper);
-  border: 1.8px solid var(--slate-300);
-  color: var(--slate-700);
-}
-.main-header .mh-auth__btn--logout:hover {
-  border-color: var(--black);
-  color: var(--black);
-  background: var(--beige);
-}
+.main-header .mh-cta:hover { background: #1F4D6B; }
+
+/* 디자인엔 사운드 토글이 없음 — sound.js가 만들어도 숨김 */
+.main-header .gw-sound { display: none !important; }
 
 /* ── 반응형 ───────────────────────────── */
 @media (max-width: 980px) {
-  .main-header .mh-inner { padding: 0 18px; gap: 10px; }
-  .main-header .mh-nav { justify-content: flex-start; }
-  .main-header .mh-meta { display: none; }
-  .main-header .mh-nav__link span { display: none; }   /* 영문 보조 라벨 숨김 */
-  .main-header .mh-nav__link { padding: 8px 14px; font-size: 13px; }
+  .dn-masthead { display: none; }
+  .main-header .mh-inner { padding: 14px 18px; gap: 12px; }
+  .main-header .mh-nav { gap: 16px; }
+  .main-header .mh-brand__tag { display: none; }
 }
 @media (max-width: 640px) {
-  .main-header .mh-inner { height: 60px; }
-  .main-header .mh-brand { font-size: 19px; }
-  .main-header .mh-auth__user { display: none; }
-  .main-header .mh-auth__btn { padding: 8px 16px; }
-}
-
-/* ── 사운드 토글 (헤더 우측, sound.js가 JS로 생성) — 동작은 sound.js ──── */
-.main-header .gw-sound {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 14px;
-  border: 1.8px solid var(--slate-300);
-  border-radius: 999px;
-  background: var(--paper);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.main-header .gw-sound:hover { border-color: var(--gold); background: var(--beige); }
-
-/* 막대 4개 = 이퀄라이저 모양 */
-.main-header .gw-sound__bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 13px;
-}
-.main-header .gw-sound__bars i {
-  width: 3px;
-  height: 4px;
-  background: var(--text-muted);
-  border-radius: 1px;
-  transition: height .2s, background .2s;
-}
-.main-header .gw-sound__label {
-  font-family: var(--ff-sans);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .12em;
-  color: var(--text-muted);
-}
-
-/* 켜짐(is-on): 막대가 골드로 통통 움직이고 라벨이 진해진다 */
-.main-header .gw-sound.is-on .gw-sound__bars i {
-  background: var(--gold);
-  animation: gwBars .9s ease-in-out infinite;
-}
-.main-header .gw-sound.is-on .gw-sound__bars i:nth-child(2) { animation-delay: .15s; }
-.main-header .gw-sound.is-on .gw-sound__bars i:nth-child(3) { animation-delay: .30s; }
-.main-header .gw-sound.is-on .gw-sound__bars i:nth-child(4) { animation-delay: .45s; }
-.main-header .gw-sound.is-on .gw-sound__label { color: var(--black); }
-@keyframes gwBars { 0%, 100% { height: 4px; } 50% { height: 12px; } }
-
-/* 모션 줄이기 설정한 사용자는 막대 애니메이션 끔 */
-@media (prefers-reduced-motion: reduce) {
-  .main-header .gw-sound.is-on .gw-sound__bars i { animation: none; }
-}
-/* 좁은 화면에선 SOUND 글자 숨기고 막대만 */
-@media (max-width: 640px) {
-  .main-header .gw-sound__label { display: none; }
+  .main-header .mh-nav { display: none; }
+  .main-header .mh-auth__login { display: none; }
 }

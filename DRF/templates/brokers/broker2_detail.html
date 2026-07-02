@@ -14,13 +14,15 @@
 {% block extra_css %}
 {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
+{# 둥지날아 에디토리얼: broker_detail 오버레이 재사용 → broker2 전용 보정(broker2_detail.css)을 마지막에 #}
+<link rel="stylesheet" href="{% static 'css/brokers/broker_detail_dn.css' %}">
 <link rel="stylesheet" href="{% static 'css/brokers/broker2_detail.css' %}">
 {% endblock %}
 
 {% block content %}
-<div class="page-wrap">
+<div class="page-wrap dn-detail">
 
-  <a href="{% url 'brokers:broker2_list' %}" class="back-btn">← 목록으로</a>
+  <a href="{% url 'brokers:broker2_list' %}" class="back-btn">← 중개사 목록</a>
 
   {# ① 중개사 본인 #}
   <div class="detail-header detail-header--solo">

@@ -1,6 +1,15 @@
+<!-- ================================================================
+     footer.html — 둥지날아 에디토리얼 푸터 (전 페이지 공통)
+     · 크림 #FBF7F0 / 먹 상단선 #33302A / 워드마크 + 출처 + 블루 링크
+     · 색·톤은 header.html / 홈 디자인(.dc.html)과 통일
+     ================================================================ -->
 <footer class="main-footer">
-  <div>© 2026 Heeyoung. All Rights Reserved.</div>
-  <div class="mt-1" style="font-size:0.8rem;">
-    데이터 출처: VWorld NED API (국토교통부 공간정보산업진흥원)
+  <div class="mf-inner">
+    <a href="{% url 'brokers:dashboard' %}" class="mf-brand">둥지날아</a>
+    <p class="mf-desc">
+      중개업소 정보는 서울시 공공데이터(국토교통부·V-World, 공공누리 제1유형) 기반입니다. 영업상태·보증·자격은 사실 그대로 표시합니다.
+      <span class="mf-copy">© 2026 Heeyoung · 데이터 출처 VWorld NED API (국토교통부 공간정보산업진흥원)</span>
+    </p>
+    <a href="{% url 'brokers:broker1_list' %}" class="mf-link">중개업소 조회 &rarr;</a>
   </div>
 </footer>

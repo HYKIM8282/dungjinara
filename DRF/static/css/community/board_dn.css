@@ -1,0 +1,238 @@
+/* ================================================================
+   board_dn.css — 둥지날아 커뮤니티 게시판 에디토리얼 (토큰 리매핑 방식)
+   ----------------------------------------------------------------
+   board.css(1598줄)는 base.css 토큰(var(--black/--yellow/--gold/--navy/--slate/--radius...))을
+   사용한다(현재 = 코랄/브라운 '꼬띠샵' 테마). board.css 는 board.html 에서만 로드되는 페이지 전용.
+   → 이 파일을 board.html 에서 board.css 뒤에 로드하고, 그 토큰들을 에디토리얼 값으로 '재정의'하면
+     1598줄 전체(표·모달·댓글·필드·버튼·라이트박스…)가 한 번에 크림/먹/블루로 리테마된다.
+   + 목업과 구조가 다른 부분(밝은 표 헤더, 헤더 eyebrow, 블루 활성탭)만 소수 타겟 오버라이드.
+   원칙: board.css · board.js 무수정(클래스·ID·data 속성 보존). 토큰은 body 스코프라 board 페이지에만 적용
+         (전역 header/footer 는 리터럴 hex라 영향 없음, 핑크 포켓메뉴는 --pkt-* 별도 토큰이라 무영향).
+   ================================================================ */
+
+/* ── 토큰 리매핑 (board 페이지 전용) ───────────────────────────── */
+body {
+  --black:         #33302A;   /* 먹 잉크 (was 브라운 #43352B) */
+  --navy-900:      #33302A;
+  --navy-800:      #5B5247;
+  --yellow:        #2C6184;   /* 메인 악센트 = 스틸블루 (was 코랄 #E8896B) */
+  --yellow-deep:   #1F4D6B;
+  --yellow-soft:   #5C86A4;
+  --yellow-pale:   #F4EDE2;
+  --yellow-faint:  #FBF7F0;
+  --gold:          #2C6184;   /* 골드 → 블루 */
+  --gold-deep:     #1F4D6B;
+  --ivory:         #FBF7F0;
+  --slate-600:     #5B5247;   /* 본문 텍스트 */
+  --slate-500:     #8C8173;   /* 뮤트 텍스트 */
+  --slate-400:     #B7AC9A;   /* 플레이스홀더/연한 */
+  --slate-300:     #E7DECF;   /* 보더 */
+  --slate-200:     #E7DECF;   /* 보더 */
+  --radius-sm:     0px;       /* 에디토리얼 = 각진 */
+  --radius-md:     0px;
+  --shadow-yellow: 0 6px 18px rgba(51, 48, 42, 0.10);  /* 코랄 글로우 → 중립 그림자 */
+  --ff-sans:       "Pretendard", "Noto Sans KR", sans-serif;
+
+  background: #FBF7F0 !important;
+}
+::selection { background: #2C6184 !important; color: #FFFFFF !important; }
+
+
+/* ── 페이지 헤더 — eyebrow(28px 틱 + 대문자) + 큰 제목 ──────────── */
+.board-head { align-items: flex-end !important; }
+.board-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: "Pretendard", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #33302A;
+  margin-bottom: 16px;
+}
+.board-eyebrow__tick { width: 28px; height: 1px; background: #33302A; display: inline-block; flex-shrink: 0; }
+.board-title {
+  font-family: "Pretendard", sans-serif !important;
+  font-weight: 800 !important;
+  font-size: clamp(30px, 3.4vw, 48px) !important;
+  letter-spacing: -0.025em !important;
+  line-height: 1.08 !important;
+  color: #33302A !important;
+  margin: 0 !important;
+}
+
+
+/* ── 탭 — 활성 = 블루 채움(목업) ───────────────────────────────── */
+.board-tab.is-active {
+  background: #2C6184 !important;
+  border-color: #2C6184 !important;
+  color: #FFFFFF !important;
+}
+
+
+/* ── 게시판 표 — 목업처럼 '밝은' 헤더(어두운 thead 대신) ────────── */
+.board-table-wrap { border: 1px solid #33302A !important; }
+.board-table thead,
+.board-table thead tr { background: #F4EDE2 !important; }
+.board-table thead th {
+  background: #F4EDE2 !important;
+  color: #8C8173 !important;
+  border-bottom: 1px solid #33302A !important;
+  font-family: "Pretendard", sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+}
+
+
+/* ── 모달 헤더 — 먹 배경 + 흰 글자(목업) 보장 ──────────────────── */
+.board-modal__head {
+  background: #33302A !important;
+  color: #FFFFFF !important;
+  border-bottom: 1px solid #33302A !important;
+}
+.board-modal__title { color: #FFFFFF !important; }
+.board-modal__close { color: #FFFFFF !important; }
+
+
+/* ── 페이지네이션 현재 페이지 정보 — 블루 강조(목업) ──────────── */
+.board-page-info {
+  background: #2C6184 !important;
+  color: #FFFFFF !important;
+  border: 1px solid #2C6184 !important;
+}
+
+
+/* ================================================================
+   board.css 리터럴(하드코딩) warm hex 보정
+   ----------------------------------------------------------------
+   토큰(var())이 아니라 코드에 직접 박힌 따뜻한 베이지/탄/브라운이라
+   리매핑이 못 잡는 부분 — 검증(워크플로)에서 발견된 7곳을 에디토리얼로.
+   (board.css: #EBE3CF·#ECE5D6·#FDFBF6 배경 / #DCD6CB 보더 / #8B6F37·#6B5A2B 텍스트)
+   ================================================================ */
+
+/* 따뜻한 베이지/오프화이트 배경 → 에디토리얼 */
+.bf-preview-bar       { background: #F4EDE2 !important; }
+.bf-preview-item,
+.bd-image-item        { background: #F4EDE2 !important; }
+.board-table-wrap     { background: #FFFFFF !important; }
+.board-modal__dialog,
+.board-modal__body    { background: #FBF7F0 !important; }
+
+/* 따뜻한 탄 보더 → 에디토리얼 (소프트 #E7DECF / 주요 카드 #33302A) */
+.bf-preview-item,
+.bd-image-item,
+.board-head,
+.board-tabs           { border-color: #E7DECF !important; }
+.board-modal__dialog  { border-color: #33302A !important; }
+
+/* 따뜻한 브라운 텍스트 → 에디토리얼 */
+.bf-preview-count     { color: #8C8173 !important; }
+.broker-pick > label  { color: #5B5247 !important; }
+.broker-pick__selected-badge {
+  color: #2C6184 !important;
+  background: rgba(44, 97, 132, 0.12) !important;
+}
+
+/* 표 '좋아요' 컬럼 — 블루(목업) */
+.col-like { color: #2C6184 !important; font-weight: 600 !important; }
+
+
+/* ================================================================
+   둥지날아 게시판 디자인(.dc.html) 마감 — 탭/서브탭/행 배지
+   ================================================================ */
+
+/* ── 탭·서브탭 = 각진 사각(목업) ──────────────────────────────── */
+.board-tab,
+.board-tab--sub { border-radius: 0 !important; }
+
+/* ── 표 행 카테고리 배지 — 제목 앞 서브 라벨(목업) ───────────────── */
+.board-table .col-title .board-rowcat {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  color: #8C8173;
+  border: 1px solid #E7DECF;
+  padding: 2px 7px;
+  margin-right: 9px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* ── 서브탭 행 — 밝은 배경 "서브" 영역(목업) ────────────────────── */
+.board-tabs--sub:not([hidden]) {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 18px;
+  background: #F4EDE2 !important;
+  border: 1px solid #E7DECF !important;
+}
+.board-tabs--sub::before {
+  content: "서브";
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8C8173;
+  margin-right: 6px;
+}
+.board-tab--sub.is-active {
+  background: #33302A !important;
+  border-color: #33302A !important;
+  color: #FFFFFF !important;
+}
+
+
+/* ================================================================
+   글 상세 모달 — 둥지날아 글 상세(.dc.html) 아티클 톤 (CSS만, board.js 무수정)
+   ================================================================ */
+
+/* 카테고리 배지: 알약 → 각진(목업) */
+.bd-cat { border-radius: 0 !important; }
+
+/* 제목: 좌측 악센트 제거 + 큰 에디토리얼 제목(목업) */
+.bd-title,
+.bd-title-row .bd-title {
+  border-left: 0 !important;
+  padding-left: 0 !important;
+  font-size: clamp(24px, 3vw, 34px) !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* 본문: 박스 제거 → 아티클 본문 16px/1.85(목업) */
+.bd-content {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 6px 0 0 !important;
+  min-height: 0 !important;
+  font-size: 16px !important;
+  line-height: 1.85 !important;
+  color: #3F3A33 !important;
+}
+
+/* 댓글: 카드 → 하단 보더 행(목업) */
+.bd-comment {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #E7DECF !important;
+  border-radius: 0 !important;
+  padding: 18px 4px !important;
+}
+.bd-comment__btn { border-radius: 0 !important; }
+
+
+/* ── 글씨체 통일 — board.css의 명조(Nanum Myeongjo) 하드코딩을 사이트 공통 Pretendard로 ── */
+/* board.css가 탭·표헤더·페이저·모달제목·상세제목에 serif !important 를 박아 사이트와 글씨체가 달랐음 */
+.board-tab,
+.board-table thead th,
+.board-page-info,
+.board-modal__title,
+.bd-title { font-family: "Pretendard", "Noto Sans KR", sans-serif !important; }

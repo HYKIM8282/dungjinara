@@ -1,7 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}회원가입 — 부동산신뢰{% endblock %}
+{% block title %}회원가입 — 둥지날아{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/accounts/login.css' %}">
+{# 둥지날아 에디토리얼: login.css 토큰을 크림/먹/블루 + Pretendard로 리매핑(마지막 로드) #}
+<link rel="stylesheet" href="{% static 'css/accounts/login_dn.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="auth-page">
