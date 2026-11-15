@@ -1,19 +1,3 @@
-<!--
-========================================================================
-README.md — Demo_Reel 취업 포트폴리오 표지
-========================================================================
-[채우는 방법 안내 — 형이 직접 교체할 자리]
-1. 본인 정보:  "홍길동(실명)", 경력 연차, 대표작 → [실명]·[N년차]·[대표작] 검색해서 교체
-2. 영상/링크:  [데모릴 URL]·[ArtStation URL]·[포트폴리오 URL]·[LinkedIn URL] → 실제 주소로 교체
-3. 스크린샷:   docs/ 폴더에 실제 캡처 3장(감정분석 결과·리본 점수·Swagger UI) 저장 후
-               아래 "실제 작동 화면" 섹션의 ![]( ) 경로를 상대경로로 교체
-4. 데모릴 썸네일: 유튜브 영상 ID를 넣으면 클릭형 썸네일이 자동 연결됨 (아래 주석 참고)
-5. ★제출 전 체크: 데모릴 URL + 실제 스크린샷 1장 이상이 채워지기 전에는 제출하지 말 것
-6. ★직무별 운영: 지원 직무(게임테크 / 백엔드 / AI서빙·MLOps)에 따라 맨 위 '한 줄 소개'와
-                "30초 요약" 첫 문장만 갈아끼운 버전으로 분기 권장 ('어디든' 단일본은 약함)
-========================================================================
--->
-
 <div align="center">
 
 # 🪺 둥지날아 <sub>*(가제 / working title)*</sub>
@@ -47,7 +31,7 @@ README.md — Demo_Reel 취업 포트폴리오 표지
 
 > **"3D/XR로 보이는 결과물을 만들 줄 알고, 그 뒤에서 돌아가는 AI 추론·백엔드 시스템도 직접 만들 줄 압니다."**
 
-- **저는** [실명 / 3D 애니메이션 N년차]<!-- [플레이스홀더] 실명·연차·대표작으로 교체 --> — **Unity · Unreal · VR/AR/XR** 실무 경험을 가진 사람입니다.
+- **저는** 김희영, 3D 애니메이션 3년차 — **Unity · Unreal · VR/AR/XR** 실무 경험을 가진 사람입니다.
 - 이번 프로젝트 **둥지날아**에서는 화면 뒤에서 작동하는 시스템을 직접 구현했습니다: Django(DRF)와 **FastAPI**를 분리한 **MSA 구조**, **Celery + Redis** 비동기 추론, 감정분석 파이프라인, **Task 상태 추적 API**, Docker Compose **9개 서비스** + Grafana 모니터링.
 - 그래서 저는 **디자이너와 엔지니어 양쪽을 모두 경험해, 둘 사이의 번역 비용을 줄이는 사람**입니다.
 
@@ -58,7 +42,7 @@ README.md — Demo_Reel 취업 포트폴리오 표지
 | 3D 애니메이션 · 실시간 렌더 파이프라인 | FastAPI AI 추론 서비스 (MSA 분리) |
 | Unity · Unreal Engine | Celery + Redis 비동기 + Task 상태 추적 API |
 | VR / AR / XR 공간 제작 | KoELECTRA 감정분석 모델 서빙 + 결과 중앙저장 |
-| → **데모릴 영상 / ArtStation** *(아래)* | → **이 저장소 코드 / Swagger 문서 / Grafana** |
+| → **데모릴 · 회사/개인 작업 영상** *(아래)* | → **이 저장소 코드 · 웹사이트 시연 영상 · Swagger 문서** |
 
 > 산업의 방향(디지털트윈 · 게임 내 LLM NPC · 실시간 3D)은 **3D와 AI가 합쳐지는 지점**으로 가고 있다고 봅니다. 저는 그 두 역량을 **한 프로젝트로 동시에** 증명하려 했습니다.
 
@@ -66,38 +50,31 @@ README.md — Demo_Reel 취업 포트폴리오 표지
 
 ## 🎬 데모 한눈에
 
-### 3D / XR 데모릴 (비주얼 역량 — 합격을 좌우하는 핵심 자산)
+### 3D / XR 데모릴 (비주얼 역량)
 
-<!--
-[플레이스홀더] 아래 두 가지를 교체하세요:
-  1) youtube.com/watch?v=YOUR_VIDEO_ID → 실제 데모릴 영상 URL
-  2) img.youtube.com/vi/YOUR_VIDEO_ID/maxresdefault.jpg → 같은 영상 ID로 교체하면 썸네일 자동 표시
-     (Vimeo면 썸네일 이미지 URL을 직접 넣으세요. GitHub README는 인라인 영상 재생을 지원하지 않아 '클릭형 썸네일'로 연결합니다)
--->
-[![데모릴 영상 보기](https://placehold.co/960x400/1a1a2e/eaeaea?text=%E2%96%B6%20DEMO%20REEL%20%28%EC%9C%A0%ED%8A%9C%EB%B8%8C%20URL%20%ED%94%8C%EB%A0%88%EC%9D%B4%EC%8A%A4%ED%99%80%EB%8D%94%29)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
+[![데모릴 영상 보기](https://vumbnail.com/1201694215_large.jpg)](https://vimeo.com/1201694215)
 
-> ▶ **[데모릴 영상 — YouTube/Vimeo URL 플레이스홀더]** · 3D 애니메이션 · Unity/Unreal · VR/AR/XR 작업물
+> ▶ **[데모릴 영상 (Vimeo)](https://vimeo.com/1201694215)** · 3D 애니메이션 · Unity/Unreal · VR/AR/XR 작업물
+
+| 작업 영상 | 링크 |
+|---|---|
+| 🏢 **회사 작업 포트폴리오** (에스에이엠지엔터테인먼트) | 🔒 보안상 비공개 — [열람 요청](REMOVED_LINK) 시 확인 후 공유 |
+| 🎨 **개인 작업 포트폴리오** | [Google Drive에서 보기](REMOVED_LINK) |
 
 ### 둥지날아 플랫폼 — 실제 작동 화면 (엔지니어링 역량)
 
-<!--
-[플레이스홀더] docs/ 폴더에 아래 3장을 캡처해 저장하고 경로를 교체하세요. (글로만 된 README는 신뢰도가 절반입니다)
-  - docs/screen-sentiment.png  : 감정분석 결과가 글/후기에 표시되는 화면
-  - docs/screen-ribbon.png     : 중개사 리본 점수/등급 화면
-  - docs/screen-swagger.png    : http://localhost:8000/api/docs/ Swagger UI 화면
--->
+> 🎥 **[웹사이트 시연 영상 보기 (Google Drive)](REMOVED_LINK)** — 둥지날아 웹사이트의 실제 동작 시연
+
 | 감정분석 결과 | 리본 점수 | Swagger API 문서 |
 |---|---|---|
-| ![감정분석 결과](https://placehold.co/300x200?text=docs/screen-sentiment.png) | ![리본 점수](https://placehold.co/300x200?text=docs/screen-ribbon.png) | ![Swagger](https://placehold.co/300x200?text=docs/screen-swagger.png) |
+| ![감정분석 결과](docs/images/screen-sentiment.png) | ![리본 점수](docs/images/screen-ribbon.png) | ![Swagger](docs/images/screen-swagger.png) |
 
 | 자산 | 링크 |
 |---|---|
-| 🎨 **ArtStation 포트폴리오** | **[ArtStation URL 플레이스홀더 — artstation.com/yourname]** |
-| 🌐 **개인 포트폴리오 사이트** | **[포트폴리오 URL 플레이스홀더]** |
-| 📖 **API 문서 (Swagger UI)** | `http://localhost:8000/api/docs/` *(drf-spectacular 자동 생성)* |
-| 🚀 **라이브 데모 (AWS EC2)** | **[배포 준비 단계 — 현재 로컬·Docker 전체 구동까지 검증]** |
-
-> ℹ️ AWS EC2 배포는 **준비 단계**입니다. 현재까지 검증된 것은 **로컬 및 Docker Compose 전체 구동**입니다. 상시 가동 중인 배포로 단정하지 않습니다.
+| 📝 **기술 블로그 (velog 시리즈)** | [velog.io/@hy_1023/series](https://velog.io/@hy_1023/series) |
+| 📖 **API 문서 (Swagger UI)** | `http://localhost:8000/api/docs/` *(로컬 실행 시 · drf-spectacular 자동 생성)* |
+| 🗂️ **ERD · 설계 결정 기록(ADR)** | [docs/erd.md](docs/erd.md) · [docs/adr/](docs/adr/) |
+| 🚀 **라이브 데모 (AWS EC2)** | 배포 준비 중 — 현재는 로컬·Docker Compose 전체 구동까지 검증 |
 
 ---
 
@@ -109,7 +86,7 @@ README.md — Demo_Reel 취업 포트폴리오 표지
 >
 > **행동(A)** — Django+DRF 백엔드와 FastAPI 추론 서비스를 분리한 MSA를 설계하고, Celery+Redis로 추론을 비동기화하고, 감정분석 결과를 한 테이블에 중앙 저장하고, 중개사 신뢰 '리본' 점수 엔진(게이트+가중합+구 단위 상대평가)을 직접 모델링했습니다.
 >
-> **결과(R)** — **공공=사실 / AI=해석**을 코드로 분리·결합한, 혼자서 한 바퀴를 완성한 시스템. 주요 의사결정은 `docs/adr/`에 기록으로 남겼습니다.
+> **결과(R)** — **공공=사실 / AI=해석**을 코드로 분리·결합한, 혼자서 한 바퀴를 완성한 시스템. 주요 의사결정은 [docs/adr/](docs/adr/)에 기록으로 남겼습니다.
 
 > ⚖️ **설계 원칙 — 사람을 점수 매기지 않습니다.** 글·경험·문서에만 **리본(신뢰 등급)** 을 답니다. 이 원칙은 `interactions/models.py`의 `Ribbon.clean()`에서 User 객체 부여를 `ValidationError`로 **DB 검증 레벨에서 차단**하도록 강제했습니다(명예훼손·공정성 리스크를 코드로 방지).
 
@@ -144,7 +121,7 @@ flowchart LR
     subgraph App[Docker Compose · 9개 서비스]
         Web[web<br/>Django + DRF + gunicorn<br/>CRUD · 점수계산 · JWT · OpenAPI]
         Redis[(redis<br/>브로커 /0 · 결과 /1)]
-        Worker[celery worker<br/>지수 백오프 재시도]
+        Worker[celery worker<br/>비동기 추론 호출]
         FastAPI[fastapi<br/>KoELECTRA 추론 전용<br/>torch ~420MB 격리]
         DB[(PostgreSQL 16<br/>· SQLite 폴백)]
     end
@@ -208,7 +185,7 @@ flowchart LR
 ## 📁 디렉토리 / 앱 구조
 
 ```
-Demo_Reel/  (코드 = bootcamp_HY)
+Demo_Reel/
 ├── DRF/                    # Django 메인 프로젝트 (manage.py 위치)
 │   ├── config/             # settings(env 분기·JWT·CELERY·SPECTACULAR) · celery.py · urls.py(schema/docs/metrics)
 │   ├── accounts/           # 회원 · 인증(JWT)
@@ -220,7 +197,8 @@ Demo_Reel/  (코드 = bootcamp_HY)
 │   └── requirements.txt
 ├── fastapi_ai/             # AI 추론 서버 (main · core · routers(thin) · services(fat) · schemas(Pydantic))
 ├── monitoring/             # prometheus.yml + grafana provisioning(datasource·dashboards 자동로드)
-├── docs/                   # adr/(설계 결정 기록) · ribbon_score_formula.md · 기획의도.md
+├── docs/                   # adr/(설계 결정 기록) · erd.md · ribbon_score_formula.md · 기획의도.md
+├── .env.example            # 환경변수 양식 (복사해서 .env 로 사용)
 └── docker-compose.yml      # 9개 서비스 오케스트레이션
 ```
 
@@ -234,8 +212,8 @@ Demo_Reel/  (코드 = bootcamp_HY)
 git clone https://github.com/HYKIM8282/Demo_Reel.git
 cd Demo_Reel
 
-# 1. 환경변수 파일 생성 — DRF/.env (아래 '환경변수' 표 참고)
-#    .env.example 양식 복사 후 값 채우기 권장
+# 1. 환경변수 파일 생성 — 저장소 루트의 .env (docker-compose 가 읽음)
+cp .env.example .env                # 값은 아래 '환경변수' 표 참고
 
 # 2. 전체 서비스 실행 (9개: redis·db·web·celery·flower·fastapi·cadvisor·prometheus·grafana)
 docker compose up -d --build        # requirements 변경 시 --build 필수 (안 하면 옛 이미지로 뜸)
@@ -252,6 +230,7 @@ docker compose up -d --build        # requirements 변경 시 --build 필수 (�
 
 ```bash
 cd Demo_Reel/DRF
+cp ../.env.example .env             # 로컬 실행은 DRF/.env 를 읽음 — POSTGRES_* 값을 비워 두면 SQLite 로 동작
 
 python -m venv venv
 source venv/bin/activate            # Windows: venv\Scripts\activate
@@ -265,31 +244,31 @@ python manage.py runserver          # http://localhost:8000
 > 💡 AI 감정분석까지 동작시키려면 `fastapi_ai/`(별도 requirements) + Redis + Celery가 함께 떠 있어야 합니다 → **방법 A(Docker) 권장.**
 > 모델을 로드하지 않고 흐름만 확인하려면 `USE_DUMMY=true`로 더미 응답을 쓸 수 있습니다(개발 토글).
 
-### 🔑 환경변수 (`DRF/.env`)
+### 🔑 환경변수 (`.env.example` 기준)
 
 | 변수 | 설명 |
 |---|---|
 | `SECRET_KEY` | Django 비밀키 (필수, 외부 노출 금지) |
-| `DEBUG` | 개발 `True` / 배포 `False` |
-| `FASTAPI_URL` | DRF → FastAPI 추론 서버 주소 (컨테이너: `http://fastapi:8001`) |
-| `INTERNAL_API_KEY` | Django ↔ FastAPI 내부 통신용 키 *(env에 정의·기본값 `dev-key-change-me` 폴백 / 요청 검증 로직은 미구현 — 아래 '솔직한 현재 상태' 참고)* |
-| `CELERY_BROKER_URL` / `CELERY_RESULT_BACKEND` | 예: `redis://redis:6379/0`, `redis://redis:6379/1` |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | PostgreSQL 접속 정보 (없으면 SQLite 폴백) |
-| `KAKAO_MAP_KEY` | Kakao Maps SDK 키 |
+| `DEBUG` / `DJANGO_ALLOWED_HOSTS` | 개발 `True` / 배포 `False`, 허용 호스트 |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | PostgreSQL 접속 정보 (`POSTGRES_DB`가 비어 있으면 SQLite 폴백) |
+| `INTERNAL_API_KEY` | Django ↔ FastAPI 내부 통신용 키 *(요청 검증 로직은 미구현 — 아래 '솔직한 현재 상태' 참고)* |
 | `USE_DUMMY` | `true`면 모델 없이 더미 응답 (개발 토글) |
+| `VWORLD_API_KEY` 외 `VWORLD_*` · `BASE_URLS*` | V-World 공인중개사 API 키·엔드포인트 |
+| `KAKAO_JS_KEY` / `KAKAO_REST_KEY` | Kakao Maps SDK · 지오코딩 키 |
 
-> ⚠️ `.env`는 절대 GitHub에 올리지 않습니다(`.gitignore` 포함). 협업 시엔 빈 양식 `.env.example`만 공유하세요. 운영 배포 시 `INTERNAL_API_KEY`·`SECRET_KEY`는 기본값을 반드시 교체합니다.
+> `FASTAPI_URL`(`http://fastapi:8001`) · `CELERY_BROKER_URL` · `CELERY_RESULT_BACKEND` · DB 호스트는 `docker-compose.yml`이 컨테이너 주소로 자동 주입합니다.
+> ⚠️ `.env`는 절대 GitHub에 올리지 않습니다(`.gitignore` 포함). 운영 배포 시 `INTERNAL_API_KEY`·`SECRET_KEY`는 기본값을 반드시 교체합니다.
 
 ---
 
 ## 🧭 기술적 의사결정 (왜 그렇게 만들었나)
 
-> "어떻게"보다 "**왜 그 선택을 했나**"가 중요하다고 생각해 의사결정을 ADR로 남겼습니다. 정본은 `docs/adr/`.
+> "어떻게"보다 "**왜 그 선택을 했나**"가 중요하다고 생각해 의사결정을 ADR로 남겼습니다. 정본은 [docs/adr/](docs/adr/).
 
-- **왜 ViewSet 기반 DRF인가** — `docs/adr/0001`. CRUD 반복을 줄이고 라우팅을 일관화하기 위함.
-- **왜 AI를 FastAPI 별도 서비스로 분리(MSA)했나** — `docs/adr/0007-sentiment-pipeline.md`. `torch`/모델(약 420MB)을 웹 서버에서 격리해 **응답 지연·배포 무게를 해소**하고 독립 확장이 가능하도록.
-- **왜 Celery + Redis 비동기인가** — 추론이 사용자 글·댓글 작성 응답을 막지 않도록. signals는 `transaction.on_commit` 후 enqueue 해 **race condition을 방지**하고, Celery `autoretry_for` **지수 백오프(1→2→4s, 최대 30s, jitter, 최대 3회)** 로 일시 장애를 흡수.
-- **장애에도 본 데이터는 안 깨지게 (회복력을 고려한 설계)** — FastAPI/Redis 장애 시 `label='error'`로 흔적만 저장하고, Review·Post 등 **본 데이터 저장은 try/except로 격리**.
+- **왜 ViewSet 기반 DRF인가** — [ADR 0001](docs/adr/0001-viewset-based-drf-structure.md). CRUD 반복을 줄이고 라우팅을 일관화하기 위함.
+- **왜 AI를 FastAPI 별도 서비스로 분리(MSA)했나** — [ADR 0007](docs/adr/0007-sentiment-pipeline.md). `torch`/모델(약 420MB)을 웹 서버에서 격리해 **응답 지연·배포 무게를 해소**하고 독립 확장이 가능하도록.
+- **왜 Celery + Redis 비동기인가** — 추론이 사용자 글·댓글 작성 응답을 막지 않도록. signals는 `transaction.on_commit` 후 enqueue 해 **race condition을 방지**합니다. Celery `autoretry_for`(지수 백오프 1→2→4s, 최대 30s, jitter, 최대 3회)는 예상하지 못한 예외에 대비한 설정이고, FastAPI 연결 실패는 서비스 계층에서 잡아 **재시도 없이 실패를 기록**합니다.
+- **장애에도 본 데이터는 안 깨지게 (회복력을 고려한 설계)** — 작업 등록(Redis)이나 추론 서버(FastAPI)가 실패해도 **글·후기 저장은 막히지 않도록 `try/except`로 격리**했습니다. FastAPI 장애 시 후기(Review)는 `label='error'` 결과로 실패 흔적을 DB에 남깁니다.
 - **계약(contract) 관리** — DRF Serializer(`sentiment/serializers.py`) ↔ FastAPI Pydantic 스키마(`fastapi_ai/schemas/`)를 **1:1 쌍**으로 관리해 두 서비스 간 응답 모양 변경을 함께 추적.
 - **법적 리스크를 코드로 강제** — `Ribbon.clean()`이 `User`(사람) 객체에 리본 부여를 `ValidationError`로 차단. "사람을 평가하지 않고 글·경험·문서에만 리본을 단다"는 원칙을 DB 검증 레벨에서 보장.
 
@@ -301,9 +280,12 @@ python manage.py runserver          # http://localhost:8000
 
 - **AI 모델:** 공개 사전학습 모델(`Copycats/koelectra-base-v3`)을 **그대로 서빙**한 것입니다. 직접 학습/파인튜닝/정량 평가(F1 등)는 수행하지 않았습니다. 제 작업은 "**모델 학습**"이 아니라 "**모델 서빙·연동·비동기 파이프라인 구축**"입니다.
 - **confidence:** `round(|score|, 4)` 즉 `|P(긍정)−P(부정)|`(점수 절댓값)을 확신도 **프록시**로 사용합니다. calibration된 학술적 confidence가 아닙니다.
+- **AI 실패 기록:** FastAPI 장애 시 후기(Review)는 `label='error'`로 DB에 실패 흔적이 남지만, 글(Post)은 실패 로그만 남고 DB 기록은 없습니다. 후기와 같은 방식으로 맞출 예정입니다.
 - **테스트:** `interactions`(테스트 메서드 9개)·`community`(5개)·`brokers`(1개)에는 단위 테스트가 있으나, **`sentiment`·`accounts`는 미작성**이고 커버리지가 충분하지 않습니다. "테스트 충실"을 강점으로 내세우지는 않습니다.
 - **내부 인증:** `INTERNAL_API_KEY`는 양쪽 env에 정의(기본값 `dev-key-change-me` 폴백)되어 있으나 실제 요청 검증 로직은 미구현입니다.
 - **댓글 점수 합산:** 댓글(Comment)의 AI 점수는 `SentimentResult`에 저장되지만, `AgentRibbon` 종합점수에는 아직 미합산입니다.
+- **모니터링 수치:** web은 gunicorn 워커 3개로 동작하는데 django-prometheus 멀티프로세스 모드가 아직 설정되지 않아, 워커별 카운터가 번갈아 수집되면서 Grafana의 요청 수(RPS)가 실제보다 크게 집계됩니다. 원인을 확인했고 수정 예정입니다.
+- **컨테이너 자원 지표:** cAdvisor(v0.49.1)가 현재 Docker 환경(containerd 이미지 저장소)의 컨테이너를 인식하지 못해, 컨테이너별 CPU·메모리 지표는 수집되지 않습니다.
 - **배포:** AWS EC2는 **준비 단계**이며, 현재 검증된 것은 로컬 및 Docker Compose 전체 구동까지입니다.
 - **리본 등급:** 절대 임계값은 초기값일 뿐이고, 최종 색(등급)은 `recalc_ribbon_levels` 배치(구 단위 상대평가)가 덮어씁니다. 배치를 돌리지 않으면 색이 최신이 아닙니다.
 
@@ -316,16 +298,16 @@ python manage.py runserver          # http://localhost:8000
 | 도구 | 주소 | 용도 |
 |---|---|---|
 | Flower | `:5555` | Celery 작업(AI 추론) 실시간 상태 |
-| Grafana | `:3000` | 요청 수·응답시간·자원 사용량 대시보드 (provisioning 자동로드) |
+| Grafana | `:3000` | 요청 수·응답시간(p50/p95)·상태코드별 응답 대시보드 (provisioning 자동로드) |
 | Prometheus | `:9090` | 메트릭 수집 (`django-prometheus`가 `/metrics` 노출) |
-| cAdvisor | (compose) | 컨테이너 리소스 메트릭 |
+| cAdvisor | `:8080` | 컨테이너 리소스 메트릭 *(현재 컨테이너별 수집 안 됨 — '솔직한 현재 상태' 참고)* |
 
 ---
 
 ## 👤 작성자 — *3D를 아는 AI 백엔드 엔지니어*
 
-- **이름:** [김희영] <!-- 한국 채용담당자는 '누구인지'를 먼저 봅니다. 실명을 채우세요 -->
-- **경력:** [3D 애니메이션 3년차 / 에스에이엠지엔터테이먼트] <!-- 연차·대표작이 융합 서사의 무게를 만듭니다 -->  티니핑영화1편,룰루팝_모션캡쳐 레이아웃작업 , 키작업 등등  알앤디파트에서 여러작업 
+- **이름:** 김희영
+- **경력:** 3D 애니메이션 3년차 / 에스에이엠지엔터테인먼트 R&D 파트 — 극장판 *티니핑* 1편, *룰루팝* 모션캡처 레이아웃·키 애니메이션 등
 - **포지션:** 3D/XR 아티스트 출신 → **AI 모델 서빙·백엔드 시스템 엔지니어링**(MLOps 지향)으로 확장 중인 융합 인재
 - **본 프로젝트 기여:** MSA 구조 설계, 감정분석 비동기 파이프라인 연동, 리본 점수 엔진 모델링, Docker Compose·모니터링 구성까지 **단독 설계·구현** *(부트캠프 과정에서 시작한 개인 주도 프로젝트)*
 
@@ -339,10 +321,12 @@ python manage.py runserver          # http://localhost:8000
 
 | 채널 | 링크 |
 |---|---|
-| 🎨 ArtStation | **[https://freedom-heeoung.artstation.com/]** |
-| 🎬 데모릴 영상 | **[[https://vimeo.com/1201694215?fl=ip&fe=ec]** | **[회사작업물 따로]**|
-| 🌐 포트폴리오 | **[포트폴리오 URL 플레이스홀더]** |
-| 💼 LinkedIn | **[www.linkedin.com/in/heeyoung-kim-4a1768337]** |
+| 🎬 데모릴 영상 | [vimeo.com/1201694215](https://vimeo.com/1201694215) |
+| 🏢 회사 작업 포트폴리오 | 🔒 [열람 요청](REMOVED_LINK) (보안상 비공개 · 요청 시 공유) |
+| 🎨 개인 작업 포트폴리오 | [Google Drive](REMOVED_LINK) |
+| 🎥 웹사이트 시연 영상 | [Google Drive](REMOVED_LINK) |
+| 📝 기술 블로그 | [velog.io/@hy_1023/series](https://velog.io/@hy_1023/series) |
+| 💼 LinkedIn | [linkedin.com/in/heeyoung-kim-4a1768337](https://www.linkedin.com/in/heeyoung-kim-4a1768337) |
 | 📧 Email | heeyoungs9210@gmail.com |
 | 🐙 GitHub | [github.com/HYKIM8282](https://github.com/HYKIM8282) |
 
@@ -351,7 +335,7 @@ python manage.py runserver          # http://localhost:8000
 ## 📄 데이터 출처 & 라이선스
 
 - 공공데이터(V-World 등)는 **공공누리(KOGL) 제1유형** 등 이용약관에 따라 **출처를 표시**하고 활용합니다.
-- 감정분석 모델은 HuggingFace 공개 모델 **`Copycats/koelectra-base-v3-generalized-sentiment-analysis`** 을 사용합니다(해당 모델/KoELECTRA 라이선스 준수). <!-- 코드 자체 라이선스 파일(LICENSE)을 추가할 경우 여기에 명시 -->
+- 감정분석 모델은 HuggingFace 공개 모델 **`Copycats/koelectra-base-v3-generalized-sentiment-analysis`** 을 사용합니다(해당 모델/KoELECTRA 라이선스 준수).
 - 개인정보는 저장하지 않으며, 민감정보는 마스킹 처리합니다.
 - 본 플랫폼은 **사람을 평가하지 않고 글·경험·문서에만 리본**을 답니다.
 
