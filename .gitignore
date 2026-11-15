@@ -49,3 +49,7 @@ DRF/backups/
 # 데이터 백업 파일 (dumpdata — git 추적 안 함, 용량+개인정보)
 brokers_backup_*.json
 DRF/dump_*.json
+
+# 발표 덱 PPTX 렌더용 로컬 빌드 산출물 (docs/build_pptx.py) — 커밋 금지
+docs/.chromelibs/
+docs/.pptbuild/
