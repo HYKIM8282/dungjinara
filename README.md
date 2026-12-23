@@ -56,10 +56,6 @@
 
 > ▶ **[데모릴 영상 (Vimeo)](https://vimeo.com/1201694215)** · 3D 애니메이션 · Unity/Unreal · VR/AR/XR 작업물
 
-| 작업 영상 | 링크 |
-|---|---|
-| 🏢 **회사 작업 포트폴리오** (에스에이엠지엔터테인먼트) | 🔒 보안상 비공개 — [열람 요청](REMOVED_LINK) 시 확인 후 공유 |
-| 🎨 **개인 작업 포트폴리오** | [Google Drive에서 보기](REMOVED_LINK) |
 
 ### 둥지날아 플랫폼 — 실제 작동 화면 (엔지니어링 역량)
 
@@ -307,7 +303,7 @@ python manage.py runserver          # http://localhost:8000
 ## 👤 작성자 — *3D를 아는 AI 백엔드 엔지니어*
 
 - **이름:** 김희영
-- **경력:** 3D 애니메이션 3년차 / 에스에이엠지엔터테인먼트 R&D 파트 — 극장판 *티니핑* 1편, *룰루팝* 모션캡처 레이아웃·키 애니메이션 등
+- **경력:** 3D 애니메이션 
 - **포지션:** 3D/XR 아티스트 출신 → **AI 모델 서빙·백엔드 시스템 엔지니어링**(MLOps 지향)으로 확장 중인 융합 인재
 - **본 프로젝트 기여:** MSA 구조 설계, 감정분석 비동기 파이프라인 연동, 리본 점수 엔진 모델링, Docker Compose·모니터링 구성까지 **단독 설계·구현** *(부트캠프 과정에서 시작한 개인 주도 프로젝트)*
 
@@ -323,11 +319,7 @@ python manage.py runserver          # http://localhost:8000
 |---|---|
 | 🎬 데모릴 영상 | [vimeo.com/1201694215](https://vimeo.com/1201694215) |
 | 🏢 회사 작업 포트폴리오 | 🔒 [열람 요청](REMOVED_LINK) (보안상 비공개 · 요청 시 공유) |
-| 🎨 개인 작업 포트폴리오 | [Google Drive](REMOVED_LINK) |
 | 🎥 웹사이트 시연 영상 | [Google Drive](REMOVED_LINK) |
-| 📝 기술 블로그 | [velog.io/@hy_1023/series](https://velog.io/@hy_1023/series) |
-| 💼 LinkedIn | [linkedin.com/in/heeyoung-kim-4a1768337](https://www.linkedin.com/in/heeyoung-kim-4a1768337) |
-| 📧 Email | heeyoungs9210@gmail.com |
 | 🐙 GitHub | [github.com/HYKIM8282](https://github.com/HYKIM8282) |
 
 ---
