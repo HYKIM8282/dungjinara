@@ -3,7 +3,7 @@
 공공데이터와 이용자 후기로 공인중개사 정보를 확인하는 웹 서비스입니다.
 부트캠프에서 시작한 개인 프로젝트입니다.
 
-[시연 영상](REMOVED_LINK) · [개발 기록(velog)](https://velog.io/@hy_1023/series)
+[개발 기록(velog)](https://velog.io/@hy_1023/series)
 
 | 감정분석 결과 | 리본 점수 | API 문서 |
 |---|---|---|
