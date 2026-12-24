@@ -2,8 +2,11 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.contenttypes.models import ContentType
 from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_protect
+from django.views.decorators.http import require_POST
 from rest_framework import viewsets, permissions
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from django.utils import timezone
 
@@ -75,13 +78,18 @@ class QuestionViewSet(viewsets.ModelViewSet):
         serializer.save(author=self.request.user)
 
     @action(detail=True, methods=['post'],
-            permission_classes=[permissions.IsAuthenticated, IsBroker])
+            permission_classes=[permissions.IsAuthenticated])
     def answer(self, request, pk=None):
         """중개사(대표) 답변 — 답변 본문을 채우고 답변일을 기록.
 
-        권한: IsAuthenticated + IsBroker (broker 그룹만). 비중개사는 403.
+        권한: 첫 답변은 중개사(broker 그룹)만, 이미 답변이 있으면 관리자만. 그 외 403.
         """
         question = self.get_object()
+        if question.is_answered:
+            if not request.user.is_staff:
+                raise PermissionDenied("이미 답변이 달린 질문은 관리자만 다시 답변할 수 있습니다.")
+        elif not is_broker(request.user):
+            raise PermissionDenied(IsBroker.message)
         question.answer      = (request.data.get('answer') or '').strip()
         question.answered_at = timezone.now()
         question.save(update_fields=['answer', 'answered_at', 'updated_at'])
@@ -125,15 +133,17 @@ def review_create(request, agent_pk):
     })
 
 
+@require_POST       # 링크를 여는 것(GET)만으로는 지워지지 않게
+@csrf_protect
 @login_required(login_url='/accounts/login/')
 def review_delete(request, review_pk):
-    """리뷰 삭제 (본인만 가능)
+    """리뷰 삭제 (본인만 가능, POST 만 허용)
 
-    - AJAX DELETE (axios apiClient) → JSON 응답
-    - 일반 POST/GET → redirect
+    - AJAX POST (axios apiClient) → JSON 응답
+    - 일반 POST → redirect
     """
     review = get_object_or_404(Review, pk=review_pk)
-    is_ajax = request.method == 'DELETE' or request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
     # ✅ 본인 리뷰만 삭제 가능
     if review.author != request.user:

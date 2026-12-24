@@ -1,13 +1,15 @@
+import re
 from datetime import date
 
-from django.test import TestCase
+from django.test import Client, TestCase
+from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from rest_framework.test import APIClient
 
 from accounts.constants import GROUP_BROKER
 from brokers.models import RealEstateAgent
-from interactions.models import Question
+from interactions.models import Question, Review
 
 User = get_user_model()
 
@@ -134,6 +136,29 @@ class QnaAnonymousConsultTest(TestCase):
         self.assertEqual(r.status_code, 200, r.content)                       # 중개사 답변
         self.assertEqual(_items(self._list(self.member))[0]["answer"], "답변입니다")   # 작성자가 답변을 읽음
 
+    # ── 답변 권한: 첫 답변은 중개사, 다시 답변은 관리자 ──────
+    def _answer_status(self, user, first_answer):
+        q = Question.objects.create(agent=self.agent, author=self.member, content="상담 문의", answer=first_answer)
+        c = APIClient()
+        if user:
+            c.force_authenticate(user=user)
+        r = c.post(f"/interactions/api/questions/{q.id}/answer/", {"answer": "새 답변"}, format="json")
+        q.refresh_from_db()
+        self.assertEqual(q.answer, "새 답변" if r.status_code == 200 else first_answer)   # 거절되면 그대로
+        return r.status_code
+
+    def test_first_answer_only_by_broker(self):
+        for who, user, expected in [("본인", self.member, 403), ("다른 회원", self.other, 403), ("중개사", self.broker, 200),
+                                    ("관리자", self.staff, 403), ("비로그인", None, 401)]:
+            with self.subTest(who=who):
+                self.assertEqual(self._answer_status(user, first_answer=""), expected)
+
+    def test_reanswer_only_by_staff(self):
+        for who, user, expected in [("본인", self.member, 403), ("다른 회원", self.other, 403), ("중개사", self.broker, 403),
+                                    ("관리자", self.staff, 200), ("비로그인", None, 401)]:
+            with self.subTest(who=who):
+                self.assertEqual(self._answer_status(user, first_answer="첫 답변"), expected)
+
     # ── 답변 권한 (IsBroker) ────────────────────────────────
     def test_answer_requires_broker(self):
         self._post(self.member)
@@ -147,3 +172,71 @@ class QnaAnonymousConsultTest(TestCase):
         self.assertEqual(r.status_code, 200, r.content)
         q.refresh_from_db()
         self.assertTrue(q.is_answered)
+
+
+class ReviewDeleteTest(TestCase):
+    """후기 삭제 — 본인만, POST 로만, CSRF 토큰이 있어야."""
+
+    def setUp(self):
+        self.agent  = make_agent()
+        self.owner  = User.objects.create_user("owner1",  password="x")
+        self.other  = User.objects.create_user("other1",  password="x")
+        self.broker = User.objects.create_user("broker1", password="x")
+        self.broker.groups.add(Group.objects.get(name=GROUP_BROKER))
+        self.staff  = User.objects.create_user("staff1",  password="x", is_staff=True)
+        self.users  = {"본인": self.owner, "다른 회원": self.other, "중개사": self.broker, "관리자": self.staff, "비로그인": None}
+
+    def _request(self, user, method):
+        """새 후기를 만들어 요청하고 (상태 코드, 후기가 남아 있는지) 를 돌려준다."""
+        review = Review.objects.create(agent=self.agent, author=self.owner, content="후기")
+        c = Client()
+        if user:
+            c.force_login(user)
+        r = getattr(c, method)(reverse("interactions:review_delete", args=[review.pk]), HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        return r.status_code, Review.objects.filter(pk=review.pk).exists()
+
+    def test_get_and_delete_methods_are_rejected(self):
+        for who, user in self.users.items():
+            for method in ("get", "delete"):
+                with self.subTest(who=who, method=method):
+                    self.assertEqual(self._request(user, method), (405, True))
+
+    def test_post_only_by_owner(self):
+        expected = {"본인": (200, False), "다른 회원": (403, True), "중개사": (403, True),
+                    "관리자": (403, True), "비로그인": (302, True)}   # 302 = 로그인 화면으로 이동
+        for who, user in self.users.items():
+            with self.subTest(who=who):
+                self.assertEqual(self._request(user, "post"), expected[who])
+
+    def test_post_requires_csrf_token(self):
+        review = Review.objects.create(agent=self.agent, author=self.owner, content="후기")
+        url = reverse("interactions:review_delete", args=[review.pk])
+        c = Client(enforce_csrf_checks=True)
+        c.force_login(self.owner)
+        self.assertEqual(c.post(url).status_code, 403)                     # 토큰 없음 → 거절
+        self.assertTrue(Review.objects.filter(pk=review.pk).exists())
+        c.cookies["csrftoken"] = "a" * 32
+        r = c.post(url, HTTP_X_CSRFTOKEN="a" * 32, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+        self.assertEqual(r.status_code, 200)                               # 토큰 있음 → 삭제
+        self.assertFalse(Review.objects.filter(pk=review.pk).exists())
+
+    def test_screen_request_gets_json_response(self):
+        """broker_detail.js 의 apiClient 와 같은 헤더로 삭제하면 화면 이동(302)이 아니라 JSON 이 온다."""
+        for who, user, status, success in [("본인", self.owner, 200, True), ("다른 회원", self.other, 403, False)]:
+            with self.subTest(who=who):
+                review = Review.objects.create(agent=self.agent, author=self.owner, content="후기")
+                c = Client(enforce_csrf_checks=True)
+                c.force_login(user)
+                page = c.get(reverse("brokers:broker1_detail", args=[self.agent.pk])).content.decode()
+                token = re.search(r'"csrfToken"\s*:\s*"([^"]+)"', page).group(1)   # 화면이 JS 에 넘기는 토큰
+                r = c.post(
+                    reverse("interactions:review_delete", args=[review.pk]),
+                    content_type="application/json",
+                    HTTP_ACCEPT="application/json",
+                    HTTP_X_CSRFTOKEN=token,
+                    HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+                )
+                self.assertEqual(r.status_code, status)
+                self.assertEqual(r["Content-Type"], "application/json")
+                self.assertEqual(r.json()["success"], success)
+                self.assertEqual(Review.objects.filter(pk=review.pk).exists(), not success)

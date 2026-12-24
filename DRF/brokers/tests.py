@@ -1,4 +1,23 @@
-from django.test import TestCase
+import io
+import shutil
+import tempfile
+
+from PIL import Image as PilImage
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
+from django.contrib.contenttypes.models import ContentType
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from rest_framework.test import APIClient
+
+from accounts.constants import GROUP_BROKER
+from brokers.models import RealEstateAgent
+from interactions.models import Image
+from interactions.tests import make_agent
+
+User = get_user_model()
+TEST_MEDIA = tempfile.mkdtemp()   # 테스트 이미지가 실제 media 폴더에 쌓이지 않게
 
 
 class BrokerReadOnlyTest(TestCase):
@@ -8,3 +27,66 @@ class BrokerReadOnlyTest(TestCase):
         """중개사무소 목록에 POST하면 405여야 한다 (쓰기 잠금 ③)."""
         res = self.client.post("/brokers/api/agents/", {})
         self.assertEqual(res.status_code, 405)
+
+
+def png():
+    buf = io.BytesIO()
+    PilImage.new("RGB", (4, 4)).save(buf, "PNG")
+    return SimpleUploadedFile("a.png", buf.getvalue(), "image/png")
+
+
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
+class BrokerImageUploadTest(TestCase):
+    """중개사무소 이미지 — 이미 있으면 올린 본인과 관리자만 바꿀 수 있다."""
+
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TEST_MEDIA, ignore_errors=True)
+
+    def setUp(self):
+        self.agent  = make_agent()
+        self.owner  = User.objects.create_user("owner1",  password="x")
+        self.other  = User.objects.create_user("other1",  password="x")
+        self.broker = User.objects.create_user("broker1", password="x")
+        self.broker.groups.add(Group.objects.get(name=GROUP_BROKER))
+        self.staff  = User.objects.create_user("staff1",  password="x", is_staff=True)
+        self.users  = {"본인": self.owner, "다른 회원": self.other, "중개사": self.broker, "관리자": self.staff, "비로그인": None}
+
+    def _reset_images(self, uploaded_by=None):
+        self.agent.images.all().delete()
+        if uploaded_by:
+            return Image.objects.create(
+                image=png(), uploaded_by=uploaded_by, object_id=self.agent.pk,
+                content_type=ContentType.objects.get_for_model(RealEstateAgent),
+            )
+
+    def _upload(self, user):
+        c = APIClient()
+        if user:
+            c.force_authenticate(user=user)
+        return c.post(reverse("brokers:broker_image_upload", args=[self.agent.pk]), {"image": png()}, format="multipart").status_code
+
+    def test_replace_only_by_uploader_or_staff(self):
+        expected = {"본인": 201, "다른 회원": 403, "중개사": 403, "관리자": 201, "비로그인": 401}
+        for who, user in self.users.items():
+            with self.subTest(who=who):
+                old = self._reset_images(uploaded_by=self.owner)
+                self.assertEqual(self._upload(user), expected[who])
+                self.assertEqual(Image.objects.filter(pk=old.pk).exists(), expected[who] != 201)   # 거절되면 기존 이미지 유지
+
+    def test_first_upload_by_any_logged_in_user(self):
+        for who, user in self.users.items():
+            with self.subTest(who=who):
+                self._reset_images()
+                self.assertEqual(self._upload(user), 201 if user else 401)
+
+    def test_change_button_only_for_uploader_or_staff(self):
+        self._reset_images(uploaded_by=self.owner)
+        for who, user in self.users.items():
+            if user is None:
+                continue   # 상세 화면은 로그인해야 열림
+            with self.subTest(who=who):
+                self.client.force_login(user)
+                html = self.client.get(reverse("brokers:broker1_detail", args=[self.agent.pk])).content.decode()
+                self.assertEqual('id="btnShowChangePanel"' in html, who in ("본인", "관리자"))

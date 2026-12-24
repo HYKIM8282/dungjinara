@@ -1288,7 +1288,7 @@ paths:
       description: |-
         중개사(대표) 답변 — 답변 본문을 채우고 답변일을 기록.
 
-        권한: IsAuthenticated + IsBroker (broker 그룹만). 비중개사는 403.
+        권한: 첫 답변은 중개사(broker 그룹)만, 이미 답변이 있으면 관리자만. 그 외 403.
       parameters:
       - in: path
         name: id

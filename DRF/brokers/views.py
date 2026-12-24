@@ -407,6 +407,7 @@ class BrokerDetailView(LoginRequiredMixin, View):
                 "review_count": review_count,
                 "form":         ReviewForm(),
                 "images":       images,
+                "can_change_image": can_replace_images(request.user, images),   # 사진 변경 버튼 노출
                 "ribbon":       ribbon,
                 # Q&A 폼 선택지 (드롭다운/체크박스)
                 "qna_deal_types": _qc.DEAL_TYPE_CHOICES,
@@ -491,6 +492,11 @@ class EBBrokerDetailView(LoginRequiredMixin, View):
 #        BrokerImageSerializer 로 응답 직렬화
 # =========================================================
 
+def can_replace_images(user, images):
+    """기존 이미지를 바꿀 수 있는가 — 관리자, 또는 기존 이미지를 모두 직접 올린 사람. (이미지가 없으면 True)"""
+    return user.is_staff or all(img.uploaded_by_id == user.id for img in images)
+
+
 class BrokerImageUploadView(APIView):
     """POST /detail1/<pk>/images/upload/ — 중개업소 이미지 업로드.
 
@@ -513,6 +519,13 @@ class BrokerImageUploadView(APIView):
     )
     def post(self, request, pk):
         agent = get_object_or_404(RealEstateAgent, pk=pk)
+
+        # 올리면 기존 이미지가 지워지므로, 남이 올린 이미지가 있으면 거절
+        if not can_replace_images(request.user, agent.images.all()):
+            return Response(
+                {"success": False, "error": "기존 사진을 올린 사람과 관리자만 바꿀 수 있습니다."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
 
         serializer = ImageSerializer(data=request.data, context={"request": request})
         serializer.is_valid(raise_exception=True)

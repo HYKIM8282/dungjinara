@@ -38,7 +38,9 @@
 
       {% if user.is_authenticated %}
       <div class="img-overlay">
+        {% if can_change_image %}
         <button class="overlay-btn" id="btnShowChangePanel">📷 사진 변경</button>
+        {% endif %}
         {% for img in images %}
         {% if img.uploaded_by == user or user.is_staff %}
         <button class="overlay-btn btn-img-delete" data-img-pk="{{ img.pk }}"
@@ -49,6 +51,7 @@
         {% endfor %}
       </div>
 
+      {% if can_change_image %}
       <div class="upload-panel" id="changePanel">
         <button class="panel-close" id="btnCloseChangePanel" type="button">✕</button>
         <input type="file" id="changeFileInput" accept="image/*" class="d-none">
@@ -63,6 +66,7 @@
         <button type="button" class="btn btn-primary btn-sm w-100" id="btnSubmitChange">업로드</button>
         <div class="upload-feedback" id="changeFeedback"></div>
       </div>
+      {% endif %}
       {% endif %}
 
       {% else %}

@@ -39,3 +39,6 @@ jobs:
       - name: Django check
         run: python manage.py check
 
+      - name: 전체 테스트
+        run: python manage.py test
+

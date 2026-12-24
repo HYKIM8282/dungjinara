@@ -4,7 +4,7 @@
  *
  * 이미지 업로드  →  axios.post  +  FormData  (multipart)
  * 이미지 삭제    →  apiClient   (axios instance, JSON DELETE)
- * 리뷰 삭제      →  apiClient   (axios instance, JSON DELETE)
+ * 리뷰 삭제      →  apiClient   (axios instance, JSON POST)
  */
 
 /* ----------------------------------------------------------------
@@ -20,7 +20,7 @@ const URLS = {
 };
 
 /* ----------------------------------------------------------------
-   1. axios instance  — JSON 요청 전용 (DELETE)
+   1. axios instance  — JSON 요청 전용
    ---------------------------------------------------------------- */
 const apiClient = axios.create({
   headers: {
@@ -77,7 +77,7 @@ function deleteImageRequest(imgPk) {
 }
 
 function deleteReviewRequest(reviewPk) {
-  return apiClient.delete(URLS.reviewDelete.replace("/0/", "/" + reviewPk + "/"));
+  return apiClient.post(URLS.reviewDelete.replace("/0/", "/" + reviewPk + "/"));
 }
 
 /* ----------------------------------------------------------------
