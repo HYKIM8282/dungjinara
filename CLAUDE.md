@@ -1,4 +1,4 @@
-# BOOTCAMP_HY 작업 지침
+# 프로젝트 작업 규칙
 
 이 파일은 Claude가 매 대화마다 자동으로 읽는 프로젝트 규칙이다.
 
@@ -18,8 +18,7 @@
 파일 수정 후에는 변경 내용을 1~2줄로 요약한다. 길게 쓰지 않는다.
 예시: "수정 완료. list_posts에 ?page=1 쿼리 파라미터 추가, 페이지당 20개씩 반환."
 
-### 4. 초보자 친화 설명
-사용자는 초보 개발자다.
+### 4. 쉬운 설명
 전문 용어는 처음 사용 시 1줄로 풀어서 설명한다.
 모든 답변은 한국어로 작성한다.
 
@@ -61,7 +60,7 @@
 
 - Backend: Django + DRF (ViewSet 기반 — ADR-0001)
 - Frontend: JavaScript + axios
-- DB: SQLite (개발) / PostgreSQL (배포 예정)
+- DB: SQLite (개발) / PostgreSQL (Docker)
 - Maps: Kakao Maps SDK
 - External APIs: V-World 외
 
