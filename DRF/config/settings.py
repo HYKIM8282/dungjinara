@@ -73,6 +73,11 @@ MIDDLEWARE = [
     'django_prometheus.middleware.PrometheusAfterMiddleware',    # ★맨 아래: 메트릭 측정 끝
 ]
 
+# 다른 사이트(카카오맵 등)에 요청할 때 '사이트 주소'까지만 알려 준다. (예: http://localhost:8000)
+#   Django 기본값 'same-origin' 은 아무것도 알려 주지 않아 지도 서버가 출처를 확인할 수 없다.
+#   페이지 경로와 검색어는 보내지 않는다. (최신 브라우저의 기본값과 같음)
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [

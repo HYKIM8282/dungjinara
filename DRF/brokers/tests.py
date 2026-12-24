@@ -129,6 +129,11 @@ class ScreenPagesTest(TestCase):
         self.assertRedirects(self.client.get("/"), "/gateway/")
         self.assertRegex(self._check(reverse("gateway")), r">2</div>\s*<div[^>]*>등록 중개업소<")
 
+    def test_external_requests_send_site_address_only(self):
+        """지도 서버가 출처를 확인할 수 있도록 사이트 주소까지만 보내는 설정이어야 한다."""
+        res = self.client.get(reverse("gateway"))
+        self.assertEqual(res.headers["Referrer-Policy"], "strict-origin-when-cross-origin")
+
     def test_ribbon_guide_has_no_score_ranges(self):
         """리본 색은 구별 순위로 정하므로 점수 구간을 안내하면 안 된다."""
         html = self._check(reverse("ribbon_guide"))
