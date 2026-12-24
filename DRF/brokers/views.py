@@ -34,6 +34,13 @@ from .serializers import (
 # 대시보드
 # =========================================================
 
+def gateway(request):
+    """공개 시작 화면 (로그인 불필요). 홈 화면과 같은 템플릿에 실제 업소 수만 넘긴다."""
+    return render(request, "brokers/dashboard.html", {
+        "total_count": RealEstateAgent.objects.count(),
+    })
+
+
 @login_required(login_url="/accounts/login/")
 def dashboard(request):
     # ✅ 구 이름 → { code, dongs } 매핑.
