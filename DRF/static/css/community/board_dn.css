@@ -236,3 +236,16 @@ body {
 .board-page-info,
 .board-modal__title,
 .bd-title { font-family: "Pretendard", "Noto Sans KR", sans-serif !important; }
+
+/* ── 주 버튼(글쓰기 등): 먹색 바탕에 --gold(블루) 글자라 읽기 어려워 블루 바탕 + 흰 글자로 고정 ── */
+.board-btn--primary {
+  background: #2C6184 !important;
+  border-color: #2C6184 !important;
+  color: #FFFFFF !important;
+}
+.board-btn--primary:hover {
+  background: #33302A !important;
+  border-color: #33302A !important;
+  color: #FFFFFF !important;
+  box-shadow: none;
+}
