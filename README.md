@@ -1,4 +1,4 @@
-# 둥지날아 (가제)
+# 둥지날아
 
 [![Django CI](https://github.com/HYKIM8282/dungjinara/actions/workflows/django-check.yml/badge.svg?branch=main)](https://github.com/HYKIM8282/dungjinara/actions/workflows/django-check.yml)
 
@@ -7,11 +7,11 @@
 
 [개발 기록(velog)](https://velog.io/@hy_1023/series)
 
-| 감정분석 결과 | 리본 점수 | API 문서 |
+| 시작 화면 | 리본 점수 | 감정분석 결과 |
 |---|---|---|
-| ![감정분석 결과](docs/images/screen-sentiment.png) | ![리본 점수](docs/images/screen-ribbon.png) | ![API 문서](docs/images/screen-swagger.png) |
+| ![시작 화면](docs/images/screen-home.png) | ![리본 점수](docs/images/screen-ribbon.png) | ![감정분석 결과](docs/images/screen-sentiment.png) |
 
-리본 점수 화면은 시연용 가상 업소입니다.
+시작 화면 지도의 구별 리본은 데모 데이터이고, 리본 점수 화면은 시연용 가상 업소입니다.
 
 ## 만든 이유
 
