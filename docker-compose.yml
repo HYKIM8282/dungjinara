@@ -29,7 +29,7 @@ services:
     container_name: bootcamp_redis
     # 평가용이라 호스트 노출 유지(로컬 redis-cli 디버깅용). 운영이면 제거 권장.
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
@@ -52,7 +52,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
     # 호스트에서 DBeaver 등으로 붙음 (평가/개발용)
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     restart: unless-stopped
     healthcheck:
       # pg_isready 로 "쿼리 받을 준비됨" 확인 → web/celery 가 이걸 기다림
@@ -151,7 +151,7 @@ services:
       CELERY_BROKER_URL:     redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/1
     ports:
-      - "5555:5555"
+      - "127.0.0.1:5555:5555"
     depends_on:
       redis:
         condition: service_healthy
@@ -172,7 +172,7 @@ services:
     volumes:
       - model_cache:/models
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     restart: unless-stopped
     healthcheck:
       # 모델 로딩(수십초~분) 완료 전엔 / 가 안 뜸 → start_period 길게
@@ -189,7 +189,7 @@ services:
     container_name: bootcamp_cadvisor
     privileged: true
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
@@ -206,7 +206,7 @@ services:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     depends_on:
       - cadvisor
     restart: unless-stopped
@@ -225,7 +225,7 @@ services:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - prometheus
     restart: unless-stopped
