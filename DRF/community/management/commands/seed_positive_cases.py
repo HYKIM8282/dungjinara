@@ -3,18 +3,21 @@
 실행: docker compose exec web python manage.py seed_positive_cases
 
 - 감정분석 '긍정' 데모 균형(피해사례=부정과 짝).
-- 칭찬글 2개는 related_agent(중개사) 연결 → 블루리본 점수에 흘러감.
-- get_or_create(title) 로 중복 적재 방지.
+- 모두 [가상사례] 라벨 명시 — 실제 이용 후기로 오해하지 않게 (seed_damage_cases 와 같은 규칙).
+- 중개사(related_agent)와 연결하지 않음 — 가상 글이 실제 중개사무소의 리본 점수를 올리지 않게.
+- 예전에 라벨 없이 넣은 글은 다시 실행하면 라벨을 붙이고 연결을 끊음.
+- 같은 제목이 있으면 건너뜀(여러 번 실행해도 안전).
 """
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
-from brokers.models import RealEstateAgent
 from community.models import Post
+
+LABEL = "[가상사례] "
 
 
 class Command(BaseCommand):
-    help = "긍정·칭찬 시드글 적재 (감정분석 긍정 데모 + 칭찬글 중개사 연결)"
+    help = "긍정·칭찬 가상 시드글 적재 (감정분석 긍정 데모용, [가상사례] 라벨)"
 
     def handle(self, *args, **options):
         User = get_user_model()
@@ -25,9 +28,6 @@ class Command(BaseCommand):
             ))
             return
 
-        # 칭찬글 연결용 중개사(첫 번째). 없으면 연결 없이 진행.
-        agent = RealEstateAgent.objects.first()
-
         cases = [
             {
                 "title": "드디어 첫 전셋집 계약했어요 😭",
@@ -37,7 +37,6 @@ class Command(BaseCommand):
                     "도장 찍었습니다. 첫집이라 떨렸는데 정말 감사했어요!"
                 ),
                 "tab": "commune", "subcategory": "contract_moving_story",
-                "related_agent": None,
             },
             {
                 "title": "송파 첫 자취 1년차, 동네 너무 만족 🥰",
@@ -46,7 +45,6 @@ class Command(BaseCommand):
                     "교통도 편하고 조용해서 첫 독립 고민하는 분들께 강력 추천합니다!"
                 ),
                 "tab": "neighborhood", "subcategory": "town_pros_cons",
-                "related_agent": None,
             },
             {
                 "title": "이 부동산 사장님 진짜 친절해요 👍",
@@ -56,7 +54,6 @@ class Command(BaseCommand):
                     "첫 계약인데 든든했습니다."
                 ),
                 "tab": "neighborhood", "subcategory": "praise_broker",
-                "related_agent": agent,
             },
             {
                 "title": "발품 끝에 만난 좋은 중개사무소 🌟",
@@ -66,27 +63,37 @@ class Command(BaseCommand):
                     "감사했습니다."
                 ),
                 "tab": "neighborhood", "subcategory": "praise_broker",
-                "related_agent": agent,
             },
         ]
 
-        created = 0
+        created = fixed = 0
         for case in cases:
-            post, is_new = Post.objects.get_or_create(
-                title=case["title"],
-                defaults={
-                    "content":        case["content"],
-                    "tab":            case["tab"],
-                    "subcategory":    case["subcategory"],
-                    "related_agent":  case["related_agent"],
-                    "author":         author,
-                },
+            title = LABEL + case["title"]
+
+            # 예전 버전이 라벨 없이 넣은 글 정리 — 제목과 본문이 모두 같은 글만 고친다
+            fixed += Post.objects.filter(
+                title=case["title"], content=case["content"],
+            ).update(title=title, related_agent=None)
+
+            if Post.objects.filter(title=title).exists():
+                self.stdout.write(f"  [이미있음] {title}")
+                continue
+
+            Post.objects.create(
+                title=title,
+                content=case["content"],
+                tab=case["tab"],
+                subcategory=case["subcategory"],
+                author=author,
             )
-            if is_new:
-                created += 1
-            link = f" → 중개사#{post.related_agent_id}" if post.related_agent_id else ""
-            self.stdout.write(f"  [{'생성' if is_new else '이미있음'}] {post.title}{link}")
+            created += 1
+            self.stdout.write(f"  [생성] {title}")
 
         self.stdout.write(self.style.SUCCESS(
-            f"완료 — 새로 {created}건 적재 (작성자: {author.username})"
+            f"완료 — 새로 {created}건 적재, 예전 글 {fixed}건 정리 (작성자: {author.username})"
         ))
+        if fixed:
+            self.stdout.write(
+                "예전 글이 점수에 반영돼 있을 수 있습니다. "
+                "recalc_ribbon_levels 를 실행해 리본 점수를 다시 계산하세요."
+            )
