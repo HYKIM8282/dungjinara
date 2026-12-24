@@ -49,6 +49,8 @@ class QuestionViewSet(viewsets.ModelViewSet):
 
     serializer_class   = QuestionSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    # 질문 수정(PUT·PATCH)·삭제(DELETE)는 화면에서 쓰지 않으므로 막는다. 답변(answer)은 POST 라 영향 없음.
+    http_method_names  = ['get', 'post', 'head', 'options']
 
     def get_queryset(self):
         qs = Question.objects.all()

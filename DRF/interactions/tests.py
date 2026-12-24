@@ -102,6 +102,38 @@ class QnaAnonymousConsultTest(TestCase):
         self._post(self.member)
         self.assertEqual(len(_items(self._list(None))), 0)         # 비로그인 차단
 
+    # ── 질문 수정·삭제 차단 ─────────────────────────────────
+    def test_update_and_delete_are_rejected_for_everyone(self):
+        self._post(self.member)
+        q = Question.objects.get()
+        url = f"/interactions/api/questions/{q.id}/"
+        cases = [
+            ("작성자 본인", self.member, 405),
+            ("다른 회원",   self.other,  405),
+            ("중개사",      self.broker, 405),
+            ("관리자",      self.staff,  405),
+            ("비로그인",    None,        401),
+        ]
+        for who, user, expected in cases:
+            c = APIClient()
+            if user:
+                c.force_authenticate(user=user)
+            for method in ("put", "patch", "delete"):
+                with self.subTest(who=who, method=method):
+                    r = getattr(c, method)(url, {"agent": self.agent.id, "content": "바꾼 내용"}, format="json")
+                    self.assertEqual(r.status_code, expected)
+        q = Question.objects.get()                       # 지워지지 않았고
+        self.assertEqual(q.content, "상담 문의")          # 내용도 그대로
+
+    def test_write_list_and_answer_still_work(self):
+        self.assertEqual(self._post(self.member).status_code, 201)            # 질문 쓰기
+        q = Question.objects.get()
+        self.assertEqual(_items(self._list(self.member))[0]["content"], "상담 문의")   # 목록 보기
+        c = APIClient(); c.force_authenticate(user=self.broker)
+        r = c.post(f"/interactions/api/questions/{q.id}/answer/", {"answer": "답변입니다"}, format="json")
+        self.assertEqual(r.status_code, 200, r.content)                       # 중개사 답변
+        self.assertEqual(_items(self._list(self.member))[0]["answer"], "답변입니다")   # 작성자가 답변을 읽음
+
     # ── 답변 권한 (IsBroker) ────────────────────────────────
     def test_answer_requires_broker(self):
         self._post(self.member)
