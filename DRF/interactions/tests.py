@@ -73,10 +73,22 @@ class QnaAnonymousConsultTest(TestCase):
         self.assertEqual(items[0]["author_name"], "익명")
         self.assertTrue(items[0]["is_mine"])       # 본인 구분은 is_mine 으로
 
-    # ── 1:1 비공개 (3역할) ──────────────────────────────────
-    def test_privacy_member_sees_only_own(self):
+    def test_author_id_is_not_exposed(self):
         self._post(self.member)
-        self.assertEqual(len(_items(self._list(self.other))), 0)   # 남의 질문 안 보임
+        for user in (self.member, self.other, self.broker, self.staff):
+            with self.subTest(user=user.username):
+                self.assertNotIn("author", _items(self._list(user))[0])   # 작성자 번호는 누구에게도 안 나감
+
+    # ── 1:1 비공개 (건수는 공개, 내용은 가림) ────────────────
+    def test_privacy_other_member_sees_count_but_not_content(self):
+        self._post(self.member, deal_type="전세", wish_conditions={"budget": "2억"})
+        items = _items(self._list(self.other))
+        self.assertEqual(len(items), 1)                            # 건수는 보임
+        self.assertFalse(items[0]["is_mine"])
+        self.assertEqual(items[0]["content"], "🔒 비공개 상담입니다")   # 내용은 가림
+        self.assertEqual(items[0]["answer"], "🔒 비공개 답변입니다")
+        self.assertEqual(items[0]["deal_type"], "")
+        self.assertEqual(items[0]["wish_conditions"], {})
 
     def test_privacy_broker_sees_all(self):
         self._post(self.member)

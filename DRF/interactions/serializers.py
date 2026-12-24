@@ -95,12 +95,13 @@ class QuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Question
         fields = [
-            'id', 'agent', 'author', 'author_name', 'agent_name', 'is_mine',
+            'id', 'agent', 'author_name', 'agent_name', 'is_mine',
             'content', 'deal_type', 'wish_conditions',
             'answer', 'answered_at', 'is_answered', 'created_at',
         ]
-        # author 자동 / answer·answered_at 은 'answer' 액션으로만 채움
-        read_only_fields = ['author', 'answer', 'answered_at', 'created_at']
+        # author 번호는 익명 상담이라 응답에 넣지 않음 (저장은 뷰에서 자동, 본인 구분은 is_mine)
+        # answer·answered_at 은 'answer' 액션으로만 채움
+        read_only_fields = ['answer', 'answered_at', 'created_at']
 
     def get_author_name(self, obj):
         # 익명 1:1 상담 — 화면엔 항상 '익명'. 본인 구분은 is_mine 으로.

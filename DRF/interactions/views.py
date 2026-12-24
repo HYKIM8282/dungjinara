@@ -57,10 +57,10 @@ class QuestionViewSet(viewsets.ModelViewSet):
             qs = qs.filter(agent_id=agent_id)
 
         # ── 익명 1:1 비공개 (2026-06-11) ─────────────────────────
-        # 질문은 본인/중개사/관리자만 볼 수 있다. 익명이라 '목록 자체'를 권한으로 거른다.
-        #   - 비로그인        → 아무것도 안 보임
-        #   - 중개사·관리자    → 전체 열람(답변하려면 봐야 함)
-        #   - 일반 로그인 회원 → 내 질문만
+        # 건수는 공개하고 내용은 가린다. 가리는 일은 QuestionSerializer.to_representation 이 한다.
+        #   - 비로그인      → 아무것도 안 보임
+        #   - 로그인 사용자 → 목록(건수)은 모두 보이고, 내용은 작성자 본인만 볼 수 있음
+        #   - 중개사·관리자 → 지금은 다른 로그인 사용자와 같음 (내용이 가려짐, README '현재 한계' 참고)
         user = self.request.user
         if not user.is_authenticated:
             return qs.none()

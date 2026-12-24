@@ -1948,10 +1948,6 @@ components:
         agent:
           type: integer
           title: 질문 대상 중개사
-        author:
-          type: integer
-          readOnly: true
-          title: 질문자
         author_name:
           type: string
           readOnly: true
@@ -2166,10 +2162,6 @@ components:
         agent:
           type: integer
           title: 질문 대상 중개사
-        author:
-          type: integer
-          readOnly: true
-          title: 질문자
         author_name:
           type: string
           readOnly: true
@@ -2210,7 +2202,6 @@ components:
       - agent_name
       - answer
       - answered_at
-      - author
       - author_name
       - content
       - created_at
