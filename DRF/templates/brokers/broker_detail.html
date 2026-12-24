@@ -109,7 +109,7 @@
       <div class="header-top">
         <span class="broker-name">{{ agent.bsnm_cmpnm }}</span>
         {% if agent.sttus_se_code == "1" %}
-        <span class="status-badge open">● 영업중</span>
+        <span class="status-badge open">영업중</span>
         {% else %}
         <span class="status-badge closed">폐업</span>
         {% endif %}
@@ -124,7 +124,7 @@
           <div class="lbl">대표자</div>
           <div class="val">{{ agent.brkr_nm|default:"-" }}</div>
         </div>
-        <div class="info-item">
+        <div class="info-item full-width">
           <div class="lbl">시군구</div>
           <div class="val">{{ agent.ld_code_nm|default:"-" }}</div>
         </div>
