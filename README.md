@@ -61,7 +61,7 @@ flowchart LR
 ```bash
 git clone https://github.com/HYKIM8282/dungjinara.git
 cd dungjinara
-cp .env.example .env   # 카카오, V-World 키 등을 채웁니다
+cp .env.example .env   # 키와 비밀번호를 모두 채웁니다
 docker compose up -d --build
 ```
 
