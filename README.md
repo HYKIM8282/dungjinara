@@ -1,5 +1,7 @@
 # 둥지날아 (가제)
 
+[![Django CI](https://github.com/HYKIM8282/dungjinara/actions/workflows/django-check.yml/badge.svg?branch=main)](https://github.com/HYKIM8282/dungjinara/actions/workflows/django-check.yml)
+
 공공데이터와 이용자 후기로 공인중개사 정보를 확인하는 웹 서비스입니다.
 부트캠프에서 시작한 개인 프로젝트입니다.
 
@@ -26,6 +28,7 @@
 ## 내가 한 일
 
 - **직접 한 일:** 기획, 화면·API·DB 설계, 서비스 연결, Docker와 모니터링 구성, 동작 검증
+- **테스트:** 역할별 권한 테스트를 만들고 GitHub Actions로 자동 실행
 - **공개 모델 사용:** 감정분석은 공개된 KoELECTRA 모델을 그대로 썼고, 직접 학습하지 않았습니다.
 - **AI 도구 사용:** 구현에 Claude Code를 활용했습니다.
 
