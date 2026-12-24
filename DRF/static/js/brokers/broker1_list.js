@@ -136,8 +136,13 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // 시군구 드롭다운 선택 이벤트
+  var savedCode = document.getElementById("ldcode").value;   // 검색 후에도 유지되는 구 코드
   document.querySelectorAll("#districtDropdownBtn ~ .al-dropdown-menu .al-dropdown-item")
     .forEach(function (link) {
+      // 검색 후 화면이 새로 열려도 번호(11260)가 아닌 이름(중랑구)으로 표시
+      if (savedCode && link.dataset.code === savedCode) {
+        document.getElementById("districtLabel").textContent = link.textContent.trim();
+      }
       link.addEventListener("click", function (e) {
         e.preventDefault();
         var code = this.dataset.code || "";
