@@ -38,7 +38,6 @@ data/raw/
 
 # 옵시디언 vault (심볼릭 링크 또는 디렉토리)
 docs-vault
-# 깨진 심볼릭링크(개인 vault 경로) — 정본은 docs/commands_cheatsheet.md (2026-06-12)
 CHEATSHEET.md
 data_backup*.json
 db.sqlite3.backup*
@@ -53,3 +52,11 @@ DRF/dump_*.json
 # 발표 덱 PPTX 렌더용 로컬 빌드 산출물 (docs/build_pptx.py) — 커밋 금지
 docs/.chromelibs/
 docs/.pptbuild/
+
+# 환경변수 파일은 예시만 올리기
+.env.*
+!.env.example
+
+# 자동 생성·개인 설정
+staticfiles/
+*.code-workspace
