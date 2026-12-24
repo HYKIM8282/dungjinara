@@ -441,11 +441,13 @@ class AgentRibbon(models.Model):
     LEVEL_BLUE      = 2   # 81~90점  → gem  (Blue, 중간)
     LEVEL_DARK_BLUE = 3   # 91~100점 → top  (Dark blue, 최상위)
 
+    # 화면에 보이는 이름 — 점수 구간은 적지 않는다.
+    #   최종 등급은 구 안의 순위로 정해져서, 예컨대 69.4점도 Dark blue 가 될 수 있다.
     LEVEL_CHOICES = [
         (LEVEL_NONE,      "리본 없음 (No color)"),
-        (LEVEL_SKY_BLUE,  "🎀 Sky blue (61~80)"),
-        (LEVEL_BLUE,      "🎀 Blue (81~90)"),
-        (LEVEL_DARK_BLUE, "🎀 Dark blue (91~100)"),
+        (LEVEL_SKY_BLUE,  "🎀 Sky blue"),
+        (LEVEL_BLUE,      "🎀 Blue"),
+        (LEVEL_DARK_BLUE, "🎀 Dark blue"),
     ]
 
     # ✅ 어느 중개사의 리본인지 (1:1 — 중개사당 1개)
