@@ -1,37 +1,34 @@
 /* ================================================================
-   broker2_detail.css — 중개사 상세 (broker2) 전용
-   ─────────────────────────────────────────────────────────────
-   brokers_base.css(@import broker_detail.css) 위에 broker2 전용 규칙만.
-   detail1 자산은 안 건드리고, 여기서 차이점만 정의.
+   broker2_detail.css — 중개사 상세 (broker2) 에디토리얼 보정
+   ----------------------------------------------------------------
+   로드 순서: brokers_base.css → broker_detail_dn.css(오버레이 재사용) → 이 파일(마지막).
+   broker_detail_dn.css 가 .detail-header/.info-item/.broker-name/.review-card 등을
+   에디토리얼로 깔아주고, 여기선 broker2 전용 차이(사진 없음·배지 의미·사무소 링크)만 덮어씀.
+   모두 .dn-detail 스코프 + !important (오버레이와 동일 특이도 → 나중 로드라 우선).
    ================================================================ */
 
-/* 사진 없는 1열 헤더
-   (detail1 = 사진 220px + 정보 1fr / broker2 = 사진 없음 → 1열) */
-.detail-header--solo {
-  grid-template-columns: 1fr;
-}
+/* 사진 없는 1열 헤더 (broker2 = 사진 없음, 오버레이의 320px 사진칸 무효화) */
+.dn-detail .detail-header--solo { grid-template-columns: 1fr !important; }
 
-/* 사무소 상세 링크 버튼 여백 (info-grid 아래) */
-.office-link {
-  margin-top: 1.2rem;
-  margin-bottom: 0;
+/* 헤더 배지(직위·업종구분) — 중립 칩으로 (영업중 그린 점/그린 테두리 제거) */
+.dn-detail .detail-header--solo .status-badge {
+  background: #F4EDE2 !important;
+  color: #5B5247 !important;
+  border: 1px solid #E7DECF !important;
 }
+.dn-detail .detail-header--solo .status-badge::before { display: none !important; }
 
-/* 동료(같은 사무소 중개사) 이름 글씨체 통일
-   ─────────────────────────────────────────────
-   brokers_base.css가 .rv-author 에 명조(--ff-serif)를 걸어둬서,
-   본문과 같은 sans(--ff-sans)로 맞춰 한글/영문 모두 동일 글씨체로 통일.
-   (.review-card .rv-author = 0,2,0 으로 base의 .rv-author 0,1,0 보다 우선) */
-.review-card .rv-author {
-  font-family: var(--ff-sans);
+/* '사무소 상세 보기 →' 링크 — 블루 강조 (오버레이의 뮤트 back-btn 대신) */
+.dn-detail .office-link {
+  color: #2C6184 !important;
+  font-weight: 600 !important;
+  font-size: 14px !important;
+  margin-top: 18px !important;
+  margin-bottom: 0 !important;
 }
+.dn-detail .office-link:hover { color: #1F4D6B !important; }
 
-/* detail2 페이지 글씨 가독성 개선: 명조(세리프) → 고딕(sans)
-   ─────────────────────────────────────────────
-   brokers_base.css가 .broker-name(중개사명·사무소명)과 .review-title(섹션 제목)에
-   detail2 페이지 한정으로 가독성 좋은 고딕(--ff-sans = Pretendard)으로 통일.
-   (같은 0,1,0 + !important 지만 broker2_detail.css가 나중 로드 → 우선 적용) */
-.broker-name,
-.review-title {
-  font-family: var(--ff-sans) !important;
-}
+/* 글씨체 통일(Pretendard) — 중개사명/사무소명·섹션제목·동료이름 */
+.dn-detail .broker-name,
+.dn-detail .review-title,
+.dn-detail .review-card .rv-author { font-family: "Pretendard", sans-serif !important; }

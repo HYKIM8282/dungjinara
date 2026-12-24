@@ -1,4 +1,5 @@
 import io
+import re
 import shutil
 import tempfile
 
@@ -6,6 +7,7 @@ from PIL import Image as PilImage
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.contenttypes.models import ContentType
+from django.contrib.staticfiles import finders
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -90,3 +92,45 @@ class BrokerImageUploadTest(TestCase):
                 self.client.force_login(user)
                 html = self.client.get(reverse("brokers:broker1_detail", args=[self.agent.pk])).content.decode()
                 self.assertEqual('id="btnShowChangePanel"' in html, who in ("본인", "관리자"))
+
+
+class ScreenPagesTest(TestCase):
+    """화면이 오류 없이 열리고, 연결된 CSS·JS·이미지 파일이 실제로 있는지 검증."""
+
+    PUBLIC = ["gateway", "ribbon_guide", "accounts:login", "accounts:signup", "community:board"]
+    LOGIN_REQUIRED = ["brokers:dashboard", "brokers:broker1_list", "brokers:broker2_list"]
+
+    def setUp(self):
+        self.agent = make_agent()
+
+    def _check(self, url):
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode()
+        for path in set(re.findall(r'(?:href|src)="/static/([^"?]+)', html)):
+            self.assertIsNotNone(finders.find(path), f"{url} 에서 찾을 수 없는 파일: {path}")
+        return html
+
+    def test_public_pages_open_without_login(self):
+        for name in self.PUBLIC:
+            with self.subTest(page=name):
+                self._check(reverse(name))
+
+    def test_member_pages_open_after_login(self):
+        self.client.force_login(User.objects.create_user("viewer", password="pw"))
+        for name in self.LOGIN_REQUIRED:
+            with self.subTest(page=name):
+                self._check(reverse(name))
+        self._check(reverse("brokers:broker1_detail", args=[self.agent.pk]))
+
+    def test_start_page_shows_real_office_count(self):
+        """시작 화면의 업소 수는 지어낸 숫자가 아니라 DB의 실제 개수여야 한다."""
+        make_agent(jurirno="2222")
+        self.assertRedirects(self.client.get("/"), "/gateway/")
+        self.assertRegex(self._check(reverse("gateway")), r">2</div>\s*<div[^>]*>등록 중개업소<")
+
+    def test_ribbon_guide_has_no_score_ranges(self):
+        """리본 색은 구별 순위로 정하므로 점수 구간을 안내하면 안 된다."""
+        html = self._check(reverse("ribbon_guide"))
+        for wrong in ("91–100", "81–90", "61–80"):
+            self.assertNotIn(wrong, html)

@@ -3,7 +3,7 @@
 
 {% block extra_css %}
 {{ block.super }}
-<link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
+{# 둥지날아 에디토리얼: 네이비/골드 brokers_base.css 제거 — 이 페이지는 broker1_list.css 가 자급자족(크림/먹/블루) #}
 <link rel="stylesheet" href="{% static 'css/brokers/broker1_list.css' %}">
 {% endblock %}
 
@@ -14,21 +14,15 @@
 
 {% block content %}
 
-<div class="al-hero">
-  <div class="al-hero__inner container">
+<header class="al-hero">
+  <div class="al-hero__inner">
     <div class="al-hero__left">
-      <div class="al-hero__breadcrumb">
-        <a href="{% url 'brokers:dashboard' %}">대시보드</a>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="9 18 15 12 9 6" />
-        </svg>
-        <span>중개업사무소 목록</span>
-      </div>
-      <h1 class="al-hero__title">부동산 중개업사무소 조회</h1>
-      <p class="al-hero__desc">서울시 공공데이터 기반 · 검증된 중개업소 정보를 제공합니다.</p>
+      <div class="al-hero__eyebrow"><span class="al-hero__tick"></span>Offices · Public Data</div>
+      <h1 class="al-hero__title">서울시 <em>중개업소</em> 조회</h1>
+      <p class="al-hero__desc">서울시 공공데이터를 기반으로 검증된 중개업소의 등록정보·영업상태·보증을 제공합니다. 지도와 목록에서 동네별로 확인하세요.</p>
     </div>
+    {% if selected_region %}
     <div class="al-hero__right">
-      {% if selected_region %}
       <div class="al-region-badge">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
@@ -36,10 +30,10 @@
         </svg>
         {{ selected_region }}
       </div>
-      {% endif %}
     </div>
+    {% endif %}
   </div>
-</div>
+</header>
 
 <div class="container al-body">
 
@@ -57,6 +51,8 @@
     <div class="al-search-panel__body">
       <form method="get" class="al-form">
         <input type="hidden" name="ldcode" id="ldcode" value="{{ request.GET.ldcode }}">
+
+        <div class="al-form-grid">
 
         <div class="al-form-group">
           <label class="al-label">시군구</label>
@@ -150,7 +146,8 @@
           </div>
         </div>
 
-        <div class="al-form-actions">
+        <div class="al-form-group">
+          <label class="al-label">리본 등급</label>
           <div class="al-dropdown-wrap">
             <button class="al-dropdown-btn" type="button" id="ribbonFilterBtn" data-bs-toggle="dropdown" aria-expanded="false">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -174,9 +171,15 @@
               {% endfor %}
             </ul>
           </div>
+        </div>
+
+        </div><!-- /.al-form-grid -->
+
+        <div class="al-form-actions">
+          <a class="al-btn al-btn--reset" href="{% url 'brokers:broker1_list' %}">초기화</a>
           <button type="submit" class="al-btn al-btn--search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <circle cx="11" cy="11" r="8" />
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
             검색
@@ -210,9 +213,9 @@
   <div id="mapWrap" class="al-map-wrap" style="position:relative; display:none;">
     <div id="map" class="al-map"></div>
     <button type="button" id="gpsBtn" onclick="moveToMyLocation()"
-      style="position:absolute; right:12px; bottom:12px; z-index:5; display:flex; align-items:center; gap:5px;
-             padding:8px 13px; background:#fff; border:1px solid #E2E8F0; border-radius:9px;
-             box-shadow:0 2px 8px rgba(0,0,0,.18); font-size:13px; font-weight:700; color:#0B1D3A; cursor:pointer;">
+      style="position:absolute; right:16px; bottom:16px; z-index:5; display:inline-flex; align-items:center; gap:6px;
+             padding:9px 14px; background:#FFFFFF; border:1px solid #33302A; border-radius:0;
+             font-family:'Pretendard',sans-serif; font-size:13px; font-weight:600; color:#33302A; cursor:pointer;">
       📍 내 위치
     </button>
   </div>

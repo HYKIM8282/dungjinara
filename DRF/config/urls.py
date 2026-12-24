@@ -5,6 +5,8 @@ from django.conf.urls.static import static
 from django.views.generic import RedirectView, TemplateView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
+from brokers.views import gateway
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -32,8 +34,11 @@ urlpatterns = [
     # 감정분석 결과 조회 API
     path("sentiment/", include("sentiment.urls")),
 
-    # 게이트웨이 (시작 페이지) — 로그인 없이 접근 가능
-    path("gateway/", TemplateView.as_view(template_name="gateway.html"), name="gateway"),
+    # 게이트웨이 (시작 페이지, 공개) — 둥지날아 홈 화면 (dashboard.html 재사용, 로그인 불필요)
+    path("gateway/", gateway, name="gateway"),
+
+    # 신뢰 리본 가이드 (공개) — '둥지날아 리본 가이드.dc.html' 디자인
+    path("ribbon-guide/", TemplateView.as_view(template_name="brokers/ribbon_guide.html"), name="ribbon_guide"),
 
     # 루트("/") → 게이트웨이로 리다이렉트
     path("", RedirectView.as_view(url="/gateway/", permanent=False)),

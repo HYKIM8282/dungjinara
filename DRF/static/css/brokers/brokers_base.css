@@ -36,7 +36,8 @@
   --s100: #F5EFE6;
 
   /* Typography */
-  --ff-serif: "Nanum Myeongjo", Georgia, serif;
+  /* 글씨체 통일: 에디토리얼 디자인은 Pretendard. 옛 명조(Nanum Myeongjo) 제거 — var(--ff-serif) 쓰던 헤딩·점수카드 등도 Pretendard로 */
+  --ff-serif: "Pretendard", "Noto Sans KR", sans-serif;
   --ff-sans:  "Pretendard", "Noto Sans KR", sans-serif;
 
   /* Border radius (너무 둥글지 않게) */

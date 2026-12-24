@@ -1,12 +1,12 @@
 /* ============================================================
-   sound.js — 사이트 전체 공통 효과음 엔진 (gateway 포함 모든 페이지)
+   sound.js — 사이트 전체 공통 효과음 엔진 (모든 페이지)
      · WebAudio 합성음 (음원 파일 불필요)
        - hover: 880Hz 짧은 틱(삑)
        - click: 523Hz + 784Hz 두 음(띵딩)
-       - transition: 196Hz 낮고 긴 음 (gateway 페이지 전환 커튼용)
+       - transition: 196Hz 낮고 긴 음 (화면 전환용, 지금은 쓰는 곳 없음)
      · 헤더 우측에 SOUND on/off 버튼을 JS가 만들어 끼워넣음 (HTML 수정 0)
      · on/off 는 localStorage 'gwSoundOn' 에 저장
-     · window.Sound 로 노출 → gateway_fx.js 등이 그대로 재사용
+     · window.Sound 로 노출 → 다른 스크립트에서 재사용 가능
        (★ 소리 코드는 이제 이 파일 '한 곳'에만 있다 = 중복 0)
    ============================================================ */
 (function () {
@@ -48,7 +48,7 @@
     hover:      function () { blip(880, 0.05, 0.04, "sine"); },       // 호버: 아주 작은 틱
     click:      function () { blip(523, 0.06, 0.07, "triangle");       // 클릭: 두 음 살짝
                               setTimeout(function () { blip(784, 0.08, 0.06, "triangle"); }, 40); },
-    transition: function () { blip(196, 0.5, 0.06, "sine"); },        // 전환: 낮고 긴 음 (gateway 커튼)
+    transition: function () { blip(196, 0.5, 0.06, "sine"); },        // 전환: 낮고 긴 음
     wake:  unlock,
     isOn:  function () { return on; },
     toggle: function () {

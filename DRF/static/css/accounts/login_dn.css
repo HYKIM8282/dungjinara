@@ -1,0 +1,56 @@
+/* ================================================================
+   login_dn.css — 로그인/회원가입 에디토리얼 통일 (토큰 리매핑 오버레이)
+   ----------------------------------------------------------------
+   login.css(베이지/코랄/명조) 뒤에 로드. base.css 토큰을 인증 페이지에서만
+   크림 #FBF7F0 / 먹 #33302A / 블루 #2C6184 로 재정의 + 명조→Pretendard.
+   (board_dn.css와 동일 원리 — 전역 header/footer는 리터럴 hex라 무영향)
+   ================================================================ */
+
+/* ── 토큰 리매핑 (인증 페이지 전용) ── */
+body {
+  --ivory:     #FBF7F0;   /* 크림 */
+  --paper:     #FFFFFF;
+  --navy-900:  #33302A;   /* 먹 잉크 (was 네이비) */
+  --navy-800:  #5B5247;
+  --gold:      #2C6184;   /* 블루 악센트 (was 코랄/골드) */
+  --gold-deep: #1F4D6B;
+  --slate-200: #E7DECF;   /* 보더 */
+}
+
+/* ── 글씨체 통일: 명조(Nanum Myeongjo) → Pretendard ── */
+.auth-card__title,
+.auth-label,
+.auth-submit,
+.auth-foot__link { font-family: "Pretendard", "Noto Sans KR", sans-serif !important; }
+
+/* ── 각진 에디토리얼 마감 ── */
+.auth-card,
+.auth-input,
+.auth-submit { border-radius: 0 !important; }
+
+/* ── 코랄 잔재(하드코딩 rgba) → 블루 ── */
+.auth-page {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(44, 97, 132, .06) 0%, transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(51, 48, 42, .04) 0%, transparent 40%),
+    #FBF7F0 !important;
+}
+.auth-card__head::after { background-image: radial-gradient(circle at 70% 50%, rgba(44, 97, 132, .10) 0%, transparent 60%) !important; }
+.auth-input:focus { box-shadow: 0 0 0 4px rgba(44, 97, 132, .15) !important; }
+.auth-submit::before { background: linear-gradient(90deg, transparent, rgba(44, 97, 132, .25), transparent) !important; }
+
+/* ── 제출 버튼 = 에디토리얼 블루 CTA ── */
+.auth-submit {
+  background: #2C6184 !important;
+  color: #FFFFFF !important;
+  border-color: #2C6184 !important;
+}
+.auth-submit:hover {
+  background: #1F4D6B !important;
+  color: #FFFFFF !important;
+  border-color: #1F4D6B !important;
+  box-shadow: 0 10px 28px rgba(44, 97, 132, .30) !important;
+}
+
+/* ── 상단 라벨(SIGN IN/UP): 어두운 바탕에 묻히던 블루 → 밝은 블루 ── */
+.auth-card__tag { color: #9DBDD0 !important; }

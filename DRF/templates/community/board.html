@@ -6,6 +6,8 @@
 {% block extra_css %}
   {{ block.super }}
   <link rel="stylesheet" href="{% static 'css/community/board.css' %}">
+  {# 둥지날아 에디토리얼: board.css 의 base 토큰을 크림/먹/블루로 리매핑(가장 마지막 로드) #}
+  <link rel="stylesheet" href="{% static 'css/community/board_dn.css' %}">
 {% endblock %}
 
 {% block content %}
@@ -23,7 +25,10 @@
   </script>
 
   <header class="board-head reveal">
-    <h2 class="board-title">📋 커뮤니티 게시판</h2>
+    <div>
+      <div class="board-eyebrow"><span class="board-eyebrow__tick"></span>Community · 동네 소통창구</div>
+      <h2 class="board-title">커뮤니티 게시판</h2>
+    </div>
     <div class="board-actions">
       <button type="button" id="boardWriteBtn" class="board-btn board-btn--primary" data-tip="새 글 작성 (로그인 필요)">
         ✏ 글쓰기
@@ -35,11 +40,11 @@
   {# 인기글/최근글 가상탭은 좌측 포켓메뉴로 이관 — 게시판 본문은 메인 5탭만 노출 #}
   <nav class="board-tabs reveal reveal-delay-1" id="boardTabs" role="tablist" aria-label="메인 탭">
     <button type="button" class="board-tab is-active" data-tab=""                role="tab" aria-selected="true">전체</button>
-    <button type="button" class="board-tab"          data-tab="commune"          role="tab" aria-selected="false">🏡 소통소통</button>
-    <button type="button" class="board-tab"          data-tab="neighborhood"     role="tab" aria-selected="false">📍 우리 동네 이야기</button>
-    <button type="button" class="board-tab"          data-tab="gov_news"         role="tab" aria-selected="false">📢 나라소식</button>
-    <button type="button" class="board-tab"          data-tab="is_this_normal"   role="tab" aria-selected="false">❓ 이게 정상인가요?</button>
-    <button type="button" class="board-tab"          data-tab="check_with_me"    role="tab" aria-selected="false">📋 계약서 같이 봐요</button>
+    <button type="button" class="board-tab"          data-tab="commune"          role="tab" aria-selected="false">소통소통</button>
+    <button type="button" class="board-tab"          data-tab="neighborhood"     role="tab" aria-selected="false">우리 동네 이야기</button>
+    <button type="button" class="board-tab"          data-tab="gov_news"         role="tab" aria-selected="false">나라소식</button>
+    <button type="button" class="board-tab"          data-tab="is_this_normal"   role="tab" aria-selected="false">이게 정상인가요?</button>
+    <button type="button" class="board-tab"          data-tab="check_with_me"    role="tab" aria-selected="false">계약서 같이 봐요</button>
   </nav>
 
   {# 서브탭 — 메인탭 클릭 시 JS 가 동적으로 채움. '전체' 탭이면 hidden. 15개 서브 게시판 진입점. #}
@@ -147,11 +152,11 @@
         <div class="board-field">
           <label>탭 (5종)</label>
           <select id="bfTab">
-            <option value="commune">🏡 소통소통</option>
-            <option value="neighborhood">📍 우리 동네 이야기</option>
-            <option value="gov_news">📢 나라소식</option>
-            <option value="is_this_normal">❓ 잠깐만! 이게 정상인가요?</option>
-            <option value="check_with_me">📋 계약서 같이 봐요</option>
+            <option value="commune">소통소통</option>
+            <option value="neighborhood">우리 동네 이야기</option>
+            <option value="gov_news">나라소식</option>
+            <option value="is_this_normal">이게 정상인가요?</option>
+            <option value="check_with_me">계약서 같이 봐요</option>
           </select>
         </div>
         <div class="board-field">

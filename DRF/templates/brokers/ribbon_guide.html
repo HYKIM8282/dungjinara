@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}둥지날아 — 신뢰 리본 가이드{% endblock %}
+{% block extra_css %}
+{{ block.super }}
+<style>
+  @keyframes dn-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+</style>
+{% endblock %}
+{% block content %}
+  <!-- DISTRICT RANKING (MAP + LIST) -->
+  <section id="ranking" style="background:#F3EEE3;border-top:1px solid #33302A;">
+    <div style="max-width:1280px;margin:0 auto;padding:90px 48px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:44px;flex-wrap:wrap;gap:20px;">
+        <div>
+          <div style="font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#8C8173;margin-bottom:16px;">Seoul 25 districts · Ribbon ranking</div>
+          <h2 style="font-family:'Pretendard',sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,44px);line-height:1.12;letter-spacing:-0.02em;">서울 25개 자치구<br>리본 점수 총 랭킹.</h2>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <span style="font-size:11px;font-weight:600;color:#8C8173;">낮음</span>
+          <span style="display:flex;height:12px;">
+            <span style="width:34px;background:#C8DAE4;"></span><span style="width:34px;background:#9DBDD0;"></span><span style="width:34px;background:#5E92B0;"></span><span style="width:34px;background:#356F92;"></span><span style="width:34px;background:#234F6E;"></span>
+          </span>
+          <span style="font-size:11px;font-weight:600;color:#8C8173;">높음</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:28px;">
+        <!-- MAP -->
+        <div style="background:#FBF7F0;border:1px solid #33302A;padding:22px;max-width:900px;width:100%;margin:0 auto;">
+          <svg id="dn-seoul-map" viewBox="0 0 850 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="서울 25개 자치구 리본 점수 지도" style="width:100%;height:auto;display:block;">
+            <defs id="dn-bow-defs"><linearGradient id="bowGrad_top" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3a579a"/><stop offset="100%" stop-color="#1b2b5a"/></linearGradient><linearGradient id="shGrad_top" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#1a2754"/><stop offset="100%" stop-color="#0f1736"/></linearGradient><symbol id="bow-top" viewBox="0 0 500 500" overflow="visible"><path fill="url(#bowGrad_top)" stroke="#111b3d" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 270 C 150 320 120 420 130 430 C 150 440 180 390 200 400 C 220 410 240 440 250 430 C 260 390 250 300 240 270 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.65" d="M 160 380 L 140 405"/><circle fill="#ffffff" opacity="0.65" cx="170" cy="365" r="6"/><path fill="url(#bowGrad_top)" stroke="#111b3d" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 270 C 350 320 380 420 370 430 C 350 440 320 390 300 400 C 280 410 260 440 250 430 C 240 390 250 300 260 270 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.65" d="M 340 380 L 360 405"/><circle fill="#ffffff" opacity="0.65" cx="330" cy="365" r="6"/><path fill="url(#bowGrad_top)" stroke="#111b3d" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 250 C 130 330 20 260 35 150 C 50 40 190 70 230 180 Z"/><path fill="url(#shGrad_top)" stroke="#111b3d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 185 230 C 130 230 100 190 100 160 C 130 170 170 190 185 230 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.65" d="M 140 85 C 100 90 70 115 60 155"/><circle fill="#ffffff" opacity="0.65" cx="165" cy="88" r="6"/><path fill="url(#bowGrad_top)" stroke="#111b3d" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 250 C 370 330 480 260 465 150 C 450 40 310 70 270 180 Z"/><path fill="url(#shGrad_top)" stroke="#111b3d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 315 230 C 370 230 400 190 400 160 C 370 170 330 190 315 230 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.65" d="M 360 85 C 400 90 430 115 440 155"/><circle fill="#ffffff" opacity="0.65" cx="335" cy="88" r="6"/><rect fill="url(#bowGrad_top)" stroke="#111b3d" stroke-width="14" stroke-linejoin="round" x="195" y="160" width="110" height="110" rx="35" ry="35"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.65" d="M 220 185 L 210 200"/><circle fill="#ffffff" opacity="0.65" cx="215" cy="220" r="6"/></symbol><linearGradient id="bowGrad_gem" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9ab0e8"/><stop offset="100%" stop-color="#738fd4"/></linearGradient><linearGradient id="shGrad_gem" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5f77c2"/><stop offset="100%" stop-color="#4e62a3"/></linearGradient><symbol id="bow-gem" viewBox="0 0 500 500" overflow="visible"><path fill="url(#bowGrad_gem)" stroke="#485b99" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 270 C 150 320 120 420 130 430 C 150 440 180 390 200 400 C 220 410 240 440 250 430 C 260 390 250 300 240 270 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 160 380 L 140 405"/><circle fill="#ffffff" opacity="0.85" cx="170" cy="365" r="6"/><path fill="url(#bowGrad_gem)" stroke="#485b99" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 270 C 350 320 380 420 370 430 C 350 440 320 390 300 400 C 280 410 260 440 250 430 C 240 390 250 300 260 270 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 340 380 L 360 405"/><circle fill="#ffffff" opacity="0.85" cx="330" cy="365" r="6"/><path fill="url(#bowGrad_gem)" stroke="#485b99" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 250 C 130 330 20 260 35 150 C 50 40 190 70 230 180 Z"/><path fill="url(#shGrad_gem)" stroke="#485b99" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 185 230 C 130 230 100 190 100 160 C 130 170 170 190 185 230 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 140 85 C 100 90 70 115 60 155"/><circle fill="#ffffff" opacity="0.85" cx="165" cy="88" r="6"/><path fill="url(#bowGrad_gem)" stroke="#485b99" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 250 C 370 330 480 260 465 150 C 450 40 310 70 270 180 Z"/><path fill="url(#shGrad_gem)" stroke="#485b99" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 315 230 C 370 230 400 190 400 160 C 370 170 330 190 315 230 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 360 85 C 400 90 430 115 440 155"/><circle fill="#ffffff" opacity="0.85" cx="335" cy="88" r="6"/><rect fill="url(#bowGrad_gem)" stroke="#485b99" stroke-width="14" stroke-linejoin="round" x="195" y="160" width="110" height="110" rx="35" ry="35"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 220 185 L 210 200"/><circle fill="#ffffff" opacity="0.85" cx="215" cy="220" r="6"/></symbol><linearGradient id="bowGrad_rich" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#8fd4fa"/><stop offset="100%" stop-color="#64bbed"/></linearGradient><linearGradient id="shGrad_rich" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#3d8dc9"/><stop offset="100%" stop-color="#3076a8"/></linearGradient><symbol id="bow-rich" viewBox="0 0 500 500" overflow="visible"><path fill="url(#bowGrad_rich)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 270 C 150 320 120 420 130 430 C 150 440 180 390 200 400 C 220 410 240 440 250 430 C 260 390 250 300 240 270 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 160 380 L 140 405"/><circle fill="#ffffff" opacity="0.85" cx="170" cy="365" r="6"/><path fill="url(#bowGrad_rich)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 270 C 350 320 380 420 370 430 C 350 440 320 390 300 400 C 280 410 260 440 250 430 C 240 390 250 300 260 270 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 340 380 L 360 405"/><circle fill="#ffffff" opacity="0.85" cx="330" cy="365" r="6"/><path fill="url(#bowGrad_rich)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 230 250 C 130 330 20 260 35 150 C 50 40 190 70 230 180 Z"/><path fill="url(#shGrad_rich)" stroke="#4092cf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 185 230 C 130 230 100 190 100 160 C 130 170 170 190 185 230 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 140 85 C 100 90 70 115 60 155"/><circle fill="#ffffff" opacity="0.85" cx="165" cy="88" r="6"/><path fill="url(#bowGrad_rich)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" d="M 270 250 C 370 330 480 260 465 150 C 450 40 310 70 270 180 Z"/><path fill="url(#shGrad_rich)" stroke="#4092cf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M 315 230 C 370 230 400 190 400 160 C 370 170 330 190 315 230 Z"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 360 85 C 400 90 430 115 440 155"/><circle fill="#ffffff" opacity="0.85" cx="335" cy="88" r="6"/><rect fill="url(#bowGrad_rich)" stroke="#4092cf" stroke-width="14" stroke-linejoin="round" x="195" y="160" width="110" height="110" rx="35" ry="35"/><path fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.85" d="M 220 185 L 210 200"/><circle fill="#ffffff" opacity="0.85" cx="215" cy="220" r="6"/></symbol></defs>
+            <g id="dn-districts">
+      <path data-code="11110" data-name="종로구" data-rank="11" d="M 357 194 L 360 212 L 358 228 L 365 238 L 364 250 L 370 252 L 375 260 L 371 274 L 374 290 L 366 299 L 386 324 L 403 318 L 429 322 L 452 316 L 475 317 L 487 312 L 486 300 L 479 303 L 474 292 L 466 297 L 461 295 L 458 282 L 448 270 L 428 271 L 405 256 L 406 248 L 418 241 L 421 233 L 415 200 L 408 187 L 400 183 L 400 179 L 376 184 Z" fill="#5E92B0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>11위 종로구 · 68점</title></path>
+      <path data-code="11140" data-name="중구" data-rank="15" d="M 492 331 L 487 328 L 487 316 L 476 321 L 452 320 L 433 325 L 402 322 L 389 327 L 393 335 L 381 345 L 381 354 L 389 349 L 401 354 L 404 351 L 421 353 L 438 365 L 452 361 L 460 372 L 476 355 L 478 348 L 486 344 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>15위 중구 · 63점</title></path>
+      <path data-code="11170" data-name="용산구" data-rank="6" d="M 349 399 L 363 412 L 370 427 L 392 438 L 414 442 L 442 430 L 467 405 L 474 391 L 463 386 L 452 365 L 437 369 L 420 357 L 399 357 L 389 353 L 381 359 L 382 366 L 374 373 L 372 384 L 361 395 Z" fill="#356F92" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>6위 용산구 · 75점</title></path>
+      <path data-code="11200" data-name="성동구" data-rank="5" d="M 491 317 L 491 326 L 496 332 L 489 345 L 481 350 L 479 357 L 464 371 L 466 383 L 476 388 L 486 381 L 509 383 L 552 401 L 577 343 L 569 339 L 555 339 L 534 319 L 519 313 L 502 321 Z" fill="#356F92" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>5위 성동구 · 77점</title></path>
+      <path data-code="11215" data-name="광진구" data-rank="8" d="M 632 315 L 628 312 L 612 320 L 590 315 L 579 340 L 579 350 L 565 377 L 556 404 L 580 414 L 592 415 L 609 410 L 623 396 L 640 373 L 650 346 L 635 350 L 629 343 Z" fill="#356F92" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>8위 광진구 · 72점</title></path>
+      <path data-code="11230" data-name="동대문구" data-rank="20" d="M 574 237 L 559 240 L 553 249 L 538 251 L 533 260 L 521 261 L 503 289 L 489 300 L 491 313 L 503 316 L 524 310 L 535 315 L 556 335 L 569 335 L 576 339 L 586 314 L 570 261 L 576 248 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>20위 동대문구 · 58점</title></path>
+      <path data-code="11260" data-name="중랑구" data-rank="22" d="M 654 208 L 635 205 L 613 211 L 602 206 L 577 215 L 579 225 L 576 233 L 580 248 L 574 261 L 590 312 L 609 317 L 627 309 L 631 294 L 643 284 L 648 267 L 655 262 L 651 252 L 658 239 Z" fill="#C8DAE4" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>22위 중랑구 · 55점</title></path>
+      <path data-code="11290" data-name="성북구" data-rank="17" d="M 403 177 L 403 181 L 412 186 L 423 217 L 424 240 L 413 246 L 409 255 L 428 267 L 449 266 L 461 280 L 464 293 L 474 288 L 480 299 L 500 287 L 519 258 L 531 257 L 536 248 L 553 245 L 557 237 L 573 232 L 574 218 L 558 220 L 536 198 L 525 213 L 507 229 L 503 230 L 497 224 L 485 227 L 466 215 L 459 207 L 459 199 L 447 195 L 423 171 L 417 168 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>17위 성북구 · 61점</title></path>
+      <path data-code="11305" data-name="강북구" data-rank="24" d="M 445 61 L 436 70 L 439 91 L 437 100 L 427 106 L 425 115 L 419 121 L 413 123 L 422 144 L 419 151 L 423 156 L 422 167 L 448 191 L 461 195 L 463 207 L 486 223 L 496 220 L 505 226 L 523 210 L 534 195 L 514 176 L 505 159 L 488 143 L 476 142 L 470 137 L 468 128 L 473 111 L 472 101 L 478 92 L 469 75 L 461 69 L 461 60 L 457 58 L 451 62 Z" fill="#C8DAE4" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>24위 강북구 · 52점</title></path>
+      <path data-code="11320" data-name="도봉구" data-rank="25" d="M 475 22 L 466 31 L 463 42 L 465 68 L 472 72 L 481 89 L 481 95 L 475 104 L 477 112 L 474 115 L 472 133 L 476 138 L 489 139 L 496 148 L 504 152 L 522 177 L 529 157 L 538 148 L 544 154 L 546 149 L 541 136 L 542 121 L 532 94 L 538 64 L 534 40 L 527 41 L 522 35 L 507 43 L 501 39 L 496 23 L 491 25 Z" fill="#C8DAE4" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>25위 도봉구 · 50점</title></path>
+      <path data-code="11350" data-name="노원구" data-rank="16" d="M 593 34 L 577 39 L 562 37 L 541 56 L 536 95 L 546 122 L 549 157 L 544 160 L 538 153 L 532 159 L 524 180 L 559 216 L 574 214 L 601 202 L 614 207 L 626 202 L 632 203 L 637 186 L 647 177 L 648 168 L 644 162 L 646 155 L 638 149 L 617 151 L 611 139 L 614 130 L 609 116 L 619 92 L 611 69 L 619 52 L 614 48 L 601 47 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>16위 노원구 · 62점</title></path>
+      <path data-code="11380" data-name="은평구" data-rank="21" d="M 351 118 L 340 123 L 333 135 L 320 139 L 310 147 L 290 152 L 289 169 L 281 175 L 284 183 L 282 199 L 274 210 L 269 225 L 272 261 L 267 267 L 268 273 L 262 278 L 243 278 L 270 300 L 289 279 L 294 279 L 298 285 L 304 285 L 310 277 L 316 276 L 316 269 L 326 256 L 339 251 L 339 240 L 356 224 L 353 202 L 355 191 L 369 185 L 379 174 L 372 156 L 368 131 L 364 127 L 358 127 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>21위 은평구 · 57점</title></path>
+      <path data-code="11410" data-name="서대문구" data-rank="12" d="M 356 231 L 342 242 L 343 252 L 326 261 L 316 281 L 310 281 L 304 289 L 298 289 L 290 282 L 273 303 L 299 322 L 314 327 L 319 332 L 318 344 L 330 348 L 374 345 L 389 335 L 362 299 L 370 292 L 367 274 L 371 259 L 361 252 L 361 238 Z" fill="#5E92B0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>12위 서대문구 · 66점</title></path>
+      <path data-code="11440" data-name="마포구" data-rank="4" d="M 200 305 L 286 376 L 296 380 L 318 378 L 335 385 L 345 398 L 367 385 L 371 371 L 379 364 L 378 347 L 333 352 L 317 348 L 312 330 L 283 316 L 246 286 L 235 273 L 228 283 L 226 300 Z" fill="#356F92" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>4위 마포구 · 79점</title></path>
+      <path data-code="11470" data-name="양천구" data-rank="10" d="M 231 369 L 215 372 L 204 364 L 200 374 L 203 381 L 201 408 L 162 418 L 151 404 L 147 386 L 139 380 L 139 371 L 136 371 L 134 381 L 128 385 L 128 398 L 140 415 L 130 440 L 132 454 L 140 455 L 150 466 L 165 462 L 170 454 L 178 452 L 191 453 L 202 461 L 214 461 L 217 464 L 226 434 L 227 417 L 247 405 L 240 382 Z" fill="#5E92B0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>10위 양천구 · 69점</title></path>
+      <path data-code="11500" data-name="강서구" data-rank="14" d="M 88 246 L 84 260 L 89 266 L 87 270 L 90 277 L 72 295 L 68 306 L 56 312 L 57 318 L 45 329 L 48 341 L 43 340 L 37 350 L 27 351 L 36 365 L 42 364 L 49 370 L 64 371 L 79 383 L 78 392 L 83 391 L 82 386 L 89 378 L 102 377 L 110 383 L 125 383 L 131 379 L 134 368 L 140 367 L 143 371 L 142 378 L 151 385 L 153 399 L 162 414 L 197 407 L 200 386 L 196 375 L 200 363 L 206 360 L 216 368 L 227 368 L 227 357 L 181 319 L 130 287 Z" fill="#5E92B0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>14위 강서구 · 64점</title></path>
+      <path data-code="11530" data-name="구로구" data-rank="19" d="M 252 458 L 229 438 L 218 468 L 202 465 L 190 457 L 178 456 L 172 457 L 167 465 L 150 470 L 139 459 L 132 458 L 124 479 L 112 486 L 131 505 L 123 511 L 124 523 L 115 534 L 118 535 L 121 530 L 138 530 L 141 527 L 147 527 L 151 533 L 157 531 L 167 534 L 168 519 L 172 516 L 180 517 L 208 487 L 214 490 L 214 499 L 221 496 L 223 500 L 219 501 L 225 501 L 226 505 L 234 507 L 247 520 L 265 521 L 269 511 L 257 498 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>19위 구로구 · 59점</title></path>
+      <path data-code="11545" data-name="금천구" data-rank="23" d="M 228 508 L 220 512 L 220 516 L 241 554 L 238 559 L 247 563 L 257 562 L 260 568 L 246 570 L 244 567 L 243 575 L 249 579 L 250 584 L 258 584 L 261 592 L 259 598 L 265 603 L 267 616 L 274 625 L 282 626 L 290 614 L 302 611 L 307 600 L 316 592 L 316 586 L 310 584 L 305 576 L 291 572 L 289 556 L 282 542 L 286 529 L 281 522 L 261 526 L 246 524 Z" fill="#C8DAE4" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>23위 금천구 · 54점</title></path>
+      <path data-code="11560" data-name="영등포구" data-rank="7" d="M 231 360 L 244 382 L 251 406 L 230 419 L 229 434 L 255 455 L 260 495 L 272 507 L 289 483 L 302 479 L 308 454 L 319 439 L 339 439 L 346 435 L 322 409 L 291 398 L 280 400 L 275 393 Z" fill="#356F92" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>7위 영등포구 · 74점</title></path>
+      <path data-code="11590" data-name="동작구" data-rank="13" d="M 275 508 L 300 496 L 310 497 L 316 486 L 333 492 L 355 489 L 364 494 L 375 488 L 381 503 L 379 514 L 394 528 L 410 527 L 416 474 L 409 464 L 392 461 L 351 439 L 319 443 L 312 454 L 305 480 L 288 488 Z" fill="#5E92B0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>13위 동작구 · 65점</title></path>
+      <path data-code="11620" data-name="관악구" data-rank="18" d="M 272 513 L 269 520 L 282 518 L 289 526 L 285 539 L 293 554 L 294 570 L 307 573 L 311 580 L 319 584 L 323 599 L 335 609 L 338 621 L 352 615 L 380 611 L 380 599 L 391 592 L 400 579 L 423 572 L 424 554 L 415 542 L 412 530 L 390 530 L 376 516 L 374 492 L 360 497 L 352 492 L 334 496 L 317 490 L 311 501 L 300 500 L 282 511 Z" fill="#9DBDD0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>18위 관악구 · 60점</title></path>
+      <path data-code="11650" data-name="서초구" data-rank="3" d="M 413 464 L 420 474 L 415 515 L 416 535 L 428 554 L 427 569 L 440 562 L 441 550 L 454 549 L 464 572 L 474 578 L 493 571 L 499 556 L 508 555 L 515 576 L 512 585 L 518 601 L 512 613 L 520 616 L 541 637 L 573 633 L 577 620 L 574 609 L 577 606 L 594 609 L 599 602 L 604 601 L 604 593 L 617 575 L 616 567 L 612 565 L 609 553 L 598 540 L 597 533 L 588 534 L 582 540 L 564 547 L 536 551 L 533 546 L 535 539 L 529 533 L 521 512 L 506 510 L 474 424 L 442 454 Z" fill="#234F6E" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>3위 서초구 · 81점</title></path>
+      <path data-code="11680" data-name="강남구" data-rank="1" d="M 485 411 L 477 422 L 496 478 L 509 507 L 524 509 L 533 532 L 538 536 L 539 548 L 562 544 L 580 537 L 588 530 L 598 529 L 613 552 L 621 574 L 625 574 L 637 561 L 650 563 L 656 569 L 657 563 L 669 551 L 648 514 L 634 495 L 619 486 L 572 469 L 567 432 L 543 416 L 507 401 L 496 402 Z" fill="#234F6E" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>1위 강남구 · 86점</title></path>
+      <path data-code="11710" data-name="송파구" data-rank="2" d="M 655 383 L 638 415 L 624 428 L 603 437 L 571 434 L 574 465 L 601 474 L 636 492 L 650 510 L 670 546 L 683 548 L 686 533 L 704 535 L 706 529 L 711 528 L 713 513 L 730 501 L 736 477 L 732 473 L 727 475 L 718 470 L 710 472 L 699 465 L 697 457 L 703 447 L 700 441 L 707 440 L 661 414 L 666 389 Z" fill="#234F6E" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>2위 송파구 · 83점</title></path>
+      <path data-code="11740" data-name="강동구" data-rank="9" d="M 762 299 L 745 305 L 717 326 L 694 327 L 675 341 L 657 379 L 670 388 L 666 413 L 706 435 L 707 429 L 721 411 L 726 392 L 740 374 L 774 370 L 773 338 L 762 309 Z" fill="#5E92B0" stroke="#FBF7F0" stroke-width="1.6" style="cursor:pointer;transition:fill 0.18s ease,opacity 0.18s ease;"><title>9위 강동구 · 71점</title></path>
+    </g>
+    <g id="dn-markers">
+      <g class="dn-marker" data-code="11680" data-name="강남구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:564px 480px;"><circle cx="564" cy="479" r="25.8" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-top" x="536.0" y="452.0" width="56" height="56"/><title>강남구 · 86점</title></g>
+      <g class="dn-marker" data-code="11710" data-name="송파구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:660px 460px;"><circle cx="660" cy="459" r="25.8" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-top" x="632.0" y="432.0" width="56" height="56"/><title>송파구 · 83점</title></g>
+      <g class="dn-marker" data-code="11650" data-name="서초구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:505px 535px;"><circle cx="505" cy="534" r="25.8" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-top" x="477.0" y="507.0" width="56" height="56"/><title>서초구 · 81점</title></g>
+      <g class="dn-marker" data-code="11440" data-name="마포구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:291px 332px;"><circle cx="291" cy="331" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="270.0" y="311.0" width="42" height="42"/><title>마포구 · 79점</title></g>
+      <g class="dn-marker" data-code="11200" data-name="성동구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:523px 350px;"><circle cx="523" cy="349" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="502.0" y="329.0" width="42" height="42"/><title>성동구 · 77점</title></g>
+      <g class="dn-marker" data-code="11170" data-name="용산구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:412px 395px;"><circle cx="412" cy="394" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="391.0" y="374.0" width="42" height="42"/><title>용산구 · 75점</title></g>
+      <g class="dn-marker" data-code="11560" data-name="영등포구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:280px 430px;"><circle cx="280" cy="429" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="259.0" y="409.0" width="42" height="42"/><title>영등포구 · 74점</title></g>
+      <g class="dn-marker" data-code="11215" data-name="광진구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:602px 360px;"><circle cx="602" cy="359" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="581.0" y="339.0" width="42" height="42"/><title>광진구 · 72점</title></g>
+      <g class="dn-marker" data-code="11740" data-name="강동구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:716px 352px;"><circle cx="716" cy="351" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="695.0" y="331.0" width="42" height="42"/><title>강동구 · 71점</title></g>
+      <g class="dn-marker" data-code="11470" data-name="양천구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:187px 415px;"><circle cx="187" cy="414" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="166.0" y="394.0" width="42" height="42"/><title>양천구 · 69점</title></g>
+      <g class="dn-marker" data-code="11110" data-name="종로구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:406px 250px;"><circle cx="406" cy="249" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="385.0" y="229.0" width="42" height="42"/><title>종로구 · 68점</title></g>
+      <g class="dn-marker" data-code="11410" data-name="서대문구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:338px 290px;"><circle cx="338" cy="289" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="317.0" y="269.0" width="42" height="42"/><title>서대문구 · 66점</title></g>
+      <g class="dn-marker" data-code="11590" data-name="동작구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:360px 472px;"><circle cx="360" cy="471" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="339.0" y="451.0" width="42" height="42"/><title>동작구 · 65점</title></g>
+      <g class="dn-marker" data-code="11500" data-name="강서구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:126px 330px;"><circle cx="126" cy="329" r="19.3" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-gem" x="105.0" y="309.0" width="42" height="42"/><title>강서구 · 64점</title></g>
+      <g class="dn-marker" data-code="11140" data-name="중구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:441px 335px;"><circle cx="441" cy="334" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="425.0" y="319.0" width="32" height="32"/><title>중구 · 63점</title></g>
+      <g class="dn-marker" data-code="11350" data-name="노원구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:582px 118px;"><circle cx="582" cy="117" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="566.0" y="102.0" width="32" height="32"/><title>노원구 · 62점</title></g>
+      <g class="dn-marker" data-code="11290" data-name="성북구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:478px 225px;"><circle cx="478" cy="224" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="462.0" y="209.0" width="32" height="32"/><title>성북구 · 61점</title></g>
+      <g class="dn-marker" data-code="11620" data-name="관악구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:349px 548px;"><circle cx="349" cy="547" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="333.0" y="532.0" width="32" height="32"/><title>관악구 · 60점</title></g>
+      <g class="dn-marker" data-code="11530" data-name="구로구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:188px 485px;"><circle cx="188" cy="484" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="172.0" y="469.0" width="32" height="32"/><title>구로구 · 59점</title></g>
+      <g class="dn-marker" data-code="11230" data-name="동대문구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:547px 283px;"><circle cx="547" cy="282" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="531.0" y="267.0" width="32" height="32"/><title>동대문구 · 58점</title></g>
+      <g class="dn-marker" data-code="11380" data-name="은평구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:317px 200px;"><circle cx="317" cy="199" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="301.0" y="184.0" width="32" height="32"/><title>은평구 · 57점</title></g>
+      <g class="dn-marker" data-code="11260" data-name="중랑구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:615px 243px;"><circle cx="615" cy="242" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="599.0" y="227.0" width="32" height="32"/><title>중랑구 · 55점</title></g>
+      <g class="dn-marker" data-code="11545" data-name="금천구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:269px 560px;"><circle cx="269" cy="559" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="253.0" y="544.0" width="32" height="32"/><title>금천구 · 54점</title></g>
+      <g class="dn-marker" data-code="11305" data-name="강북구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:467px 140px;"><circle cx="467" cy="139" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="451.0" y="124.0" width="32" height="32"/><title>강북구 · 52점</title></g>
+      <g class="dn-marker" data-code="11320" data-name="도봉구" style="cursor:pointer;transition:transform 0.15s ease;transform-origin:505px 80px;"><circle cx="505" cy="79" r="14.7" fill="#FBF7F0" opacity="0.94" stroke="#33302A" stroke-width="0.7"/><use href="#bow-rich" x="489.0" y="64.0" width="32" height="32"/><title>도봉구 · 50점</title></g>
+    </g>
+    </svg>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:12px;border-top:1px solid #E7DECF;font-size:11px;letter-spacing:0.04em;color:#8C8173;">
+            <span id="dn-map-readout" style="font-weight:600;color:#33302A;">자치구에 마우스를 올려보세요</span>
+            <span>UI용 근사 지도 · 데모 점수</span>
+          </div>
+        </div>
+        <!-- RANK LIST -->
+        <div style="background:#FBF7F0;border:1px solid #33302A;">
+          <div style="padding:14px 18px;border-bottom:1px solid #33302A;font-size:11px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:#8C8173;">자치구 전체 순위 · 1–25위</div>
+          <div id="dn-rank-list" style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(13,auto);grid-template-columns:1fr 1fr;column-gap:28px;padding:6px 14px;">
+            <div data-rank-row="11680" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:500;font-size:30px;line-height:1;color:#234F6E;">1</span>
+          <span style="font-size:16px;font-weight:700;color:#33302A;">강남구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#234F6E;display:inline-block;"></span>으뜸</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">86</span>
+        </div>
+        <div data-rank-row="11710" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:500;font-size:30px;line-height:1;color:#234F6E;">2</span>
+          <span style="font-size:16px;font-weight:700;color:#33302A;">송파구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#234F6E;display:inline-block;"></span>으뜸</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">83</span>
+        </div>
+        <div data-rank-row="11650" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:500;font-size:30px;line-height:1;color:#234F6E;">3</span>
+          <span style="font-size:16px;font-weight:700;color:#33302A;">서초구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#234F6E;display:inline-block;"></span>으뜸</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">81</span>
+        </div>
+        <div data-rank-row="11440" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">4</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">마포구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#356F92;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">79</span>
+        </div>
+        <div data-rank-row="11200" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">5</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">성동구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#356F92;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">77</span>
+        </div>
+        <div data-rank-row="11170" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">6</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">용산구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#356F92;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">75</span>
+        </div>
+        <div data-rank-row="11560" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">7</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">영등포구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#356F92;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">74</span>
+        </div>
+        <div data-rank-row="11215" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">8</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">광진구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#356F92;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">72</span>
+        </div>
+        <div data-rank-row="11740" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">9</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">강동구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#5E92B0;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">71</span>
+        </div>
+        <div data-rank-row="11470" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">10</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">양천구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#5E92B0;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">69</span>
+        </div>
+        <div data-rank-row="11110" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">11</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">종로구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#5E92B0;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">68</span>
+        </div>
+        <div data-rank-row="11410" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">12</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">서대문구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#5E92B0;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">66</span>
+        </div>
+        <div data-rank-row="11590" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">13</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">동작구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#5E92B0;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">65</span>
+        </div>
+        <div data-rank-row="11500" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">14</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">강서구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#5E92B0;display:inline-block;"></span>보석</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">64</span>
+        </div>
+        <div data-rank-row="11140" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">15</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">중구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">63</span>
+        </div>
+        <div data-rank-row="11350" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">16</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">노원구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">62</span>
+        </div>
+        <div data-rank-row="11290" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">17</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">성북구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">61</span>
+        </div>
+        <div data-rank-row="11620" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">18</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">관악구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">60</span>
+        </div>
+        <div data-rank-row="11530" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">19</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">구로구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">59</span>
+        </div>
+        <div data-rank-row="11230" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">20</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">동대문구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">58</span>
+        </div>
+        <div data-rank-row="11380" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">21</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">은평구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#9DBDD0;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">57</span>
+        </div>
+        <div data-rank-row="11260" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">22</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">중랑구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#C8DAE4;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">55</span>
+        </div>
+        <div data-rank-row="11545" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">23</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">금천구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#C8DAE4;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">54</span>
+        </div>
+        <div data-rank-row="11305" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">24</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">강북구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#C8DAE4;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">52</span>
+        </div>
+        <div data-rank-row="11320" style="display:grid;grid-template-columns:54px 1fr auto auto;gap:16px;align-items:center;padding:14px 16px;border-bottom:1px solid #EFE7DA;cursor:pointer;transition:background 0.15s ease;" style-hover="background:#F3EEE3;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:24px;line-height:1;color:#8C8173;">25</span>
+          <span style="font-size:16px;font-weight:600;color:#33302A;">도봉구</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#5B5247;white-space:nowrap;"><span style="width:10px;height:10px;border-radius:2px;background:#C8DAE4;display:inline-block;"></span>알찬</span>
+          <span style="font-family:'Pretendard',sans-serif;font-size:20px;color:#234F6E;min-width:42px;text-align:right;">50</span>
+        </div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:20px;font-size:12px;line-height:1.6;color:#8C8173;max-width:680px;">※ 위 점수·순위는 화면 구성을 위한 <span style="font-weight:600;color:#5B5247;">데모 데이터</span>입니다. 실제 서비스에서는 <span style="font-weight:600;color:#5B5247;">recalc_ribbon_levels</span> 배치가 중개업소의 등급을 구별 상대평가로 정합니다. 자치구 평균 집계는 아직 만들지 않았습니다.</p>
+    </div>
+  </section>
+
+
+  <!-- HERO -->
+  <header id="why" style="max-width:1200px;margin:0 auto;padding:84px 48px 64px;display:grid;grid-template-columns:1.1fr 0.9fr;gap:56px;align-items:center;">
+    <div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;">
+        <span style="width:40px;height:1px;background:#33302A;"></span>
+        <span style="font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#2C6184;">Why a Ribbon</span>
+      </div>
+      <h1 style="font-family:'Pretendard',sans-serif;font-weight:800;font-size:clamp(40px,5.2vw,78px);line-height:1.04;letter-spacing:-0.03em;color:#33302A;">리본은<br>왜 <span style="white-space:nowrap;"><em style="display:inline-block;font-style:normal;background:#2C6184;color:#FFFFFF;padding:0 0.14em;">달릴까?</em></span></h1>
+      <p style="margin-top:28px;max-width:520px;font-size:17px;line-height:1.72;color:#5B5247;">리본은 ‘좋은 사람’ 표시가 아닙니다. <span style="color:#33302A;font-weight:600;">공공데이터로 확인된 사실</span>과 <span style="color:#33302A;font-weight:600;">이웃이 직접 남긴 글·경험</span>이 쌓였을 때, 그 <span style="color:#33302A;font-weight:600;">기록</span>에 다는 신뢰의 매듭입니다.</p>
+      <p style="margin-top:18px;max-width:520px;font-size:15px;line-height:1.7;color:#8C8173;">그래서 회원에게는 리본을 달지 않습니다. 중개업소와 글에만 답니다.</p>
+    </div>
+    <div style="display:flex;justify-content:center;align-items:flex-end;gap:28px;">
+      <div style="text-align:center;">
+        <img src="{% static 'img/interactions/ribbon/level1_rich.svg' %}" alt="알찬 리본" style="height:96px;width:auto;display:block;margin:0 auto;filter:drop-shadow(0 8px 16px rgba(44,97,132,0.14));">
+        <div style="margin-top:14px;font-size:13px;font-weight:700;color:#33302A;">알찬 리본</div>
+        <div style="font-size:11px;color:#8C8173;letter-spacing:0.04em;">Sky · 구 상위 30–60%</div>
+      </div>
+      <div style="text-align:center;transform:translateY(-22px);">
+        <img src="{% static 'img/interactions/ribbon/level3_top.svg' %}" alt="으뜸 리본" style="height:128px;width:auto;display:block;margin:0 auto;filter:drop-shadow(0 12px 22px rgba(31,77,107,0.22));">
+        <div style="margin-top:14px;font-size:13px;font-weight:700;color:#33302A;">으뜸 리본</div>
+        <div style="font-size:11px;color:#8C8173;letter-spacing:0.04em;">Dark · 구 상위 10%</div>
+      </div>
+      <div style="text-align:center;">
+        <img src="{% static 'img/interactions/ribbon/level2_gem.svg' %}" alt="보석 리본" style="height:108px;width:auto;display:block;margin:0 auto;filter:drop-shadow(0 8px 18px rgba(62,124,160,0.18));">
+        <div style="margin-top:14px;font-size:13px;font-weight:700;color:#33302A;">보석 리본</div>
+        <div style="font-size:11px;color:#8C8173;letter-spacing:0.04em;">Blue · 구 상위 10–30%</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PRINCIPLE BAND -->
+  <section style="background:#2C6184;color:#FFFFFF;">
+    <div style="max-width:1200px;margin:0 auto;padding:56px 48px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+      <span style="font-family:'Pretendard',sans-serif;font-size:48px;line-height:0.6;">“</span>
+      <p style="flex:1;min-width:280px;font-family:'Pretendard',sans-serif;font-size:clamp(20px,2.4vw,30px);font-weight:500;line-height:1.5;letter-spacing:-0.01em;">사실은 사실대로, 소통은 AI로. 보증·자격은 ‘있다/없다’ 그대로 두고, 사람이 쓴 글의 <span style="text-decoration:underline;text-underline-offset:6px;">톤</span>만 AI가 읽습니다.</p>
+      <span style="font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#A9C6D6;font-weight:600;white-space:nowrap;">설계 철학 — Ribbon.philosophy</span>
+    </div>
+  </section>
+
+  <!-- HOW IT IS EARNED -->
+  <section id="how" style="max-width:1200px;margin:0 auto;padding:96px 48px;">
+    <div style="margin-bottom:56px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#8C8173;margin-bottom:16px;">How a ribbon is earned</div>
+      <h2 style="font-family:'Pretendard',sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,44px);line-height:1.12;letter-spacing:-0.02em;max-width:760px;">세 단계를 거쳐야 리본이 달립니다.</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #33302A;">
+      <article style="padding:38px 32px 42px 0;border-right:1px solid #E7DECF;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:60px;line-height:1;color:#2C6184;">01</span>
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#8C8173;">Gate</span>
+        </div>
+        <h3 style="margin-top:24px;font-size:21px;font-weight:700;">사실로 먼저 거른다</h3>
+        <p style="margin-top:12px;font-size:15px;line-height:1.7;color:#5B5247;">보증이 만료됐거나 영업 중이 아니면 — 점수 계산 없이 <span style="color:#33302A;font-weight:600;">리본 없음</span>. 게이트를 통과한 곳만 다음으로 갑니다.</p>
+      </article>
+      <article style="padding:38px 32px 42px;border-right:1px solid #E7DECF;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:60px;line-height:1;color:#2C6184;">02</span>
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#8C8173;">Score</span>
+        </div>
+        <h3 style="margin-top:24px;font-size:21px;font-weight:700;">사실 30 · 활동 70</h3>
+        <p style="margin-top:12px;font-size:15px;line-height:1.7;color:#5B5247;">보증·자격(사실 30)에, 이웃의 글·반응·답변(활동 70)을 더해 <span style="color:#33302A;font-weight:600;">0–100점</span>. 활동이 쌓일수록 순위가 올라갑니다.</p>
+      </article>
+      <article style="padding:38px 0 42px 32px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;">
+          <span style="font-family:'Pretendard',sans-serif;font-weight:300;font-size:60px;line-height:1;color:#2C6184;">03</span>
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#8C8173;">Rank</span>
+        </div>
+        <h3 style="margin-top:24px;font-size:21px;font-weight:700;">구(區) 단위 상대평가</h3>
+        <p style="margin-top:12px;font-size:15px;line-height:1.7;color:#5B5247;">색은 절대 점수가 아니라 <span style="color:#33302A;font-weight:600;">같은 구 안에서의 순위</span>로 정합니다. 동네 사정이 다르니, 동네 안에서 비교합니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SCORE BREAKDOWN -->
+  <section style="background:#F3EEE3;border-top:1px solid #33302A;border-bottom:1px solid #33302A;">
+    <div style="max-width:1200px;margin:0 auto;padding:88px 48px;display:grid;grid-template-columns:0.85fr 1.15fr;gap:64px;align-items:start;">
+      <div>
+        <div style="font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#8C8173;margin-bottom:16px;">100점 배점</div>
+        <h2 style="font-family:'Pretendard',sans-serif;font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.14;letter-spacing:-0.02em;">활동이 사실보다<br>무겁습니다.</h2>
+        <p style="margin-top:22px;font-size:15px;line-height:1.72;color:#5B5247;max-width:340px;">AI가 손대는 건 ‘긍정 글 언급’ 한 곳뿐. 보증·자격·좋아요·질문·북마크는 AI를 거치지 않는 객관 카운트입니다.</p>
+        <div style="margin-top:28px;display:flex;gap:10px;">
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#33302A;white-space:nowrap;"><span style="width:11px;height:11px;background:#9DBDD0;display:inline-block;"></span>사실 30</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#33302A;white-space:nowrap;"><span style="width:11px;height:11px;background:#2C6184;display:inline-block;"></span>활동 70</span>
+          <span style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#2C6184;white-space:nowrap;"><span style="width:11px;height:11px;border:2px solid #2C6184;display:inline-block;"></span>AI 적용</span>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">보증 유효</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:50%;background:#9DBDD0;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">15</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">자격자 비율</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:50%;background:#9DBDD0;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">15</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;"><span style="display:inline-block;width:7px;height:7px;border:2px solid #2C6184;margin-right:6px;"></span>긍정 글 언급</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:100%;background:#2C6184;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">30</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">좋아요</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:50%;background:#2C6184;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">15</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">Q&amp;A 답변율</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:33%;background:#2C6184;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">10</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">질문 수</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:20%;background:#2C6184;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">6</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">공감</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:20%;background:#2C6184;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">6</span></div>
+          <div style="display:grid;grid-template-columns:188px 1fr 44px;gap:16px;align-items:center;"><span style="font-size:14px;font-weight:600;color:#33302A;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;">북마크</span><span style="height:18px;background:#E2D9C9;display:block;position:relative;overflow:hidden;"><span style="position:absolute;left:0;top:0;bottom:0;width:10%;background:#2C6184;"></span></span><span style="font-family:'Pretendard',sans-serif;font-size:18px;color:#33302A;text-align:right;">3</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 TIERS -->
+  <section id="tiers" style="max-width:1200px;margin:0 auto;padding:96px 48px;">
+    <div style="margin-bottom:48px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#8C8173;margin-bottom:16px;">Three tiers</div>
+      <h2 style="font-family:'Pretendard',sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,44px);line-height:1.12;letter-spacing:-0.02em;max-width:760px;">파랑 세 톤으로, 신뢰의 깊이를.</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px;">
+      <article style="border:1px solid #33302A;background:#FFFFFF;padding:36px 30px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+        <img src="{% static 'img/interactions/ribbon/level3_top.svg' %}" alt="으뜸 리본" style="height:104px;width:auto;">
+        <div style="margin-top:22px;font-size:22px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;">으뜸 리본</div>
+        <div style="margin-top:6px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#234F6E;font-weight:600;">Dark Blue · level 3</div>
+        <div style="margin-top:18px;font-family:'Pretendard',sans-serif;font-size:34px;color:#234F6E;">상위 10%</div>
+        <p style="margin-top:16px;font-size:14px;line-height:1.7;color:#5B5247;">같은 구에서 점수 순위가 가장 높은 구간입니다. 확인된 사실과 활동 점수를 더해 정합니다.</p>
+      </article>
+      <article style="border:1px solid #33302A;background:#FFFFFF;padding:36px 30px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+        <img src="{% static 'img/interactions/ribbon/level2_gem.svg' %}" alt="보석 리본" style="height:104px;width:auto;">
+        <div style="margin-top:22px;font-size:22px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;">보석 리본</div>
+        <div style="margin-top:6px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#2C6184;font-weight:600;">Blue · level 2</div>
+        <div style="margin-top:18px;font-family:'Pretendard',sans-serif;font-size:34px;color:#2C6184;">상위 10–30%</div>
+        <p style="margin-top:16px;font-size:14px;line-height:1.7;color:#5B5247;">으뜸 다음 순위 구간입니다. 후기와 상담 답변도 함께 살펴보세요.</p>
+      </article>
+      <article style="border:1px solid #33302A;background:#FFFFFF;padding:36px 30px 32px;display:flex;flex-direction:column;align-items:center;text-align:center;">
+        <img src="{% static 'img/interactions/ribbon/level1_rich.svg' %}" alt="알찬 리본" style="height:104px;width:auto;">
+        <div style="margin-top:22px;font-size:22px;font-weight:800;letter-spacing:-0.01em;white-space:nowrap;">알찬 리본</div>
+        <div style="margin-top:6px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#5E8AA0;font-weight:600;">Sky Blue · level 1</div>
+        <div style="margin-top:18px;font-family:'Pretendard',sans-serif;font-size:34px;color:#5E8AA0;">상위 30–60%</div>
+        <p style="margin-top:16px;font-size:14px;line-height:1.7;color:#5B5247;">게이트를 통과한 곳 가운데 보석 다음 순위 구간입니다.</p>
+      </article>
+    </div>
+    <div style="margin-top:24px;border:1px dashed #C4B79F;padding:22px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+      <span style="font-size:13px;font-weight:700;letter-spacing:0.06em;color:#8C8173;border:1px solid #C4B79F;padding:5px 12px;">리본 없음 · 그 외</span>
+      <p style="flex:1;min-width:260px;font-size:14px;line-height:1.6;color:#8C8173;">폐업·보증 만료(게이트 탈락)이거나, 구 순위가 60% 밖이라 아직 매듭이 달리지 않은 상태입니다. 평가 대상이 10곳보다 적은 구는 순위를 셋으로 나눠 답니다.</p>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+(function(){
+  var map = document.getElementById('dn-seoul-map');
+  var list = document.getElementById('dn-rank-list');
+  var readout = document.getElementById('dn-map-readout');
+  if(!map) return;
+  var paths = Array.prototype.slice.call(map.querySelectorAll('path[data-code]'));
+  var markers = Array.prototype.slice.call(map.querySelectorAll('.dn-marker'));
+  var rows = list ? Array.prototype.slice.call(list.querySelectorAll('[data-rank-row]')) : [];
+  function hi(code){
+    paths.forEach(function(p){ var on=p.getAttribute('data-code')===code; p.style.opacity=code&&!on?'0.32':'1'; p.style.stroke=on?'#1F4D6B':'#FBF7F0'; p.style.strokeWidth=on?'3':'1.6'; });
+    markers.forEach(function(m){ var on=m.getAttribute('data-code')===code; m.style.opacity=code&&!on?'0.35':'1'; m.style.transform=on?'scale(1.22)':'scale(1)'; });
+    rows.forEach(function(r){ var on=r.getAttribute('data-rank-row')===code; r.style.background=on?'#E4EDF2':''; });
+    if(readout){ if(code){ var p=paths.filter(function(x){return x.getAttribute('data-code')===code;})[0]; if(p) readout.textContent=p.getAttribute('data-rank')+'위 · '+p.getAttribute('data-name'); } else { readout.textContent='자치구에 마우스를 올려보세요'; } }
+  }
+  function bind(el){ var c=el.getAttribute('data-code')||el.getAttribute('data-rank-row'); el.addEventListener('mouseenter',function(){hi(c);}); el.addEventListener('mouseleave',function(){hi(null);}); }
+  paths.forEach(bind); markers.forEach(bind); rows.forEach(bind);
+})();
+</script>
+{% endblock %}

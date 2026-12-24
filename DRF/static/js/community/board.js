@@ -402,10 +402,14 @@
 
       // NEW 뱃지: 작성 24h 이내면 빨간 알약. backend serializers.get_is_new() 가 판정.
       const newBadge = p.is_new ? '<span class="board-badge board-badge--new">NEW</span>' : '';
+      // 카테고리 배지: 서브 라벨(subcategory_display)을 제목 앞에 — 둥지날아 게시판 디자인(.dc.html)
+      const catBadge = p.subcategory_display
+        ? `<span class="board-rowcat">${escapeHtml(p.subcategory_display)}</span>`
+        : '';
       // 북마크 버튼: 활성(is-on)이면 진한 색. data-bookmark-id 로 위임 핸들러가 식별.
       tr.innerHTML = `
         <td class="col-no">${startNo - i}</td>
-        <td class="col-title">${ribbonsHtml}${escapeHtml(p.title)}${newBadge}</td>
+        <td class="col-title">${ribbonsHtml}${catBadge}${escapeHtml(p.title)}${newBadge}</td>
         <td class="col-author">${escapeHtml(p.author_name)}</td>
         <td class="col-date">${fmtDate(p.created_at)}</td>
         <td class="col-view">${p.view_count}</td>

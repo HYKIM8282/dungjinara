@@ -1,33 +1,46 @@
 {% load static %}
 <!-- ================================================================
-     header.html — 단일 DFY풍 상단 바 (크림 + 먹색 + 빨강)
-     · 좌: 워드마크 로고
-     · 중: 대문자 트래킹 네비 (활성 표시 block 유지)
-     · 우: 메타 라벨 + 로그인/로그아웃
+     header.html — 둥지날아 블루 에디토리얼 헤더 (전 페이지 공통)
+     · 마스트헤드 스트립 + 워드마크(둥지날아) + 언더라인 네비 + 블루 CTA
+     · 색·톤은 홈 디자인(.dc.html)과 통일: 크림 #FBF7F0 / 먹 #33302A / 블루 #2C6184
      ================================================================ -->
+
+<!-- 마스트헤드 -->
+<div class="dn-masthead">
+  <span>서울 · SEOUL — EST. 2026</span>
+  <span class="dn-masthead__right">
+    <span>공공누리 제1유형</span>
+    <span class="dn-masthead__edition">신뢰 검증 에디션</span>
+  </span>
+</div>
+
 <header class="main-header">
   <div class="mh-inner">
 
-    <!-- 브랜드 워드마크 -->
-    <a href="/" class="mh-brand">부동산신뢰<sup>®</sup></a>
+    <!-- 워드마크 -->
+    <a href="{% url 'brokers:dashboard' %}" class="mh-brand">
+      <span class="mh-brand__name">둥지날아</span>
+      <span class="mh-brand__tag">Nest · Real Estate Trust</span>
+    </a>
 
-    <!-- 메인 네비게이션 (활성 표시용 block 유지) -->
+    <!-- 네비게이션 (언더라인 호버 · active 표시 block 유지) -->
     <nav class="mh-nav">
-      <a href="{% url 'brokers:dashboard' %}" class="mh-nav__link {% block nav_home %}{% endblock %}">홈<span>HOME</span></a>
-      <a href="{% url 'brokers:broker1_list' %}" class="mh-nav__link {% block nav_brokers %}{% endblock %}">중개사무소<span>OFFICE</span></a>
-      <a href="{% url 'brokers:broker2_list' %}" class="mh-nav__link {% block nav_agents %}{% endblock %}">중개사<span>AGENT</span></a>
-      <a href="{% url 'community:board' %}" class="mh-nav__link {% block nav_community %}{% endblock %}">커뮤니티<span>COMMUNITY</span></a>
+      <a href="{% url 'brokers:dashboard' %}" class="mh-nav__link {% block nav_home %}{% endblock %}">홈</a>
+      <a href="{% url 'brokers:broker1_list' %}" class="mh-nav__link {% block nav_brokers %}{% endblock %}">중개업소</a>
+      <a href="{% url 'brokers:broker2_list' %}" class="mh-nav__link {% block nav_agents %}{% endblock %}">중개사</a>
+      <a href="{% url 'community:board' %}" class="mh-nav__link {% block nav_community %}{% endblock %}">커뮤니티</a>
+      <a href="{% url 'ribbon_guide' %}" class="mh-nav__link {% block nav_ribbon %}{% endblock %}">신뢰리본</a>
     </nav>
 
-    <!-- 우측: 메타 + 인증 -->
+    <!-- 우측: 인증 -->
     <div class="mh-auth">
-      <span class="mh-meta">SEOUL · © 2K26</span>
       {% if user.is_authenticated %}
         <span class="mh-auth__user">{{ user.username }}</span>
-        <button type="button" class="mh-auth__btn mh-auth__btn--logout" onclick="jwtLogout()">로그아웃</button>
+        <button type="button" class="mh-cta" onclick="jwtLogout && jwtLogout()">로그아웃</button>
         <script src="{% static 'js/accounts/logout.js' %}"></script>
       {% else %}
-        <a href="{% url 'accounts:login' %}" class="mh-auth__btn mh-auth__btn--login">로그인</a>
+        <a href="{% url 'accounts:login' %}" class="mh-auth__login">로그인</a>
+        <a href="{% url 'accounts:login' %}" class="mh-cta">회원가입 <span>&rarr;</span></a>
       {% endif %}
     </div>
 

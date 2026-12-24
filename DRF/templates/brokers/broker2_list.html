@@ -4,8 +4,8 @@
 {% block title %}부동산 중개사 조회 (V-World){% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/brokers/brokers_base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/brokers/broker2_list.css' %}?v=2">
+  {# 둥지날아 에디토리얼: 네이비 brokers_base.css 제거 — broker2_list.css 자급자족(크림/먹/블루) #}
+  <link rel="stylesheet" href="{% static 'css/brokers/broker2_list.css' %}?v=3">
 {% endblock %}
 
 {% block content %}
@@ -13,7 +13,7 @@
 {# ─── HERO ─── #}
 <section class="b2-hero">
   <div class="b2-hero__inner">
-    <div class="b2-hero__tag">— BROKERS · V-WORLD</div>
+    <div class="b2-hero__tag">Brokers · V-World</div>
     <h1 class="b2-hero__title">
       서울시 <em>부동산 중개사</em> 조회
     </h1>
@@ -21,10 +21,14 @@
   </div>
 </section>
 
-<div class="container">
+<div class="container b2-body">
 
   {# ─── 검색 카드 ─── #}
   <div class="b2-search-card reveal">
+    <div class="b2-search-card__header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      검색 조건
+    </div>
     <form method="get">
       <div class="row g-3 align-items-end">
 
@@ -132,8 +136,8 @@
           <td>{{ broker.jurirno|default:"-" }}</td>
           <td class="b2-name">{{ broker.bsnm_cmpnm|default:"-" }}</td>
           <td>{{ broker.brkr_nm|default:"-" }}</td>
-          <td>{{ broker.brkr_asort_code_nm|default:"-" }}</td>
-          <td>{{ broker.ofcps_se_code_nm|default:"-" }}</td>
+          <td><span class="b2-type{% if broker.brkr_asort_code_nm == '공인중개사' %} b2-type--cert{% endif %}">{{ broker.brkr_asort_code_nm|default:"-" }}</span></td>
+          <td class="b2-pos{% if broker.ofcps_se_code_nm == '대표' %} b2-pos--rep{% endif %}">{{ broker.ofcps_se_code_nm|default:"-" }}</td>
           <td>{{ broker.ld_code_nm|default:"-" }}</td>
           <td>{{ broker.crqfc_acqdt|default:"-" }}</td>
           <td>{{ broker.last_updt_dt|default:"-" }}</td>

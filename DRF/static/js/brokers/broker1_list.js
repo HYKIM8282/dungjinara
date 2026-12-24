@@ -54,8 +54,8 @@ document.addEventListener("DOMContentLoaded", function () {
           // 프리뷰 바 표시
           var previewBar = document.getElementById("preview-bar");
           previewBar.innerHTML = '<div class="pb-inner">' +
-            '<span class="pb-title">' + row.querySelector(".al-agent-name").textContent + '</span>' +
-            '<span class="pb-addr">' + (row.querySelector(".al-agent-addr")?.textContent || "주소 없음") + '</span>' +
+            '<span class="pb-name">' + (row.dataset.name || "—") + '</span>' +
+            '<span class="pb-addr">' + (row.dataset.addr || "주소 없음") + '</span>' +
             '<span class="pb-hint">더블클릭으로 상세보기</span>' +
             '</div>';
           previewBar.style.display = "block";
@@ -63,8 +63,8 @@ document.addEventListener("DOMContentLoaded", function () {
           // 클릭한 행에 포커스
           focusSingleMarker(
             row.dataset.id,
-            row.querySelector(".al-agent-addr")?.textContent,
-            row.querySelector(".al-agent-name").textContent,
+            row.dataset.addr,
+            row.dataset.name,
             row.dataset.sttus
           );
 
