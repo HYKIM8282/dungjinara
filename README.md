@@ -118,4 +118,4 @@ docker compose exec web python manage.py test              # 자동 테스트
 ## 문서와 연락처
 
 - [DB 구조](docs/erd.md) · [리본 점수 공식](docs/ribbon_score_formula.md) · [설계 결정 기록](docs/adr/)
-- 김희영 · heeyoungs9210@gmail.com
+- 김희영 · soarhigh1023@gmail.com
